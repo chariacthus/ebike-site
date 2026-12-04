@@ -68,7 +68,7 @@ window.TREKON_I18N = {
     'footer.terms': 'Handelsbetingelser', 'footer.privacy': 'Privatlivspolitik', 'footer.cookies': 'Cookies', 'footer.withdrawForm': 'Fortrydelsesformular',
     'footer.euOnly': 'Vi leverer kun inden for EU.', 'footer.rights': 'Alle rettigheder forbeholdes.', 'footer.cvr': 'CVR',
     'footer.payWith': 'Betal sikkert med',
-    'legal.onPage': 'På denne side', 'legal.langNote': 'Dokumentet findes på dansk og engelsk. Hvis de to versioner er forskellige, gælder den danske.'
+    'legal.onPage': 'På denne side', 'footer.cookieSettings': 'Cookie-indstillinger', 'legal.langNote': 'Dokumentet findes på dansk og engelsk. Hvis de to versioner er forskellige, gælder den danske.'
   },
 
   en: {
@@ -135,6 +135,6 @@ window.TREKON_I18N = {
     'footer.terms': 'Terms of sale', 'footer.privacy': 'Privacy policy', 'footer.cookies': 'Cookies', 'footer.withdrawForm': 'Withdrawal form',
     'footer.euOnly': 'We only ship within the EU.', 'footer.rights': 'All rights reserved.', 'footer.cvr': 'Company reg. no. (CVR)',
     'footer.payWith': 'Pay securely with',
-    'legal.onPage': 'On this page', 'legal.langNote': 'This document is available in Danish and English. If the two versions differ, the Danish version applies.'
+    'legal.onPage': 'On this page', 'footer.cookieSettings': 'Cookie settings', 'legal.langNote': 'This document is available in Danish and English. If the two versions differ, the Danish version applies.'
   }
 };

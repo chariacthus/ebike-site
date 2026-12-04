@@ -40,7 +40,9 @@
   T.tx = function (en, lang) {
     lang = lang || T.state.lang;
     var map = window.TREKON_TX && window.TREKON_TX[lang];
-    return (map && map[en] != null) ? map[en] : en;
+    if (map && map[en] != null) return map[en];
+    if (map && window.TREKON_TX_MISSES) window.TREKON_TX_MISSES[en] = 1; // only used by the translation check
+    return en;
   };
   T.t = function (key, vars) {
     var lang = T.state.lang;
@@ -127,17 +129,15 @@
   T.starIcon = STAR;
 
   /* Payment marks (neutral, readable at small size) */
+  // Official acceptance marks (assets/img/pay/*.svg)
   var PAY = {
-    mobilepay: '<svg viewBox="0 0 70 18" aria-label="MobilePay" role="img"><rect width="70" height="18" rx="4" fill="#5A78FF"/><text x="35" y="12.6" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="10" fill="#fff">MobilePay</text></svg>',
-    visa: '<svg viewBox="0 0 40 14" aria-label="Visa" role="img"><text x="20" y="12" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-style="italic" font-size="13.5" fill="#1A1F71" letter-spacing=".4">VISA</text></svg>',
-    mastercard: '<svg viewBox="0 0 32 20" aria-label="Mastercard" role="img"><circle cx="12" cy="10" r="8" fill="#EB001B"/><circle cx="20" cy="10" r="8" fill="#F79E1B"/><path d="M16 3.07A8 8 0 0 1 16 16.93 8 8 0 0 1 16 3.07Z" fill="#FF5F00"/></svg>',
-    dankort: '<svg viewBox="0 0 52 16" aria-label="Dankort" role="img"><rect width="52" height="16" rx="3" fill="#ED1C24"/><text x="26" y="11.6" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="9.5" fill="#fff">Dankort</text></svg>',
-    klarna: '<svg viewBox="0 0 52 18" aria-label="Klarna" role="img"><rect width="52" height="18" rx="9" fill="#FFB3C7"/><text x="26" y="12.6" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="10" fill="#0B051D">Klarna.</text></svg>',
-    applepay: '<svg viewBox="0 0 50 16" aria-label="Apple Pay" role="img"><text x="25" y="12" text-anchor="middle" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="600" font-size="10.5" fill="#000">Apple Pay</text></svg>',
-    googlepay: '<svg viewBox="0 0 54 16" aria-label="Google Pay" role="img"><text x="27" y="12" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="600" font-size="10.5" fill="#3C4043"><tspan fill="#4285F4">G</tspan><tspan fill="#3C4043">oogle Pay</tspan></text></svg>'
+    mobilepay: ['mobilepay', 'MobilePay'], visa: ['visa', 'Visa'], mastercard: ['master', 'Mastercard'], dankort: ['dankort', 'Dankort'],
+    klarna: ['klarna', 'Klarna'], applepay: ['apple_pay', 'Apple Pay'], googlepay: ['google_pay', 'Google Pay']
   };
   T.paymarks = function (light) {
-    return '<div class="paymarks' + (light ? ' paymarks--light' : '') + '">' + CFG.payments.methods.map(function (m) { return '<span class="paymark">' + PAY[m] + '</span>'; }).join('') + '</div>';
+    return '<ul class="paymarks' + (light ? ' paymarks--light' : '') + '" aria-label="' + T.t('footer.payWith') + '">' + CFG.payments.methods.filter(function (m) { return PAY[m]; }).map(function (m) {
+      return '<li><img class="paymark" src="assets/img/pay/' + PAY[m][0] + '.svg" alt="' + PAY[m][1] + '" width="38" height="24" loading="lazy"></li>';
+    }).join('') + '</ul>';
   };
 
   /* ───────────────────────── Reviews helpers ───────────────────────── */
@@ -167,6 +167,12 @@
       (opts.hideProduct ? '' : '<a class="review__product" href="' + T.url(r.p) + '">' + T.esc(p ? p.name : r.p) + '</a>') + '</div>' + tr + '</div>' +
       '</article>';
   };
+  // Reopen the Cookiebot consent dialog
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('[data-action="cookie-renew"]')) return;
+    if (window.Cookiebot && typeof window.Cookiebot.renew === 'function') window.Cookiebot.renew();
+    else location.href = 'privatlivspolitik.html#cookies';
+  });
   // Toggle a single review between translation and original
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-action="review-tr"]');
@@ -402,7 +408,8 @@
           '<li><a href="fortrydelsesret.html">' + T.t('footer.returns') + '</a></li>' +
           '<li><a href="fortrydelsesret.html#formular">' + T.t('footer.withdrawForm') + '</a></li>' +
           '<li><a href="privatlivspolitik.html">' + T.t('footer.privacy') + '</a></li>' +
-          '<li><a href="privatlivspolitik.html#cookies">' + T.t('footer.cookies') + '</a></li></ul></div>' +
+          '<li><a href="privatlivspolitik.html#cookies">' + T.t('footer.cookies') + '</a></li>' +
+          '<li><button type="button" class="linkbtn" data-action="cookie-renew">' + T.t('footer.cookieSettings') + '</button></li></ul></div>' +
         '<div class="footer__contact"><h4>' + T.t('footer.company') + '</h4><address>' +
           '<span>' + T.co(c.legalName) + '</span>' +
           '<span>' + T.co(c.address) + '</span>' +

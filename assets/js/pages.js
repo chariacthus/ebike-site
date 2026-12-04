@@ -685,8 +685,8 @@
       var secs = $$('h2[data-anchor]').filter(function (h) { return h.offsetParent !== null; });
       toc.innerHTML = '<span class="label" style="margin-bottom:8px">' + T.t('footer.legal') + '</span>' +
         docs.map(function (d) { return '<a href="' + d.href + '"' + (d.id === doc ? ' aria-current="page"' : '') + '>' + T.t(d.key) + '</a>'; }).join('') +
-        '<span class="label" style="margin:22px 0 8px">' + T.t('legal.onPage') + '</span>' +
-        secs.map(function (h) { return '<a href="#' + h.id + '">' + T.esc(h.textContent.replace(/^\d+\.\s*/, '')) + '</a>'; }).join('');
+        '<span class="label toc-sec" style="margin:22px 0 8px">' + T.t('legal.onPage') + '</span>' +
+        secs.map(function (h) { return '<a class="toc-sec" href="#' + h.id + '">' + T.esc(h.textContent.replace(/^\d+\.\s*/, '')) + '</a>'; }).join('');
     }
     if (location.hash && !T._legalScrolled) {
       T._legalScrolled = true;

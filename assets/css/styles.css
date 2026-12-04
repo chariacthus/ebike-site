@@ -538,10 +538,9 @@ button.dist__row[aria-pressed="true"] .dist__bar span { background: var(--accent
 @media (max-width: 1060px) { .footer__grid { grid-template-columns: 1fr 1fr 1fr; } .footer__brand { grid-column: 1 / -1; } }
 @media (max-width: 600px) { .footer__grid { grid-template-columns: 1fr 1fr; } .footer__contact { grid-column: 1 / -1; } }
 
-.paymarks { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.paymark { height: 28px; min-width: 44px; padding: 0 8px; border-radius: 5px; background: #fff; display: inline-flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
-.paymark svg { height: 16px; width: auto; }
-.paymarks--light .paymark { box-shadow: inset 0 0 0 1px var(--line); }
+.paymarks { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; list-style: none; margin: 0; padding: 0; }
+.paymarks li { display: flex; }
+.paymark { height: 26px; width: auto; aspect-ratio: 38 / 24; display: block; }
 
 /* ==========================================================================
    Product page
@@ -860,3 +859,8 @@ html[lang="sv"] .legal-langnote, html[lang="de"] .legal-langnote, html[lang="pl"
 .prose code { font-size: .9em; background: var(--paper-2); padding: 1px 6px; border-radius: 4px; }
 .legal-toc .label { display: block; }
 .prose > div > * + * { margin-top: 1em; }
+@media (max-width: 860px) { .legal-toc .toc-sec { display: none; } .legal-toc .label { flex-basis: 100%; margin-bottom: 0 !important; } .legal-toc { padding-bottom: 20px; border-bottom: 1px solid var(--line); } }
+.linkbtn { font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 2px; padding: 0; background: none; border: 0; cursor: pointer; }
+.footer .linkbtn { text-decoration: none; }
+.footer .linkbtn:hover { text-decoration: underline; }
+.cookie-decl { margin-top: 1em; font-size: 14px; overflow-x: auto; }
