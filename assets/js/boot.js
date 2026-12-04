@@ -69,7 +69,7 @@
   // Start loading the Swedish / German / Polish text right away
   if (lang === 'sv' || lang === 'de' || lang === 'pl') {
     var s = document.createElement('script');
-    s.id = 'lang-' + lang; s.src = 'assets/js/lang/' + lang + '.js'; s.async = true;
+    s.id = 'lang-' + lang; s.setAttribute('data-cookieconsent', 'ignore'); s.src = 'assets/js/lang/' + lang + '.js'; s.async = true;
     document.head.appendChild(s);
   }
 })();

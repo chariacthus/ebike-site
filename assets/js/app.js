@@ -526,7 +526,7 @@
     if (lang === 'da' || lang === 'en' || (window.TREKON_TX && window.TREKON_TX[lang])) return cb();
     var id = 'lang-' + lang, s = document.getElementById(id), done = false;
     var fin = function () { if (!done) { done = true; cb(); } };
-    if (!s) { s = document.createElement('script'); s.id = id; s.src = 'assets/js/lang/' + lang + '.js'; document.head.appendChild(s); }
+    if (!s) { s = document.createElement('script'); s.id = id; s.setAttribute('data-cookieconsent', 'ignore'); s.src = 'assets/js/lang/' + lang + '.js'; document.head.appendChild(s); }
     s.addEventListener('load', fin); s.addEventListener('error', fin);
     setTimeout(function () { if (window.TREKON_TX && window.TREKON_TX[lang]) fin(); }, 0);
     setTimeout(fin, 4000); // never block the page
@@ -668,11 +668,17 @@
     // Keep tabs in sync (cart changes in another tab)
     window.addEventListener('storage', function (e) { if (e.key === CART_KEY) { T.renderCartCount(); if (document.querySelector('.drawer.is-open')) T.renderDrawer(); } });
   }
-  // Run after ALL deferred scripts (pages.js, checkout.js) have loaded
+  // Start once the page's own script (pages.js / checkout.js) has loaded.
+  // Cookiebot's auto-blocking can change when scripts run, so don't rely on
+  // DOMContentLoaded alone: wait until the page renderer actually exists.
   T.ready = function (fn) {
-    var done = false, run = function () { if (!done) { done = true; fn(); } };
-    if (document.readyState === 'complete') run();
-    else { document.addEventListener('DOMContentLoaded', run); window.addEventListener('load', run); }
+    var done = false, tries = 0;
+    (function check() {
+      if (done) return;
+      var need = currentPage();
+      if ((document.readyState !== 'loading' && (!need || T.pages[need])) || ++tries > 200) { done = true; fn(); return; }
+      setTimeout(check, 25);
+    })();
   };
   T.ready(function () { T.loadLang(T.state.lang, init); });
 })();
