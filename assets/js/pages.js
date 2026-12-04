@@ -661,6 +661,39 @@
     });
   };
 
+
+  /* ───────────────────────── Legal pages (static text, company details filled in from config.js) ───────────────────────── */
+  T.pages.legal = function () {
+    var c = CFG.company;
+    $$('[data-co]').forEach(function (el) { el.innerHTML = T.co(c[el.getAttribute('data-co')]); });
+    $$('[data-co-mail]').forEach(function (el) { el.href = 'mailto:' + c.email; el.textContent = c.email; });
+    $$('[data-cfg]').forEach(function (el) { el.innerHTML = T.co(T.L(CFG.shipping[el.getAttribute('data-cfg')])); });
+
+    // Give the headings of the visible language the anchor ids (#levering, #formular …)
+    $$('[data-anchor]').forEach(function (h) {
+      if (h.offsetParent !== null) h.id = h.getAttribute('data-anchor'); else h.removeAttribute('id');
+    });
+
+    var doc = document.body.getAttribute('data-doc');
+    var docs = [
+      { id: 'terms', href: 'handelsbetingelser.html', key: 'footer.terms' },
+      { id: 'withdraw', href: 'fortrydelsesret.html', key: 'footer.returns' },
+      { id: 'privacy', href: 'privatlivspolitik.html', key: 'footer.privacy' }
+    ];
+    var toc = $('[data-legal-toc]');
+    if (toc) {
+      var secs = $$('h2[data-anchor]').filter(function (h) { return h.offsetParent !== null; });
+      toc.innerHTML = '<span class="label" style="margin-bottom:8px">' + T.t('footer.legal') + '</span>' +
+        docs.map(function (d) { return '<a href="' + d.href + '"' + (d.id === doc ? ' aria-current="page"' : '') + '>' + T.t(d.key) + '</a>'; }).join('') +
+        '<span class="label" style="margin:22px 0 8px">' + T.t('legal.onPage') + '</span>' +
+        secs.map(function (h) { return '<a href="#' + h.id + '">' + T.esc(h.textContent.replace(/^\d+\.\s*/, '')) + '</a>'; }).join('');
+    }
+    if (location.hash && !T._legalScrolled) {
+      T._legalScrolled = true;
+      var target = document.getElementById(location.hash.slice(1));
+      if (target) setTimeout(function () { target.scrollIntoView(); }, 30);
+    }
+  };
   /* ───────────────────────── 404 ───────────────────────── */
   T.pages.notfound = function () {
     setMain('<section class="nf"><div class="stack" style="justify-items:center;gap:22px">' +

@@ -67,7 +67,8 @@ window.TREKON_I18N = {
     'footer.contact': 'Kontakt os', 'footer.faq': 'Spørgsmål og svar', 'footer.shipping': 'Levering', 'footer.returns': 'Fortrydelsesret og retur', 'footer.complaints': 'Reklamation',
     'footer.terms': 'Handelsbetingelser', 'footer.privacy': 'Privatlivspolitik', 'footer.cookies': 'Cookies', 'footer.withdrawForm': 'Fortrydelsesformular',
     'footer.euOnly': 'Vi leverer kun inden for EU.', 'footer.rights': 'Alle rettigheder forbeholdes.', 'footer.cvr': 'CVR',
-    'footer.payWith': 'Betal sikkert med'
+    'footer.payWith': 'Betal sikkert med',
+    'legal.onPage': 'På denne side', 'legal.langNote': 'Dokumentet findes på dansk og engelsk. Hvis de to versioner er forskellige, gælder den danske.'
   },
 
   en: {
@@ -133,6 +134,7 @@ window.TREKON_I18N = {
     'footer.contact': 'Contact us', 'footer.faq': 'Questions & answers', 'footer.shipping': 'Delivery', 'footer.returns': 'Withdrawal & returns', 'footer.complaints': 'Complaints',
     'footer.terms': 'Terms of sale', 'footer.privacy': 'Privacy policy', 'footer.cookies': 'Cookies', 'footer.withdrawForm': 'Withdrawal form',
     'footer.euOnly': 'We only ship within the EU.', 'footer.rights': 'All rights reserved.', 'footer.cvr': 'Company reg. no. (CVR)',
-    'footer.payWith': 'Pay securely with'
+    'footer.payWith': 'Pay securely with',
+    'legal.onPage': 'On this page', 'legal.langNote': 'This document is available in Danish and English. If the two versions differ, the Danish version applies.'
   }
 };

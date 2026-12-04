@@ -565,7 +565,9 @@
     var titles = document.querySelector('meta[name="title-da"]');
     if (titles) {
       var t = document.querySelector('meta[name="title-' + T.state.lang + '"]');
+      var en = document.querySelector('meta[name="title-en"]');
       if (t) document.title = t.getAttribute('content');
+      else if (en) document.title = T.tx(en.getAttribute('content'));
     }
   }
   T.applyStaticI18n = applyStaticI18n;

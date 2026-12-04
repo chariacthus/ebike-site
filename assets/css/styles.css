@@ -850,3 +850,13 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .btn.is-loading { opacity: .7; pointer-events: none; }
 .co__steps span, .co__steps b { white-space: nowrap; }
 .check a { text-decoration: underline; text-underline-offset: 2px; color: var(--ink); }
+
+/* Legal pages */
+.legal-langnote { display: none; grid-template-columns: 1fr; margin-bottom: 28px; }
+html[lang="sv"] .legal-langnote, html[lang="de"] .legal-langnote, html[lang="pl"] .legal-langnote { display: grid; }
+.prose h2[id], .prose [id] { scroll-margin-top: calc(var(--header-h) + 24px); }
+.prose .box { overflow-wrap: anywhere; }
+.prose table { display: block; overflow-x: auto; }
+.prose code { font-size: .9em; background: var(--paper-2); padding: 1px 6px; border-radius: 4px; }
+.legal-toc .label { display: block; }
+.prose > div > * + * { margin-top: 1em; }
