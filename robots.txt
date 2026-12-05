@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /checkout.html
+Disallow: /api/
 
-Sitemap: https://trekonbikes.eu/sitemap.xml
+Sitemap: https://www.trekonbikes.eu/sitemap.xml

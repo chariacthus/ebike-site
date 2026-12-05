@@ -213,7 +213,7 @@
   };
 
   /* ───────────────────────── Paths ───────────────────────── */
-  T.url = function (slug) { return 'cykel.html?m=' + encodeURIComponent(slug); };
+  T.url = function (slug) { return encodeURIComponent(slug) + '.html'; }; // one page per bike, e.g. engwe-m20.html
   T.img = function (slug, src, size) { return 'assets/img/bikes/' + slug + '/' + src + '-' + (size || 1600) + '.webp'; };
   T.srcset = function (slug, src) { return T.img(slug, src, 560) + ' 560w, ' + T.img(slug, src, 1600) + ' 1600w'; };
 

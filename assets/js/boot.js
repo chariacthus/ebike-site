@@ -30,6 +30,9 @@
   var EU = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE'];
 
   function detectCountry() {
+    // Search engines render pages from US/UTC servers. Give them the shop's main
+    // version (Danish, DKK), the same page a Danish customer gets.
+    if (/bot\b|crawl|spider|slurp|google-inspectiontool|lighthouse|bingpreview/i.test(navigator.userAgent || '')) return 'DK';
     var tz = '';
     try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
     if (TZ[tz]) return TZ[tz];

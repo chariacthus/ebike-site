@@ -327,8 +327,8 @@
   var pdp = { slug: null, sel: {}, idx: 0, revFilter: 0, revSort: 'default', revShown: 6 };
 
   T.pages.product = function () {
-    var params = new URLSearchParams(location.search);
-    var slug = params.get('m');
+    // Each bike has its own page (engwe-m20.html …) that names it in <body data-product>.
+    var slug = document.body.getAttribute('data-product') || new URLSearchParams(location.search).get('m');
     var p = CAT.bySlug(slug);
     if (!p) {
       setMain( '<section class="nf"><div class="stack"><p class="label">404</p><h1 class="h1">' + T.t('pdp.notfound') + '</h1><a class="btn btn--primary" href="elcykler.html">' + T.t('cart.browse') + '</a></div></section>');
@@ -338,7 +338,10 @@
       pdp = { slug: slug, sel: {}, idx: 0, revFilter: 0, revSort: 'default', revShown: 6 };
       (p.options || []).forEach(function (o) { pdp.sel[o.id] = o.values[0].id; });
     }
-    document.title = p.name + ' – ' + T.t('pdp.titleSuffix') + ' | Trekon';
+    // The bike's own page has hand-written titles (Danish + English; other languages translate the English one)
+    var ownTitle = document.querySelector('meta[name="title-' + T.state.lang + '"]'), enTitle = document.querySelector('meta[name="title-en"]');
+    var onOwnPage = document.body.getAttribute('data-product') === slug;
+    document.title = onOwnPage && ownTitle ? ownTitle.content : onOwnPage && enTitle ? T.tx(enTitle.content) : p.name + ' – ' + T.t('pdp.titleSuffix') + ' | Trekon';
     document.body.setAttribute('data-title-set', '');
     var stats = REV.productStats(p.slug);
     var sold = p.stock <= 0;
@@ -614,12 +617,35 @@
     if (d) d.outerHTML = distHTML(stats, true, pdp.revFilter);
   }
 
+  // Product data for search engines (Google Shopping / rich results). Prices follow
+  // the sale, so it is built here rather than written into the page.
   function injectProductSchema(p, stats, prices) {
     var old = document.getElementById('ld-product'); if (old) old.remove();
+    var url = CFG.siteUrl + '/' + T.url(p.slug);
+    var eu = CAT.euCountries;
     var data = {
-      '@context': 'https://schema.org', '@type': 'Product', name: p.name, brand: { '@type': 'Brand', name: p.brand },
-      description: T.L(p.tagline), image: p.images.slice(0, 4).map(function (im) { return CFG.siteUrl + '/' + T.img(p.slug, im.src, 1600); }),
-      offers: { '@type': 'Offer', priceCurrency: 'EUR', price: prices.EUR, availability: p.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', url: CFG.siteUrl + '/' + T.url(p.slug), areaServed: 'EU' }
+      '@context': 'https://schema.org', '@type': 'Product', '@id': url + '#product',
+      name: p.name, sku: p.slug, brand: { '@type': 'Brand', name: p.brand }, category: 'Elcykel',
+      description: T.L(p.tagline), url: url,
+      image: p.images.slice(0, 4).map(function (im) { return CFG.siteUrl + '/' + T.img(p.slug, im.src, 1600); }),
+      offers: {
+        '@type': 'Offer', url: url, priceCurrency: 'EUR', price: prices.EUR, itemCondition: 'https://schema.org/NewCondition',
+        availability: p.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+        seller: { '@type': 'Organization', name: 'Trekon' },
+        shippingDetails: {
+          '@type': 'OfferShippingDetails',
+          shippingRate: { '@type': 'MonetaryAmount', value: 0, currency: 'EUR' },
+          shippingDestination: eu.map(function (c) { return { '@type': 'DefinedRegion', addressCountry: c }; }),
+          deliveryTime: { '@type': 'ShippingDeliveryTime',
+            handlingTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 1, unitCode: 'DAY' },
+            transitTime: { '@type': 'QuantitativeValue', minValue: 3, maxValue: 7, unitCode: 'DAY' } }
+        },
+        hasMerchantReturnPolicy: {
+          '@type': 'MerchantReturnPolicy', applicableCountry: eu,
+          returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow', merchantReturnDays: 14,
+          returnMethod: 'https://schema.org/ReturnByMail', returnFees: 'https://schema.org/ReturnShippingFees'
+        }
+      }
     };
     if (CAT.onCampaign(p)) data.offers.priceValidUntil = CAT.campaign.ends.slice(0, 10);
     if (stats.count) data.aggregateRating = { '@type': 'AggregateRating', ratingValue: +stats.avg.toFixed(2), reviewCount: stats.count, bestRating: 5, worstRating: 1 };
