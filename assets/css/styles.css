@@ -1427,7 +1427,8 @@ html[lang="sv"] .legal-langnote, html[lang="de"] .legal-langnote, html[lang="pl"
 .mega__stage { position: relative; min-height: 300px; border-radius: 18px; background: var(--stage); overflow: hidden; }
 .header__nav .mega__pv { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: center; padding: 0; color: var(--ink); font-size: 14px;
   opacity: 0; visibility: hidden; transition: opacity .3s var(--ease), visibility 0s linear .3s; }
-.header__nav .mega__pv.is-on { opacity: 1; visibility: visible; transition: opacity .3s var(--ease); }
+/* inherit, never visible: a hidden menu must not catch the mouse */
+.header__nav .mega__pv.is-on { opacity: 1; visibility: inherit; transition: opacity .3s var(--ease); }
 .mega__pvimg { position: relative; align-self: stretch; }
 .mega__pvimg img { position: absolute; inset: 6% 0 6% 4%; width: 96%; height: 88%; object-fit: contain; transform: translateX(18px) scale(var(--s, 1)); transition: transform .6s var(--ease); }
 .mega__pv.is-on .mega__pvimg img { transform: scale(var(--s, 1)); }
