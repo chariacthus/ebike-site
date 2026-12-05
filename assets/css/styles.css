@@ -1071,7 +1071,10 @@ html[lang="sv"] .legal-langnote, html[lang="de"] .legal-langnote, html[lang="pl"
 .bd.is-on .bd__dot { opacity: 1; }
 .bd.is-on .bd__knob { transform: rotate(var(--a)); opacity: 1; }
 
-.bd__read { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 4px; text-align: center; padding-bottom: 4%; pointer-events: none; }
+.bd__read { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 4px; text-align: center; padding: 0 17% 4%; pointer-events: none; }
+/* Long labels (Polish "Moment obrotowy") stay inside the ring: tighter tracking, and they may break onto two lines */
+.bd__read .bd__label { text-wrap: balance; line-height: 1.25; }
+.bd__label--long { letter-spacing: .05em; }
 .bd__label { font-size: 11.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: rgba(237,237,232,.55); }
 .bd__num { display: inline-flex; align-items: baseline; gap: 5px; font-variant-numeric: tabular-nums; }
 .bd__num b { font-weight: 650; font-size: clamp(28px, 3.4vw, 46px); letter-spacing: -.045em; line-height: 1; color: #F7F7F3; }
@@ -1103,6 +1106,7 @@ html[lang="sv"] .legal-langnote, html[lang="de"] .legal-langnote, html[lang="pl"
   .bd__bars { grid-template-columns: 1fr; gap: 22px; }
   .bd__legend { gap: 6px 14px; font-size: 12px; }
   .bd__label { font-size: 10.5px; letter-spacing: .1em; }
+  .bd__label--long { letter-spacing: .04em; }
   .bd__rank { font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {

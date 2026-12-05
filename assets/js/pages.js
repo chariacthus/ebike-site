@@ -536,7 +536,7 @@
         }).join('') +
         '<g class="bd__knob" style="--a:' + (270 * f).toFixed(1) + 'deg"><circle cx="' + bdPolar(0, 80).split(' ').join('" cy="') + '" r="7"/></g>' +
       '</svg>' +
-      '<figcaption class="bd__read"><span class="bd__label">' + T.t(L.m.key) + '</span>' +
+      '<figcaption class="bd__read"><span class="bd__label' + (T.t(L.m.key).length > 11 ? ' bd__label--long' : '') + '">' + T.t(L.m.key) + '</span>' +
         '<span class="bd__num' + (T.num(L.me.v, dec).length > 4 ? ' bd__num--long' : '') + '" aria-hidden="true"><b data-count-to="' + L.me.v + '" data-dec="' + dec + '">' + (T.reduceMotion ? T.num(L.me.v, dec) : '0') + '</b><small>' + L.m.unit + '</small></span>' +
         '<span class="sr-only">' + T.fmtMetric(id, L.me.v) + '</span>' +
       '</figcaption>' + bdRank(id, L) +
