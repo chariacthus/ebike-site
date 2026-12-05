@@ -166,7 +166,7 @@ assets/js/config.js      ← your settings
 assets/js/catalog.js     ← bikes, prices, stock, Christmas sale
 assets/js/reviews.js     ← reviews
 assets/js/i18n*.js       Danish/English text
-assets/js/lang/*.js      Swedish/German/Polish text (not added yet: those visitors see English until it is)
+assets/js/lang/*.js      Swedish/German/Polish text (English text → translation; loaded only for those languages)
 assets/js/app.js         Shared layout, cart, currency/language
 assets/js/motion.js      Moving lime lines, rolling countdown, smooth scrolling
 assets/js/pages.js       Page layouts (home hero slideshow, shop, product page with the bike display, about …)

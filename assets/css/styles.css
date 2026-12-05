@@ -1080,7 +1080,7 @@ html[lang="sv"] .legal-langnote, html[lang="de"] .legal-langnote, html[lang="pl"
 .bd__rank { position: absolute; left: 50%; bottom: 2%; transform: translateX(-50%); white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
   font-size: 12px; font-weight: 550; color: rgba(237,237,232,.5); font-variant-numeric: tabular-nums; }
 .bd__rank--top { color: var(--volt); }
-.bd__rank svg { width: 12px; height: 12px; }
+.bd__rank svg { width: 12px; height: 12px; flex: none; }
 
 .bd__bars { display: grid; grid-template-columns: 1fr 1fr; gap: 14px clamp(20px, 4vw, 56px); margin-top: clamp(18px, 2.4vw, 28px); padding-top: clamp(18px, 2.4vw, 26px); border-top: 1px solid rgba(255,255,255,.08); }
 .bd__bar { display: grid; gap: 12px; min-width: 0; }
