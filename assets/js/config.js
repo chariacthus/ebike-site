@@ -53,7 +53,10 @@ window.TREKON_CONFIG = {
   payments: {
     enabled: true,
     endpoint: '/api/checkout',
-    methods: ['mobilepay', 'visa', 'mastercard', 'dankort', 'klarna', 'applepay', 'googlepay']
+    methods: ['mobilepay', 'visa', 'mastercard', 'dankort', 'klarna', 'applepay', 'googlepay'],
+    // Shown as "coming soon" at checkout and left out of the payment form until they work.
+    // To switch one on: turn it on in the Stripe Dashboard, then take it out of this list.
+    soon: ['mobilepay', 'klarna']
   },
 
   // Newsletter and contact forms are emailed to you by api/form.mjs (through Resend).

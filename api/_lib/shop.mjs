@@ -47,6 +47,13 @@ export function stripeMode() {
   return null;
 }
 
+// The publishable key Stripe.js needs on the checkout page. It must match the secret key's mode.
+export function publishableKey() {
+  const pk = process.env.STRIPE_PUBLISHABLE_KEY || '';
+  const mode = stripeMode();
+  return mode && new RegExp('^pk_' + mode + '_').test(pk) ? pk : null;
+}
+
 // Form-encode nested params the way the Stripe API expects (a[b][0][c]=…)
 export function encode(obj, prefix, out = new URLSearchParams()) {
   for (const k of Object.keys(obj)) {

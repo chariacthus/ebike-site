@@ -15,7 +15,10 @@
  *  • data:           plain numbers used for the comparison charts.
  *  • images:         files live in assets/img/bikes/<slug>/NN-1600.webp and
  *                    NN-560.webp. "kind" is s = studio, l = lifestyle,
- *                    d = detail, i = information.
+ *                    d = detail, i = information. On the bike's page the
+ *                    studio photos of the chosen colour are shown cut out
+ *                    (see "cuts" below), angle by angle on a grey tile; the
+ *                    other kinds are shown as photos under it.
  *
  * Specs and sale prices are taken from the brands' official EU stores
  * (engwe.com, eu.fiido.com, himiwaybike.de), December 2026. The normal price

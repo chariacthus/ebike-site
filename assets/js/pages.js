@@ -99,7 +99,7 @@
       }).join('') + '</div><span class="chart__cap">' + T.t(m.better === 'low' ? 'chart.lowFirst' : 'chart.highFirst') + '</span></div>' +
       '<ol class="bars" aria-label="' + T.esc(T.t(m.key)) + '">' + rows.map(function (r) {
         var val = T.fmtMetric(chartMetric, r.v);
-        return '<li class="bars__row"><a class="bars__name" href="' + T.url(r.p.slug) + '"><span class="bars__img" style="--s:' + (r.p.cardScale || 1) + '"><img src="' + T.img(r.p.slug, r.p.cardImages[0], 560) + '" alt="" loading="lazy"></span>' +
+        return '<li class="bars__row"><a class="bars__name" href="' + T.url(r.p.slug) + '"><span class="bars__img" >' + T.thumbHTML(r.p) + '</span>' +
           '<span><span class="bars__brand">' + T.brandLogo(r.p.brand) + '</span><span class="bars__model">' + T.esc(r.p.name) + '</span></span></a>' +
           '<span class="bars__track" title="' + T.esc(r.p.name + ': ' + val) + '"><span class="bars__fill" style="width:' + (r.v / max * 100).toFixed(1) + '%"></span></span>' +
           '<span class="bars__val">' + val + (T.isDual(chartMetric, r.p) ? T.dualHTML('bars__dual') : '') + '</span></li>';
@@ -122,7 +122,7 @@
     function row(label, fn) { return '<tr><th scope="row">' + label + '</th>' + ps.map(function (p) { return '<td>' + fn(p) + '</td>'; }).join('') + '</tr>'; }
     var c = function (p, k) { return T.esc(T.dec(T.L(p.compare[k]))); };
     return '<div class="cmp reveal"><table style="--n:' + ps.length + '"><thead><tr><th></th>' + ps.map(function (p) {
-      return '<th scope="col"><a href="' + T.url(p.slug) + '"><span class="cmp__img" style="--s:' + (p.cardScale || 1) + '"><img src="' + T.img(p.slug, p.cardImages[0], 560) + '" alt="" loading="lazy"></span>' +
+      return '<th scope="col"><a href="' + T.url(p.slug) + '"><span class="cmp__img" >' + T.thumbHTML(p) + '</span>' +
         '<span class="cmp__brand">' + T.brandLogo(p.brand) + '</span><span class="cmp__name">' + T.esc(p.name) + '</span></a></th>';
     }).join('') + '</tr></thead><tbody>' +
       row(T.t('cmp.price'), function (p) { return T.priceBlock(p, null, { cls: 'price--sm' }); }) +
@@ -180,7 +180,7 @@
   // Under it, one quiet row of promises.
   var HERO_BIKE = 'himiway-d5-2';
   var HERO_TILES = [
-    { type: 'fold', bike: 'fiido-x' },
+    { type: 'fold', bike: 'engwe-engine-pro-2' },
     { type: 'moped', bike: 'engwe-m20' }
   ];
   function lowestPrice(list) {
@@ -196,10 +196,9 @@
       var type = T.BIKE_TYPES.filter(function (t) { return t.id === h.type; })[0];
       var low = lowestPrice(CAT.products.filter(type.test));
       return '<a class="hxt" href="elcykler.html?filter=' + h.type + '" style="--k:' + k + '">' +
-        '<span class="hxt__txt"><b class="hxt__title">' + T.t(type.key) + '</b>' +
+        '<span class="hxt__txt"><b class="hxt__title">' + T.t(type.key) + T.icon('arrow', 'hxt__go') + '</b>' +
           '<span class="hxt__price">' + T.t('from') + ' ' + T.price(low.prices) + '</span></span>' +
         '<span class="hxt__img">' + T.cutHTML(CAT.bySlug(h.bike), '(max-width: 640px) 40vw, (max-width: 1020px) 30vw, 300px') + '</span>' +
-        '<span class="hxt__go" aria-hidden="true">' + T.icon('arrow') + '</span>' +
       '</a>';
     }).join('');
     return '<section class="hx' + (first ? ' hx--in' : '') + '" data-hero><div class="wrap hx__grid">' +
@@ -333,6 +332,40 @@
   /* ═════════════════════════════ PRODUCT ═════════════════════════════ */
   var pdp = { slug: null, sel: {}, idx: 0, revFilter: 0, revSort: 'default', revShown: 6 };
 
+  // Studio photos (the bike on a plain background) are shown cut out, one angle at a time, in the
+  // chosen colour. Everything else (out riding, close-ups) is shown as a photo under them.
+  function pdAngles(p) {
+    var s = p.images.filter(function (im) { return im.kind === 's'; });
+    var c = s.filter(function (im) { return !im.color || !pdp.sel.color || im.color === pdp.sel.color; });
+    return c.length ? c : s;
+  }
+  function pdAlt(p, im) {
+    var o = (p.options || []).filter(function (x) { return x.id === 'color'; })[0];
+    var v = o && im.color && o.values.filter(function (x) { return x.id === im.color; })[0];
+    return p.name + (v ? ' – ' + T.L(v.label) : '');
+  }
+  function pdCutSrc(p, nn) {
+    var c = CAT.cuts && CAT.cuts[p.slug] && CAT.cuts[p.slug][nn];
+    return c ? 'assets/img/bikes/' + p.slug + '/cut-' + nn + '-' + c[0] + '.webp' : T.img(p.slug, nn, 1600);
+  }
+  function pdViewsHTML(p, angles) {
+    return angles.map(function (im, i) {
+      var on = i === pdp.idx;
+      var html = T.cutHTML(p, '(max-width: 980px) 92vw, 50vw', 'pd__view' + (on ? ' is-on' : ''), on, im.src, pdAlt(p, im));
+      // only the angle on show loads at once; the others load as you get near them
+      return on ? html : html.replace('<img', '<img aria-hidden="true"').replace(' src="', ' data-src="').replace(' srcset="', ' data-srcset="');
+    }).join('');
+  }
+  function pdThumbsHTML(p, angles) {
+    if (angles.length < 2) return '';
+    return angles.map(function (im, i) {
+      return '<button class="pd__thumb" type="button" data-thumb="' + i + '" aria-current="' + (i === pdp.idx) + '" aria-label="' + T.t('pdp.image', { n: i + 1, total: angles.length }) + '">' + T.cutHTML(p, '84px', '', false, im.src) + '</button>';
+    }).join('');
+  }
+  function pdDotsHTML(angles) {
+    return angles.length < 2 ? '' : angles.map(function (im, i) { return '<i' + (i === pdp.idx ? ' class="is-on"' : '') + '></i>'; }).join('');
+  }
+
   T.pages.product = function () {
     // Each bike has its own page (engwe-m20.html …) that names it in <body data-product>.
     var slug = document.body.getAttribute('data-product') || new URLSearchParams(location.search).get('m');
@@ -354,27 +387,26 @@
     var sold = p.stock <= 0;
     var prices = CAT.priceFor(p, pdp.sel);
     var imgs = p.images;
-    var total = imgs.length;
-    var colorOpt = (p.options || []).filter(function (o) { return o.id === 'color'; })[0];
-    var colorLabel = function (id) { var v = colorOpt && colorOpt.values.filter(function (x) { return x.id === id; })[0]; return v ? T.L(v.label) : ''; };
-    var altFor = function (im, i) { return p.name + (im.color ? ' – ' + colorLabel(im.color) : '') + ' (' + (i + 1) + '/' + total + ')'; };
+    var angles = pdAngles(p);
+    if (pdp.idx >= angles.length) pdp.idx = 0;
+    var photos = imgs.filter(function (im) { return im.kind !== 's'; });
 
     var gallery =
-      '<div class="gallery" style="--stage-ratio:' + p.stage + '">' +
-        '<div class="gallery__stage" tabindex="0" role="region" aria-roledescription="carousel" aria-label="' + T.t('pdp.gallery') + '" data-stage>' +
-          '<div class="gallery__track" data-track style="transform:translateX(' + (-pdp.idx * 100) + '%)">' + imgs.map(function (im, i) {
-            return '<div class="gallery__slide' + (im.kind === 'i' ? ' fit-contain' : '') + '" role="group" aria-roledescription="slide" aria-label="' + T.t('pdp.image', { n: i + 1, total: total }) + '">' +
-              '<img src="' + T.img(p.slug, im.src, 1600) + '" srcset="' + T.srcset(p.slug, im.src) + '" sizes="(max-width: 980px) 100vw, 58vw" alt="' + T.esc(altFor(im, i)) + '"' + (i === 0 ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async"></div>';
-          }).join('') + '</div>' +
-          '<button class="gallery__nav gallery__nav--prev" type="button" data-gal="-1" aria-label="' + T.t('pdp.prev') + '">' + T.icon('chevL') + '</button>' +
-          '<button class="gallery__nav gallery__nav--next" type="button" data-gal="1" aria-label="' + T.t('pdp.next') + '">' + T.icon('chev') + '</button>' +
-          '<span class="gallery__count" data-count>' + String(pdp.idx + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0') + '</span>' +
-          '<button class="gallery__zoom" type="button" data-zoom aria-label="' + T.t('pdp.zoom') + '">' + T.icon('expand') + '</button>' +
+      '<div class="pd__gallery">' +
+        '<div class="pd__stage" tabindex="0" role="region" aria-roledescription="carousel" aria-label="' + T.t('pdp.gallery') + '" data-stage data-n="' + angles.length + '">' +
+          '<div class="pd__views" data-views>' + pdViewsHTML(p, angles) + '</div>' +
+          '<button class="pd__nav pd__nav--prev" type="button" data-gal="-1" aria-label="' + T.t('pdp.prev') + '">' + T.icon('chevL') + '</button>' +
+          '<button class="pd__nav pd__nav--next" type="button" data-gal="1" aria-label="' + T.t('pdp.next') + '">' + T.icon('chev') + '</button>' +
+          '<button class="pd__zoom" type="button" data-zoom aria-label="' + T.t('pdp.zoom') + '">' + T.icon('expand') + '</button>' +
+          '<div class="pd__dots" data-dots aria-hidden="true">' + pdDotsHTML(angles) + '</div>' +
         '</div>' +
-        '<div class="gallery__thumbs" data-thumbs>' + imgs.map(function (im, i) {
-          return '<button class="gallery__thumb" type="button" data-thumb="' + i + '" aria-current="' + (i === pdp.idx) + '" aria-label="' + T.t('pdp.image', { n: i + 1, total: total }) + '"><img src="' + T.img(p.slug, im.src, 560) + '" alt="" loading="lazy"></button>';
-        }).join('') + '</div>' +
+        '<div class="pd__thumbs" data-thumbs>' + pdThumbsHTML(p, angles) + '</div>' +
       '</div>';
+    var photosHTML = photos.length ? '<div class="pd__photos' + (photos.length % 2 ? ' is-odd' : '') + '" data-photos>' + photos.map(function (im, i) {
+      var wide = i === 0 && photos.length % 2;
+      return '<button class="pd__photo' + (im.kind === 'i' ? ' pd__photo--info' : '') + '" type="button" data-photo="' + i + '" aria-label="' + T.t('pdp.image', { n: i + 1, total: photos.length }) + '">' +
+        '<img src="' + T.img(p.slug, im.src, 1600) + '" srcset="' + T.srcset(p.slug, im.src) + '" sizes="(max-width: 980px) 78vw, ' + (wide ? '56vw' : '28vw') + '" alt="' + T.esc(p.name) + '" loading="lazy" decoding="async"></button>';
+    }).join('') + '</div>' : '';
 
     var options = (p.options || []).map(function (o) {
       var chosen = o.values.filter(function (v) { return v.id === pdp.sel[o.id]; })[0];
@@ -391,36 +423,26 @@
     }).join('');
 
     var buy =
-      '<div class="buy">' +
-        '<div class="buy__head">' +
-          '<div class="buy__meta">' + T.brandLogo(p.brand, 'buy__logo') +
-            (sold ? '<span class="stock stock--out"><i></i>' + T.t('soldout') + '</span>' : '<span class="stock"><i></i>' + T.t('instock') + '</span>') + '</div>' +
-          '<h1 class="h1 buy__name">' + T.esc(p.name) + '</h1>' +
+      '<div class="pd__buy"><div class="buy" data-buy>' +
+        '<div class="buy__head">' + T.brandLogo(p.brand, 'buy__logo') +
+          '<h1 class="buy__name">' + T.esc(p.name) + '</h1>' +
           (stats.count ? '<a href="#anmeldelser" class="rating">' + T.stars(stats.avg) + '<b>' + T.num(stats.avg, 1) + '</b><span class="textlink">' + stats.count + ' ' + T.t('reviews') + '</span></a>' : '') +
-          T.priceBlock(p, pdp.sel, { cls: 'price--lg' }) +
-          '<p class="buy__vat">' + T.t('vat') + '</p>' +
           '<p class="buy__tagline">' + T.esc(T.L(p.tagline)) + '</p>' +
         '</div>' +
+        '<div class="buy__price">' + T.priceBlock(p, pdp.sel, { cls: 'price--lg' }) + '<p class="buy__vat">' + T.t('vat') + '</p></div>' +
         options +
-        '<div class="stockbox" id="kob">' +
+        '<div class="buy__cta" id="kob">' +
           (sold
-            ? '<div class="stockbox__status"><span class="stockbox__dot"></span>' + T.t('stock.title') + '</div>' +
-              '<button class="btn btn--block" type="button" disabled>' + T.t('stock.btn') + '</button>'
-            : '<div class="stockbox__status"><span class="stockbox__dot stockbox__dot--ok"></span>' + T.t('stock.ship', { time: shipTime() }) + '</div>' +
-              '<button class="btn btn--primary btn--block btn--lg" type="button" data-add>' + T.icon('bag') + T.t('stock.add') + '</button>' +
-              '') +
+            ? '<button class="btn btn--block btn--lg" type="button" disabled>' + T.t('stock.btn') + '</button>'
+            : '<button class="btn btn--primary btn--block btn--lg" type="button" data-add>' + T.icon('bag') + T.t('stock.add') + '</button>' +
+              '<p class="buy__ship"><i></i>' + T.t('stock.ship', { time: shipTime() }) + '</p>') +
         '</div>' +
-        '<div class="keyspecs">' + p.keySpecs.map(function (k) { return '<div><b>' + T.esc(T.dec(k.v)) + '</b><span>' + T.esc(T.L(k.l)) + '</span></div>'; }).join('') + '</div>' +
-        (p.keyNote ? '<p class="tiny muted" style="margin-top:-14px">' + T.esc(T.L(p.keyNote)) + '</p>' : '') +
-        '<ul class="assure" role="list">' +
-          '<li>' + T.icon('truck') + '<span><b>' + T.t('assure.ship') + '</b>' + T.t('assure.shipD', { time: shipTime() }) + '</span></li>' +
-          '<li>' + T.icon('undo') + '<span><b>' + T.t('assure.withdraw') + '</b>' + T.t('assure.withdrawD') + '</span></li>' +
-          '<li>' + T.icon('shield') + '<span><b>' + T.t('assure.guarantee') + '</b>' + T.t('assure.guaranteeD') + '</span></li>' +
-          '<li>' + T.icon('lock') + '<span><b>' + T.t('assure.pay') + '</b>' + T.t('assure.payD') + '</span></li>' +
-        '</ul>' +
+        '<ul class="buy__assure" role="list">' + [['truck', 'bar.ship'], ['shield', 'bar.guarantee'], ['undo', 'bar.withdraw'], ['lock', 'bar.pay']].map(function (x) {
+          return '<li>' + T.icon(x[0]) + '<span>' + T.t(x[1]) + '</span></li>';
+        }).join('') + '</ul>' +
         T.paymarks(true) +
-        '<p class="tiny muted">' + T.t('pdp.legal') + '</p>' +
-      '</div>';
+        '<p class="buy__legal">' + T.t('pdp.legal') + '</p>' +
+      '</div></div>';
 
     var life = imgs.filter(function (im) { return im.kind === 'l'; })[0] || imgs[1];
     var reviewsSection = stats.count ? reviewsBlock(p, stats) : '';
@@ -428,7 +450,7 @@
 
     setMain(
       '<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">' + T.t('nav.home') + '</a>' + T.icon('chev') + '<a href="elcykler.html">' + T.t('nav.bikes') + '</a>' + T.icon('chev') + '<span aria-current="page">' + T.esc(p.name) + '</span></nav>' +
-      '<div class="pdp">' + gallery + buy + '</div></div>' +
+      '<div class="pd">' + gallery + buy + photosHTML + '</div></div>' +
       '<nav class="pdp-nav" aria-label="' + T.esc(p.name) + '"><div class="wrap">' +
         '<a href="#tal">' + T.t('pdp.data') + '</a><a href="#hojdepunkter">' + T.t('pdp.highlights') + '</a><a href="#om">' + T.t('pdp.about') + '</a><a href="#specifikationer">' + T.t('pdp.specs') + '</a>' +
         (stats.count ? '<a href="#anmeldelser">' + T.t('pdp.reviews') + ' (' + stats.count + ')</a>' : '') + '<a href="#flere">' + T.t('pdp.more') + '</a>' +
@@ -455,7 +477,7 @@
       '<section class="section section--white" id="flere"><div class="wrap">' + sectionHead(T.t('pdp.moreTitle'), '', '<a class="link" href="elcykler.html">' + T.t('cart.browse') + T.icon('arrow') + '</a>') +
         '<div class="grid grid--4">' + others.map(function (x) { return T.cardHTML(x); }).join('') + '</div></div></section>' +
       // Sticky buy bar: appears once the main buy button has scrolled away (phones and desktop)
-      '<div class="mbar" data-mbar><span class="mbar__img" style="--s:' + (p.cardScale || 1) + '"><img src="' + T.img(p.slug, p.cardImages[0], 560) + '" alt="" loading="lazy"></span>' +
+      '<div class="mbar" data-mbar><span class="mbar__img">' + T.thumbHTML(p) + '</span>' +
         '<div class="mbar__txt"><div class="mbar__name">' + T.esc(p.name) + '</div><div class="mbar__price"><b data-mbar-price>' + T.price(prices) + '</b>' + T.saveHTML(T.dealInfo(p, pdp.sel), 'mbar__save') + '</div></div>' +
         (sold ? '<span class="btn btn--sm" aria-disabled="true">' + T.t('soldout') + '</span>' : '<button class="btn btn--primary btn--sm" type="button" data-add>' + T.icon('bag') + T.t('stock.add') + '</button>') + '</div>');
 
@@ -530,45 +552,85 @@
   function bindProduct(p) {
     var root = main();
     bindBikeDisplay(root);
-    var stage = $('[data-stage]', root), track = $('[data-track]', root), total = p.images.length;
-    function go(i, fromUser) {
-      pdp.idx = (i + total) % total;
-      track.style.transform = 'translateX(' + (-pdp.idx * 100) + '%)';
-      $('[data-count]', root).textContent = String(pdp.idx + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
-      $$('[data-thumb]', root).forEach(function (t, k) { t.setAttribute('aria-current', k === pdp.idx); });
-      var th = $('[data-thumb="' + pdp.idx + '"]', root);
-      if (th && th.parentNode) {
-        var box = th.parentNode;
-        var left = th.offsetLeft - box.clientWidth / 2 + th.clientWidth / 2;
-        box.scrollTo({ left: left, behavior: 'smooth' });
-      }
-      // Keep the colour picker in sync with the image being shown
-      var im = p.images[pdp.idx];
-      if (fromUser && im.color && pdp.sel.color && im.color !== pdp.sel.color) {
-        pdp.sel.color = im.color;
-        syncOptions(p);
-      }
+    var stage = $('[data-stage]', root);
+    var angles = pdAngles(p), ticket = 0, dragged = false;
+    function hydrate(img) {
+      if (!img) return;
+      if (img.hasAttribute('data-srcset')) { img.srcset = img.getAttribute('data-srcset'); img.removeAttribute('data-srcset'); }
+      if (img.hasAttribute('data-src')) { img.src = img.getAttribute('data-src'); img.removeAttribute('data-src'); }
     }
+    function primeNext() {
+      var views = $$('.pd__view', stage), n = views.length;
+      if (n > 1) { hydrate(views[(pdp.idx + 1) % n]); hydrate(views[(pdp.idx - 1 + n) % n]); }
+    }
+    // Show angle i: it slides in from the side it comes from while the old one slides out the other way.
+    // The swap waits until the picture is decoded, so it never pops in half-loaded.
+    function go(i, dir) {
+      var views = $$('.pd__view', stage), n = views.length;
+      if (n < 2) return;
+      var to = (i + n) % n, from = pdp.idx, mine = ++ticket;
+      if (to === from) return;
+      dir = dir || (to > from ? 1 : -1);
+      var v = views[to]; hydrate(v);
+      function show() {
+        if (mine !== ticket) return;
+        pdp.idx = to;
+        views.forEach(function (x, k) {
+          x.style.setProperty('--dir', dir);
+          x.classList.toggle('was-on', k === from);
+          x.classList.toggle('is-on', k === to);
+          if (k === to) x.removeAttribute('aria-hidden'); else x.setAttribute('aria-hidden', 'true');
+        });
+        $$('[data-dots] i', root).forEach(function (d, k) { d.classList.toggle('is-on', k === to); });
+        $$('[data-thumb]', root).forEach(function (t, k) { t.setAttribute('aria-current', k === to); });
+        var th = $('[data-thumb="' + to + '"]', root), box = th && th.parentNode;
+        if (box && box.scrollWidth > box.clientWidth) box.scrollTo({ left: th.offsetLeft - box.clientWidth / 2 + th.clientWidth / 2, behavior: 'smooth' });
+        primeNext();
+      }
+      if (v.complete && v.naturalWidth) show(); else if (v.decode) v.decode().then(show, show); else v.addEventListener('load', show, { once: true });
+    }
+    // A new colour puts that colour's own angles on the tile
+    function setColour() {
+      angles = pdAngles(p); pdp.idx = 0; ticket++;
+      var box = $('[data-views]', root);
+      box.style.opacity = '0';
+      setTimeout(function () {
+        box.innerHTML = pdViewsHTML(p, angles);
+        $('[data-thumbs]', root).innerHTML = pdThumbsHTML(p, angles);
+        $('[data-dots]', root).innerHTML = pdDotsHTML(angles);
+        stage.setAttribute('data-n', angles.length);
+        var first = $('.pd__view', box);
+        var reveal = function () { box.style.opacity = ''; primeNext(); };
+        if (first && first.decode) first.decode().then(reveal, reveal); else reveal();
+      }, 180);
+    }
+    primeNext();
     root.addEventListener('click', function (e) {
       var g = e.target.closest('[data-gal]');
-      if (g) { e.stopPropagation(); go(pdp.idx + (+g.getAttribute('data-gal')), true); return; }
+      if (g) { e.stopPropagation(); var d = +g.getAttribute('data-gal'); go(pdp.idx + d, d); return; }
       var th = e.target.closest('[data-thumb]');
-      if (th) { go(+th.getAttribute('data-thumb'), true); return; }
+      if (th) { go(+th.getAttribute('data-thumb')); return; }
       if (e.target.closest('[data-zoom]') || (e.target.closest('[data-stage]') && !e.target.closest('button'))) {
         if (dragged) return;
-        T.lightbox.open(p.images.map(function (im, i) { return { src: T.img(p.slug, im.src, 1600), alt: p.name + ' (' + (i + 1) + '/' + total + ')' }; }), pdp.idx);
+        T._lbGo = function (k) { go(k); };
+        T.lightbox.open(angles.map(function (im, k) { return { src: pdCutSrc(p, im.src), alt: pdAlt(p, im) + ' (' + (k + 1) + '/' + angles.length + ')' }; }), pdp.idx);
+        return;
+      }
+      var ph = e.target.closest('[data-photo]');
+      if (ph) {
+        var photos = p.images.filter(function (im) { return im.kind !== 's'; });
+        T._lbGo = null;
+        T.lightbox.open(photos.map(function (im, k) { return { src: T.img(p.slug, im.src, 1600), alt: p.name + ' (' + (k + 1) + '/' + photos.length + ')' }; }), +ph.getAttribute('data-photo'));
         return;
       }
       var o = e.target.closest('[data-opt]');
       if (o) {
         var id = o.getAttribute('data-opt'), val = o.getAttribute('data-val');
+        if (pdp.sel[id] === val) return;
         pdp.sel[id] = val;
-        if (id === 'color') {
-          var first = -1;
-          p.images.forEach(function (im, i) { if (first === -1 && im.color === val) first = i; });
-          if (first !== -1) go(first);
-        }
+        if (id === 'color') setColour();
         syncOptions(p);
+        fitBuy();
         return;
       }
       var star = e.target.closest('[data-star]');
@@ -582,27 +644,37 @@
     root.addEventListener('change', function (e) {
       if (e.target.matches('[data-rev-sort]')) { pdp.revSort = e.target.value; refreshReviews(p); }
     });
-    T._lbGo = go;
+    T._lbGo = null;
     if (!T._lbBound) { T._lbBound = true; T.on('lightbox', function (i) { if (T._lbGo) T._lbGo(i); }); }
     stage.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowRight') { e.preventDefault(); go(pdp.idx + 1, true); }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); go(pdp.idx - 1, true); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(pdp.idx + 1, 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(pdp.idx - 1, -1); }
     });
-    // Swipe
-    var x0 = null, y0 = null, dragged = false;
+    // Swipe between angles
+    var x0 = null, y0 = null;
     stage.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dragged = false; }, { passive: true });
     stage.addEventListener('touchmove', function (e) {
       if (x0 === null) return;
       var dx = e.touches[0].clientX - x0, dy = e.touches[0].clientY - y0;
-      if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 8) { dragged = true; track.style.transition = 'none'; track.style.transform = 'translateX(calc(' + (-pdp.idx * 100) + '% + ' + dx + 'px))'; }
+      if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 10) dragged = true;
     }, { passive: true });
     stage.addEventListener('touchend', function (e) {
       if (x0 === null) return;
       var dx = e.changedTouches[0].clientX - x0;
-      track.style.transition = '';
-      if (dragged && Math.abs(dx) > 50) go(pdp.idx + (dx < 0 ? 1 : -1), true); else go(pdp.idx);
-      x0 = null; setTimeout(function () { dragged = false; }, 50);
+      if (dragged && Math.abs(dx) > 40) go(pdp.idx + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+      x0 = null; setTimeout(function () { dragged = false; }, 60);
     });
+    // The buy box stays in view; if it is taller than the window it sticks by its bottom edge instead
+    var buyEl = $('[data-buy]', root);
+    function fitBuy() {
+      if (!buyEl) return;
+      var nb = document.querySelector('.nb'), top = (nb ? nb.offsetHeight : 64) + 24;
+      buyEl.style.setProperty('--buy-top', Math.min(top, window.innerHeight - buyEl.offsetHeight - 24) + 'px');
+    }
+    fitBuy();
+    window.removeEventListener('resize', T._pdpResize || function () {});
+    T._pdpResize = fitBuy;
+    window.addEventListener('resize', fitBuy, { passive: true });
     // Section nav highlight + mobile bar
     var navLinks = $$('.pdp-nav a', root);
     var sections = navLinks.map(function (a) { return document.querySelector(a.getAttribute('href')); });
@@ -695,7 +767,7 @@
           '<div data-rpdist>' + distHTML(rpStats(), true, rp.star) + '</div>' +
           '<div class="rv-bikes">' + CAT.products.map(function (p) {
             var s = REV.productStats(p.slug);
-            return '<a class="mini" href="' + T.url(p.slug) + '"><span class="mini__img" style="--s:' + (p.cardScale || 1) + '"><img src="' + T.img(p.slug, p.cardImages[0], 560) + '" alt="" loading="lazy"></span>' +
+            return '<a class="mini" href="' + T.url(p.slug) + '"><span class="mini__img" >' + T.thumbHTML(p) + '</span>' +
               '<span><span class="mini__name">' + T.esc(p.name) + '</span><span class="mini__meta" style="display:flex;gap:6px;align-items:center">' + (s.count ? T.stars(s.avg) + ' ' + T.num(s.avg, 1) + ' · ' + s.count : T.t('rev.noneYet')) + '</span></span>' + T.icon('chev') + '</a>';
           }).join('') + '</div>' +
           '<p class="rv-about">' + T.t('reviews.about') + '</p>' +
@@ -755,7 +827,7 @@
     };
     var bike = function (p) {
       return '<li><a class="ab-bike" href="' + T.url(p.slug) + '">' +
-        '<span class="ab-bike__img" style="--s:' + (p.cardScale || 1) + '"><img src="' + T.img(p.slug, p.cardImages[0], 560) + '" alt="" loading="lazy"></span>' +
+        '<span class="ab-bike__img" >' + T.thumbHTML(p) + '</span>' +
         '<span class="ab-bike__txt"><span class="ab-bike__name">' + T.esc(p.name) + '</span><span class="ab-bike__for">' + T.t('about.for.' + p.slug) + '</span></span>' +
         T.icon('arrow', 'ab-bike__go') + '</a></li>';
     };

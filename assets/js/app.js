@@ -246,8 +246,12 @@
     mobilepay: ['mobilepay', 'MobilePay'], visa: ['visa', 'Visa'], mastercard: ['master', 'Mastercard'], dankort: ['dankort', 'Dankort'],
     klarna: ['klarna', 'Klarna'], applepay: ['apple_pay', 'Apple Pay'], googlepay: ['google_pay', 'Google Pay']
   };
-  T.paymarks = function (light) {
-    return '<ul class="paymarks' + (light ? ' paymarks--light' : '') + '" aria-label="' + T.t('footer.payWith') + '">' + CFG.payments.methods.filter(function (m) { return PAY[m]; }).map(function (m) {
+  // which: undefined = every logo, 'now' = the ones that work today, 'soon' = the coming-soon ones
+  T.paySoon = function (m) { return (CFG.payments.soon || []).indexOf(m) !== -1; };
+  T.paymarks = function (light, which) {
+    return '<ul class="paymarks' + (light ? ' paymarks--light' : '') + (which === 'soon' ? ' paymarks--soon' : '') + '" aria-label="' + T.t('footer.payWith') + '">' + CFG.payments.methods.filter(function (m) {
+      return PAY[m] && (!which || (which === 'soon') === T.paySoon(m));
+    }).map(function (m) {
       return '<li><img class="paymark" src="assets/img/pay/' + PAY[m][0] + '.svg" alt="' + PAY[m][1] + '" width="38" height="24" loading="lazy"></li>';
     }).join('') + '</ul>';
   };
@@ -521,6 +525,11 @@
   // The bike on its own (cut out of the studio photo, no background), in a few sizes
   var CUT_W = [480, 960, 1600];
   // nn: which photo (default: the bike's main card photo); alt: the image's alt text
+  // A small picture of a bike (cart, comparison, lists): the cut-out studio photo, in the chosen colour when we have it
+  T.thumbHTML = function (p, color) {
+    var hit = color && (p.images || []).filter(function (im) { return im.color === color && im.kind === 's' && CAT.cuts && CAT.cuts[p.slug] && CAT.cuts[p.slug][im.src]; })[0];
+    return T.cutHTML(p, '160px', 'thumb-cut', false, hit ? hit.src : p.cardImages[0]);
+  };
   T.cutHTML = function (p, sizes, cls, eager, nn, alt) {
     nn = nn || p.cardImages[0];
     var c = CAT.cuts && CAT.cuts[p.slug] && CAT.cuts[p.slug][nn];
@@ -802,13 +811,13 @@
       body = '<div class="drawer__empty"><h2 class="h3">' + T.t('cart.empty') + '</h2><p>' + T.t('cart.emptyText', { time: T.L(CFG.shipping.deliveryTime) }) + '</p>' +
         '<a class="btn btn--primary" href="elcykler.html">' + T.t('cart.browse') + T.icon('arrow', 'arrow') + '</a>' +
         '<div class="drawer__suggest">' + CAT.products.map(function (p) {
-          return '<a class="mini" href="' + T.url(p.slug) + '"><span class="mini__img" style="--s:' + (p.cardScale || 1) + '"><img src="' + T.img(p.slug, p.cardImages[0], 560) + '" alt="" loading="lazy"></span>' +
+          return '<a class="mini" href="' + T.url(p.slug) + '"><span class="mini__img">' + T.thumbHTML(p) + '</span>' +
             '<span><span class="mini__name">' + T.esc(p.name) + '</span><span class="mini__meta" style="display:block">' + T.esc(quickSpec(p)) + '</span></span><span class="mini__price">' + T.price(CAT.fromPrice(p).prices) + '</span></a>';
         }).join('') + '</div></div>';
     } else {
       body = items.map(function (i, n) {
         var p = CAT.bySlug(i.slug);
-        return '<div class="line-item" style="--i:' + n + '"><span class="line-item__img" style="--s:' + (p.cardScale || 1) + '"><img src="' + T.img(p.slug, p.cardImages[0], 560) + '" alt=""></span>' +
+        return '<div class="line-item" style="--i:' + n + '"><span class="line-item__img">' + T.thumbHTML(p, i.sel && i.sel.color) + '</span>' +
           '<div><div class="mini__name">' + T.esc(p.name) + '</div><div class="mini__meta">' + T.esc(T.selLabel(p, i.sel)) + (CAT.onCampaign(p) ? ' · ' + T.t('bw.price') : '') + '</div>' +
           '<div class="row" style="gap:0"><span class="qty"><button type="button" data-action="qty" data-key="' + T.esc(i.key) + '" data-d="-1" aria-label="−"' + (i.qty <= 1 ? ' disabled' : '') + '>−</button><span>' + i.qty + '</span>' +
           '<button type="button" data-action="qty" data-key="' + T.esc(i.key) + '" data-d="1" aria-label="+"' + (i.qty >= p.stock ? ' disabled' : '') + '>+</button></span>' +

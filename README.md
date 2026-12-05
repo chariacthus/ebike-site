@@ -24,7 +24,7 @@ Everything you need to change lives in **`assets/js/config.js`**.
 | --- | --- | --- |
 | Legal name, address, postcode, city, CVR number | `company.legalName`, `address`, `postcode`, `city`, `cvr` | Required by Danish law (e-handelsloven § 7) before you sell anything, and the withdrawal form must show your address. They are empty for now and simply left out of the site. As soon as you fill them in they appear in the footer, contact page, legal pages and order emails by themselves. No phone number is needed. |
 | Contact email | `company.email` | `support@trekonbikes.eu`. Order emails are sent from it and replies come back to it, so make sure the inbox exists. |
-| Delivery time | `shipping.deliveryTime` | Shown in checkout, on Stripe's payment page and in the terms of sale. |
+| Delivery time | `shipping.deliveryTime` | Shown on the product pages, in the checkout and in the terms of sale. |
 | Estimated cost to return a bike | `shipping.returnCostEstimate` | Required information, because an e-bike can't be returned by normal post. Shown on the withdrawal page. |
 
 Delivery is included in every price, so checkout shows it as "Inkluderet".
@@ -77,6 +77,7 @@ Add these in **Vercel → your project → Settings → Environment Variables** 
 | Name | Needed for | Value |
 | --- | --- | --- |
 | `STRIPE_SECRET_KEY` | Checkout | Stripe → Developers → API keys. `sk_test_…` while testing, `sk_live_…` to sell. |
+| `STRIPE_PUBLISHABLE_KEY` | Checkout | Same page, the **publishable** key: `pk_test_…` / `pk_live_…`. It must be from the same mode as the secret key. |
 | `STRIPE_WEBHOOK_SECRET` | Order emails | `whsec_…` from the webhook endpoint (see below). Test and live endpoints have different secrets. |
 | `RESEND_API_KEY` | Order emails and forms | Resend → API Keys, with "Sending access". |
 | `RESEND_AUDIENCE_ID` | Optional | A Resend audience to collect newsletter sign-ups in. |
@@ -89,7 +90,8 @@ Add these in **Vercel → your project → Settings → Environment Variables** 
 
 How it works:
 
-- The checkout page collects contact and delivery details (EU addresses only) and sends the customer to Stripe's payment page. Cards, MobilePay, Klarna, Apple Pay and Google Pay are shown there when they are switched on in Stripe and fit the customer's country.
+- The customer never leaves the site. Step 1 of the checkout collects contact and delivery details (EU addresses only) and the terms. Step 2 shows **Apple Pay / Google Pay** buttons (when the customer's device has them) and a **card form** (card number, expiry, CVC) right on the page. These are Stripe Elements; card numbers go straight from the browser to Stripe and never touch our server. If the customer's bank wants it, 3-D Secure (MitID or the bank's app) pops up by itself.
+- Which methods are offered comes from `config.js` → `payments.methods`. The ones in `payments.soon` (MobilePay and Klarna for now) are shown greyed out as "coming soon" and are not offered. To switch one on: turn it on in Stripe, then remove it from `payments.soon`. Anything else switched on in Stripe (Amazon Pay, Link …) is never shown.
 - `api/checkout.mjs` reads prices and stock from `catalog.js`. Prices include VAT, and **Stripe Tax** works out the VAT for the delivery country, so the customer pays exactly the price on the site in every EU country.
 - The money is **only reserved** at checkout. Capture it in the Stripe Dashboard (Payments → the payment → Capture) **when the bike ships**. Danish rules say the customer may not be charged before the item is sent. Card reservations expire after **7 days**, so capture within that window.
 - After payment, `api/stripe-webhook.mjs` emails the customer an order confirmation (in their language, with the key terms and a link to the terms of sale) and emails you an order notice with the capture deadline.
@@ -102,16 +104,17 @@ How it works:
    - URL: `https://www.trekonbikes.eu/api/stripe-webhook`
    - Events: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`
    - Copy the **Signing secret** (`whsec_…`) into `STRIPE_WEBHOOK_SECRET` in Vercel.
-2. **Payment methods:** Settings → Payment methods. Turn on Cards, MobilePay, Klarna, Apple Pay and Google Pay.
+2. **Payment methods:** Settings → Payment methods. Turn on Cards, Apple Pay and Google Pay.
+   Then Settings → Payment methods → **Payment method domains** → add `trekonbikes.eu` and `www.trekonbikes.eu`. Apple Pay and Google Pay only show on registered domains (no file to upload, Stripe handles Apple's check).
 3. **Tax:** Settings → Tax. Set the origin address (your business address), and add the registrations **Denmark** and **EU OSS (Union scheme)**. Without registrations Stripe charges no VAT.
 4. **Branding** (optional): Settings → Branding. Upload the logo, use `#0F0F0F` and `#C8F03C`.
 5. **Customer emails:** Settings → Customer emails → turn on receipts for successful payments.
 
 ### Going live
 
-1. Finish Stripe's account verification (CVR, bank account, ID).
+1. Finish Stripe's account verification (as an individual / sole trader the CVR can be left out; you need your name, address, date of birth, ID and the bank account the money goes to).
 2. Switch the Dashboard to **live mode** and repeat steps 1–5 there. Live mode has its own webhook, signing secret and tax registrations.
-3. In Vercel, replace `STRIPE_SECRET_KEY` with `sk_live_…` and `STRIPE_WEBHOOK_SECRET` with the live signing secret, then redeploy.
+3. In Vercel, replace `STRIPE_SECRET_KEY` with `sk_live_…`, `STRIPE_PUBLISHABLE_KEY` with `pk_live_…` and `STRIPE_WEBHOOK_SECRET` with the live signing secret, then redeploy.
 4. Checkout opens for everyone by itself. To close it again, set `payments.enabled: false` in `config.js`.
 
 ---
@@ -144,7 +147,7 @@ They are written for a Danish company selling to consumers in the EU and fill in
 
 ## Images
 
-Product photos come from the manufacturers' official websites (ENGWE, Fiido, Himiway). Check that your dealer agreement or the brands allow you to use them. Most brands provide a media kit for retailers. They are stored as WebP in two sizes in `assets/img/bikes/<model>/`. The `cut-<photo>-<width>.webp` files are photos with the background removed (transparent): the bike's first card photo (used in the hero, the menus and the cards) and its second card photo (the other angle that rises in when you point at a card). `cuts` in `catalog.js` lists them per bike as `{ photo: [width, height] }`. To make one for a new bike, cut it out with a background-removal tool (we used rembg with the BiRefNet model), check that no floor shadow is left under the wheels, and export 480 px, 960 px and full width (at most 1600 px).
+Product photos come from the manufacturers' official websites (ENGWE, Fiido, Himiway). Check that your dealer agreement or the brands allow you to use them. Most brands provide a media kit for retailers. They are stored as WebP in two sizes in `assets/img/bikes/<model>/`. The `cut-<photo>-<width>.webp` files are photos with the background removed (transparent): every studio photo (kind `s` in `catalog.js`): the first card photo is used in the hero, the menus and the cards, the second card photo is the other angle that rises in when you point at a card, and on a bike's page all studio photos of the chosen colour are shown this way. `cuts` in `catalog.js` lists them per bike as `{ photo: [width, height] }`. To make one for a new bike, cut it out with a background-removal tool (we used rembg with the BiRefNet model), check that no floor shadow is left under the wheels, and export 480 px, 960 px and full width (at most 1600 px).
 
 ---
 
@@ -173,7 +176,7 @@ assets/js/pages.js       Page layouts (home hero slideshow, shop, product page w
 assets/js/checkout.js    Checkout
 assets/css/styles.css    Design
 
-api/checkout.mjs         Creates the Stripe payment (POST), order summary for the thank-you page (GET)
+api/checkout.mjs         Creates the payment for the card form (POST), payment status and order summary (GET)
 api/stripe-webhook.mjs   Confirms orders and sends the order emails
 api/form.mjs             Newsletter and contact form
 api/_lib/                Shared code and the email templates

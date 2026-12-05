@@ -1,47 +1,49 @@
 /**
  * TREKON — Stripe Checkout (Vercel Function, /api/checkout)
  *
- * GET                    → { ready, mode }   Is payment open? ('live' key, or a
- *                                              'test' key that only works from the
- *                                              private link checkout.html?test=1)
+ * GET                    → { ready, mode, pk }  Is payment open? ('live' key, or a
+ *                                                 'test' key that only works from the
+ *                                                 private link checkout.html?test=1)
+ *                                                 pk = the publishable key for Stripe.js
  * GET ?session_id=cs_…   → a short summary of a finished order, for the thank-you page
- * POST                   → { url }           Creates a Stripe Checkout Session
+ * POST                   → { clientSecret }     Creates a Checkout Session for the card
+ *                                                 form on our own checkout page
  *
  * The browser only sends WHAT the customer wants (bike, options, quantity) and
  * the delivery address. Prices and stock are always read from the shared
  * catalog here on the server, so nobody can change a price by editing the page.
  *
  * How the payment works
+ *  - The customer never leaves trekonbikes.eu: the card form, Apple Pay and Google Pay
+ *    are Stripe Elements on checkout.html (ui_mode "elements"). Card numbers go straight
+ *    from the customer's browser to Stripe and never touch this server.
+ *  - 3-D Secure (MitID / the bank's app) pops up by itself when the card's bank asks for it.
  *  - Prices include VAT. Stripe Tax works out the VAT for the delivery country
  *    (automatic_tax, tax_behavior "inclusive"), so the customer pays exactly the
  *    price shown on the site in every EU country.
- *  - Delivery is included in the price. It's said above Stripe's pay button,
- *    not as a 0 kr. line (Stripe would call that "Free").
- *  - The amount is only RESERVED (capture_method = manual). Capture it in the
- *    Stripe Dashboard when the bike ships. Card reservations last 7 days.
- *  - Payment methods (cards, MobilePay, Klarna, Apple Pay, Google Pay …) are
- *    switched on in the Stripe Dashboard. They are not listed here on purpose:
- *    Stripe shows the ones that fit the customer's country and currency.
+ *  - Delivery is included in the price, so there's no shipping line.
+ *  - The amount is only RESERVED (capture_method = manual): Danish rules say a webshop
+ *    may not charge before the item ships. Capture it in the Stripe Dashboard or app
+ *    when the bike ships. Card reservations last 7 days.
+ *  - Only the methods in config.js → payments.methods are offered (cards, which also
+ *    carry Apple Pay and Google Pay). The ones in payments.soon (MobilePay, Klarna for
+ *    now) are held back and shown as "coming soon" on the page. Anything else switched
+ *    on in the Stripe Dashboard (Amazon Pay, Link …) stays off here.
  */
-import { CAT, config, stripeMode, stripe, json, siteUrl, str, label, LANGS, EMAIL_RE } from './_lib/shop.mjs';
+import { CAT, config, stripeMode, publishableKey, stripe, json, siteUrl, str, label, LANGS, EMAIL_RE } from './_lib/shop.mjs';
 
 const PAY_CURRENCIES = ['EUR', 'DKK', 'SEK', 'PLN'];
 const MAX_QTY = 5;
 const TAX_CODE_BIKE = 'txcd_99999999'; // General – Tangible Goods
 const INTEGRATION_ID = 'trekon-webshop-kqvhzrtm';
 
-const SUBMIT_TEXT = {
-  da: 'Levering er inkluderet i prisen og tager 3–7 hverdage. Beløbet reserveres nu og trækkes først, når cyklen bliver sendt.',
-  en: 'Delivery is included in the price and takes 3–7 working days. The amount is reserved now and only charged when your bike ships.',
-  sv: 'Leveransen ingår i priset och tar 3–7 arbetsdagar. Beloppet reserveras nu och dras först när cykeln skickas.',
-  de: 'Die Lieferung ist im Preis enthalten und dauert 3–7 Werktage. Der Betrag wird jetzt reserviert und erst beim Versand des Fahrrads abgebucht.',
-  pl: 'Dostawa jest wliczona w cenę i trwa 3–7 dni roboczych. Kwota zostanie teraz zarezerwowana i pobrana dopiero przy wysyłce roweru.'
-};
+// config.js logos → Stripe payment method types (Apple Pay and Google Pay are card wallets)
+const STRIPE_TYPES = { visa: 'card', mastercard: 'card', dankort: 'card', applepay: 'card', googlepay: 'card', mobilepay: 'mobilepay', klarna: 'klarna' };
 
 function open(test) {
   const cfg = config();
   const mode = stripeMode();
-  if (!cfg.payments || !cfg.payments.enabled || !mode) return false;
+  if (!cfg.payments || !cfg.payments.enabled || !mode || !publishableKey()) return false;
   return mode === 'live' || !!test; // a test key only works from checkout.html?test=1
 }
 
@@ -57,7 +59,8 @@ export async function GET(request) {
   const id = new URL(request.url).searchParams.get('session_id');
   if (!id) {
     const cfg = config();
-    return json(200, { ready: !!(cfg.payments && cfg.payments.enabled && stripeMode()), mode: stripeMode() });
+    const pk = publishableKey();
+    return json(200, { ready: !!(cfg.payments && cfg.payments.enabled && stripeMode() && pk), mode: stripeMode(), pk });
   }
   if (!/^cs_(test|live)_[A-Za-z0-9]+$/.test(id)) return json(400, { code: 'bad_id' });
   try {
@@ -131,14 +134,16 @@ export async function POST(request) {
       metadata: { source: 'trekonbikes.eu' }
     });
 
-    // 4. The Checkout Session
+    // 4. The Checkout Session, paid with Stripe Elements on our own page
+    const pay = config().payments || {};
+    const allowed = [...new Set((pay.methods || []).filter((m) => !(pay.soon || []).includes(m)).map((m) => STRIPE_TYPES[m]).filter(Boolean))];
     const session = await stripe('POST', 'checkout/sessions', {
       mode: 'payment',
+      ui_mode: 'elements',
       customer: customer.id,
-      locale: lang,
       integration_identifier: INTEGRATION_ID,
-      success_url: site + '/checkout.html?status=success&session_id={CHECKOUT_SESSION_ID}',
-      cancel_url: site + '/checkout.html?status=cancel' + (input.test ? '&test=1' : ''),
+      return_url: site + '/checkout.html?status=success&session_id={CHECKOUT_SESSION_ID}',
+      allowed_payment_method_types: allowed.length ? allowed : ['card'],
       automatic_tax: { enabled: true },
       line_items: lines.map((l) => ({
         quantity: l.qty,
@@ -155,7 +160,6 @@ export async function POST(request) {
           }
         }
       })),
-      custom_text: { submit: { message: SUBMIT_TEXT[lang] } },
       payment_intent_data: {
         capture_method: 'manual', // reserve now, charge when the bike ships
         description: `${ref} · ${summary}`.slice(0, 500),
@@ -170,7 +174,7 @@ export async function POST(request) {
         items: JSON.stringify(lines.map((l) => ({ s: l.p.slug, o: l.sel, q: l.qty }))).slice(0, 500)
       }
     });
-    return json(200, { url: session.url });
+    return json(200, { clientSecret: session.client_secret });
   } catch (e) {
     console.error('Stripe checkout failed', e.status, e.code || '', e.message);
     return json(502, { code: 'stripe' });
