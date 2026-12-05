@@ -8,7 +8,7 @@
   add('da', {
     // Home — hero
     'home.eyebrow': 'Elcykler · Danmark · EU',
-    'home.title': 'Elcykler med karakter.',
+    'home.title': 'Din næste elcykel.',
     'home.lead': '{models} nøje udvalgte EU-modeller fra ENGWE, Fiido og Himiway. Med dansk service og dine fulde forbrugerrettigheder i hele EU.',
     'home.cta': 'Se elcyklerne', 'home.cta2': 'Læs anmeldelserne',
     'home.proof.sold': 'elcykler solgt', 'home.proof.rating': '{n} verificerede anmeldelser', 'home.proof.eu': 'EU-lande vi leverer til',
@@ -91,7 +91,7 @@
 
   add('en', {
     'home.eyebrow': 'E-bikes · Denmark · EU',
-    'home.title': 'E-bikes with character.',
+    'home.title': 'Your next e-bike.',
     'home.lead': '{models} carefully chosen EU models from ENGWE, Fiido and Himiway. With Danish service and your full consumer rights across the EU.',
     'home.cta': 'Browse e-bikes', 'home.cta2': 'Read the reviews',
     'home.proof.sold': 'e-bikes sold', 'home.proof.rating': '{n} verified reviews', 'home.proof.eu': 'EU countries we deliver to',

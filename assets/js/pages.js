@@ -174,49 +174,28 @@
   }
 
   /* ═════════════════════════════ HOME ═════════════════════════════ */
-  // Hero slideshow: riding photos, only ones big enough to fill a large screen sharply
-  // (2048 px and up). pos = where each photo is cropped, so the rider's head stays in frame.
-  var SLIDES = [
-    { slug: 'himiway-d5-2', img: '07', pos: '50% 38%', mpos: '27% 50%' },
-    { slug: 'engwe-engine-pro-2', img: '02', pos: '62% 18%' },
-    { slug: 'engwe-ep-2-3-boost', img: '02', pos: '50% 34%' },
-    { slug: 'engwe-m1', img: '02', pos: '50% 22%' },
-    { slug: 'engwe-m20', img: '02', pos: '50% 47%' }
-  ];
-  var SLIDE_MS = 6500;
-  var slideIdx = 0;
-
-  // Full-screen hero: the riding photo fills the screen (slow zoom). On it: the headline, one line, one button, and the current bike's
-  // name and price small in the corner. The photos change by themselves.
-  function heroHTML(bw) {
-    var title = T.t(bw ? 'bw.name' : 'home.title').replace(/[.!]$/, '');
-    var longest = title.split(/\s+/).reduce(function (m, w) { return Math.max(m, w.length); }, 0);
-    var slides = SLIDES.map(function (s, i) {
-      var p = CAT.bySlug(s.slug), d = (CAT.dims[s.slug] || {})[s.img] || [16, 10];
-      // the photo covers the screen: on a screen narrower than the photo it is as wide as the screen is tall × its ratio
-      var sizes = '(max-aspect-ratio: ' + d[0] + '/' + d[1] + ') ' + Math.ceil(d[0] / d[1] * 100) + 'vh, 100vw';
-      return '<a class="fh__slide' + (i === slideIdx && T.reduceMotion ? ' is-active' : '') + '" href="' + T.url(p.slug) + '" data-slide="' + i + '" tabindex="-1" aria-hidden="true">' +
-        '<img src="' + T.img(p.slug, s.img, 1600) + '" srcset="' + T.srcset(p.slug, s.img) + '" sizes="' + sizes + '" alt="" style="--pos:' + s.pos + (s.mpos ? ';--mpos:' + s.mpos : '') + '"' + (i === slideIdx ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async"></a>';
-    }).join('');
-    var caps = SLIDES.map(function (s, i) {
-      var p = CAT.bySlug(s.slug), info = T.dealInfo(p), on = i === slideIdx;
-      return '<a class="fh__cap' + (on ? ' is-active' : '') + '" href="' + T.url(p.slug) + '" data-cap="' + i + '"' + (on ? '' : ' tabindex="-1" aria-hidden="true"') + '>' +
-        '<span class="fh__cap-name">' + T.esc(p.name) + T.icon('arrow', 'fh__cap-go') + '</span>' +
-        '<span class="fh__cap-price">' + (info.multiple ? '<small>' + T.t('from') + '</small> ' : '') + T.price(info.prices) + '</span>' +
-      '</a>';
-    }).join('');
-    return '<section class="fh' + (bw ? ' fh--sale' : '') + '" data-hero>' +
-      '<div class="fh__media">' + slides + '</div>' +
-      '<div class="fh__shade" aria-hidden="true"></div>' +
-      '<div class="wrap fh__inner">' +
-        '<h1 class="display fh__title" style="--len:' + (title.length + 1) + ';--wlen:' + (longest + 1) + '">' + T.esc(title) + '<span class="dot">.</span></h1>' +
-        '<div class="fh__row">' +
-          '<div class="fh__copy"><p class="fh__lead">' + T.t(bw ? 'home.bw.short' : 'home.lead', { time: shipTime() }) + '</p>' +
-            '<div class="fh__ctas"><a class="btn btn--volt fh__cta" href="#kollektion">' + T.t(bw ? 'bw.see' : 'home.cta') + T.icon('arrow', 'arrow') + '</a></div></div>' +
-          '<div class="fh__caps">' + caps + '</div>' +
+  // Hero: headline, one line, two buttons on the left; the hero bike, cut out of its photo, big on the right
+  // on a light grey stage, with its name and price under it.
+  var HERO_BIKE = 'himiway-d5-2';
+  function heroHTML() {
+    var p = CAT.bySlug(HERO_BIKE), info = T.dealInfo(p);
+    var title = T.t('home.title').replace(/[.!]$/, '');
+    var first = !T._heroShown; T._heroShown = true;   // the entrance plays once, not again on a language change
+    return '<section class="hx' + (first ? ' hx--in' : '') + '" data-hero><div class="wrap hx__inner">' +
+      '<div class="hx__copy">' +
+        '<h1 class="hx__title">' + T.esc(title) + '<span class="dot">.</span></h1>' +
+        '<p class="hx__lead">' + T.t('home.lead', { time: shipTime() }) + '</p>' +
+        '<div class="hx__ctas">' +
+          '<a class="btn btn--primary btn--lg" href="#kollektion">' + T.t('home.cta') + T.icon('arrow', 'arrow') + '</a>' +
+          '<a class="btn btn--ghost btn--lg" href="#sammenlign">' + T.t('home.cmp.label') + '</a>' +
         '</div>' +
       '</div>' +
-    '</section>';
+      '<a class="hx__bike" href="' + T.url(p.slug) + '">' +
+        '<span class="hx__img">' + T.cutHTML(p, '(max-width: 860px) 92vw, 58vw', '', true) + '</span>' +
+        '<span class="hx__cap"><span class="hx__name">' + T.esc(p.name) + T.icon('arrow', 'hx__go') + '</span>' +
+          '<span class="hx__price">' + (info.multiple ? '<small>' + T.t('from') + '</small> ' : '') + T.price(info.prices) + '</span></span>' +
+      '</a>' +
+    '</div></section>';
   }
 
   var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
@@ -287,7 +266,6 @@
     bindFilters(main(), true);
     bindChart(main());
     bindRail(main());
-    bindHero();
   };
 
   function bindRail(root) {
@@ -304,41 +282,6 @@
   // The photos change every SLIDE_MS. The next photo is fetched and decoded before it
   // is shown, so the cross-fade never starts on a half-loaded picture. Paused while the
   // tab is hidden or the hero is off screen; still for reduced motion.
-  var heroTimer = 0;
-  function bindHero() {
-    var hero = $('[data-hero]');
-    clearTimeout(heroTimer);
-    if (!hero) return;
-    var slides = $$('[data-slide]', hero), caps = $$('[data-cap]', hero), visible = true;
-    if (T.reduceMotion) { hero.classList.add('is-still'); return; }
-    // the first photo fades and zooms in once it is ready, like every one after it
-    ready(slideIdx).then(function () { requestAnimationFrame(function () { show(slideIdx); }); });
-    function ready(k) {
-      var img = slides[k].querySelector('img');
-      img.loading = 'eager';
-      return (img.complete && img.naturalWidth ? Promise.resolve() : new Promise(function (res) { img.addEventListener('load', res, { once: true }); img.addEventListener('error', res, { once: true }); }))
-        .then(function () { return img.decode ? img.decode().catch(function () {}) : null; });
-    }
-    function show(k) {
-      slideIdx = k;
-      slides.forEach(function (s, n) { s.classList.toggle('is-active', n === k); });
-      caps.forEach(function (c, n) {
-        var on = n === k;
-        c.classList.toggle('is-active', on);
-        if (on) { c.removeAttribute('tabindex'); c.removeAttribute('aria-hidden'); } else { c.setAttribute('tabindex', '-1'); c.setAttribute('aria-hidden', 'true'); }
-      });
-    }
-    function tick() {
-      if (!hero.isConnected) return;
-      if (document.hidden || !visible) { heroTimer = setTimeout(tick, 1000); return; }
-      var next = (slideIdx + 1) % slides.length;
-      ready(next).then(function () { if (hero.isConnected) { show(next); heroTimer = setTimeout(tick, SLIDE_MS); } });
-    }
-    ready((slideIdx + 1) % slides.length);   // warm up the next photo
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { visible = en[0].isIntersecting; }).observe(hero);
-    heroTimer = setTimeout(tick, SLIDE_MS);
-  }
-
   /* ═════════════════════════════ SHOP ═════════════════════════════ */
   T.pages.shop = function () {
     filterFromURL();
