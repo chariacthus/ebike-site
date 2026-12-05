@@ -27,7 +27,7 @@
   var smooth = { target: 0, current: 0, on: false };
   function maxScroll() { return Math.max(0, document.documentElement.scrollHeight - window.innerHeight); }
   function layerOpen() {
-    return document.documentElement.classList.contains('no-scroll') || !!document.querySelector('.drawer.is-open, .mnav.is-open, .lightbox.is-open');
+    var r = document.documentElement.classList; return r.contains('no-scroll') || r.contains('nb-lock') || !!document.querySelector('.drawer.is-open, .lightbox.is-open');
   }
   function scrollsInside(el, dy) {
     for (; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {

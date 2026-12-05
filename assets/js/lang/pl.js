@@ -11,6 +11,8 @@ window.TREKON_TX.pl = {
  "Reviews": "Opinie",
  "About": "O nas",
  "Support": "Pomoc",
+ "Brands": "Marki",
+ "Show {name}": "Pokaż: {name}",
  "Menu": "Menu",
  "Close": "Zamknij",
  "Home": "Strona główna",

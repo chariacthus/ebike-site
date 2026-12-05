@@ -6,7 +6,7 @@
 window.TREKON_I18N = {
   da: {
     skip: 'Spring til indhold',
-    'nav.bikes': 'Elcykler', 'nav.reviews': 'Anmeldelser', 'nav.about': 'Om Trekon', 'nav.service': 'Kundeservice',
+    'nav.bikes': 'Elcykler', 'nav.reviews': 'Anmeldelser', 'nav.about': 'Om Trekon', 'nav.service': 'Support', 'nav.brands': 'Mærker', 'nav.show': 'Vis {name}',
     'nav.menu': 'Menu', 'nav.close': 'Luk', 'nav.home': 'Forside',
     'bar.ship': 'Levering til alle 27 EU-lande', 'bar.guarantee': '2 års reklamationsret', 'bar.withdraw': '14 dages fortrydelsesret', 'bar.pay': 'MobilePay, kort og Klarna',
     'bar.noneu': 'Vi leverer kun inden for EU. Priser vises i USD som vejledning.',
@@ -44,7 +44,7 @@ window.TREKON_I18N = {
     'cmp.price': 'Pris', 'cmp.motor': 'Motor', 'cmp.sensor': 'Sensor', 'cmp.battery': 'Batteri', 'cmp.range': 'Rækkevidde', 'cmp.weight': 'Vægt',
     'cmp.tyres': 'Dæk', 'cmp.suspension': 'Affjedring', 'cmp.fold': 'Foldbar', 'cmp.brakes': 'Bremser', 'cmp.gears': 'Gear', 'cmp.rating': 'Vurdering',
     yes: 'Ja', no: 'Nej',
-    'filter.all': 'Alle', 'filter.fat': 'Fatbikes', 'filter.fold': 'Foldbare', 'filter.full': 'Fuld affjedring',
+    'filter.all': 'Alle', 'filter.fat': 'Fatbikes', 'filter.fold': 'Foldbare', 'filter.full': 'Fuld affjedring', 'filter.moped': 'Moped-stil', 'filter.terrain': 'Alt-terræn',
     'tile.label': 'Restock', 'tile.title': 'Bliv den første, der ved det', 'tile.text': 'Få én e-mail, når vores cykler er tilbage på lager. Ingen spam.',
     'co.title': 'Kassen', 'co.contact': 'Kontakt', 'co.delivery': 'Levering', 'co.payment': 'Betaling', 'co.summary': 'Din ordre',
     'co.email': 'E-mail', 'co.phone': 'Telefon', 'co.first': 'Fornavn', 'co.last': 'Efternavn', 'co.address': 'Adresse', 'co.address2': 'Lejlighed, etage m.m. (valgfrit)',
@@ -73,7 +73,7 @@ window.TREKON_I18N = {
 
   en: {
     skip: 'Skip to content',
-    'nav.bikes': 'E-bikes', 'nav.reviews': 'Reviews', 'nav.about': 'About', 'nav.service': 'Support',
+    'nav.bikes': 'E-bikes', 'nav.reviews': 'Reviews', 'nav.about': 'About', 'nav.service': 'Support', 'nav.brands': 'Brands', 'nav.show': 'Show {name}',
     'nav.menu': 'Menu', 'nav.close': 'Close', 'nav.home': 'Home',
     'bar.ship': 'Delivery to all 27 EU countries', 'bar.guarantee': '2-year legal guarantee', 'bar.withdraw': '14-day right of withdrawal', 'bar.pay': 'MobilePay, cards and Klarna',
     'bar.noneu': 'We only ship within the EU. Prices are shown in USD for reference.',
@@ -111,7 +111,7 @@ window.TREKON_I18N = {
     'cmp.price': 'Price', 'cmp.motor': 'Motor', 'cmp.sensor': 'Sensor', 'cmp.battery': 'Battery', 'cmp.range': 'Range', 'cmp.weight': 'Weight',
     'cmp.tyres': 'Tyres', 'cmp.suspension': 'Suspension', 'cmp.fold': 'Folding', 'cmp.brakes': 'Brakes', 'cmp.gears': 'Gears', 'cmp.rating': 'Rating',
     yes: 'Yes', no: 'No',
-    'filter.all': 'All', 'filter.fat': 'Fat bikes', 'filter.fold': 'Folding', 'filter.full': 'Full suspension',
+    'filter.all': 'All', 'filter.fat': 'Fat bikes', 'filter.fold': 'Folding', 'filter.full': 'Full suspension', 'filter.moped': 'Moped style', 'filter.terrain': 'All-terrain',
     'tile.label': 'Restock', 'tile.title': 'Be the first to know', 'tile.text': 'Get one email when our bikes are back in stock. No spam.',
     'co.title': 'Checkout', 'co.contact': 'Contact', 'co.delivery': 'Delivery', 'co.payment': 'Payment', 'co.summary': 'Your order',
     'co.email': 'Email', 'co.phone': 'Phone', 'co.first': 'First name', 'co.last': 'Last name', 'co.address': 'Address', 'co.address2': 'Apartment, floor etc. (optional)',

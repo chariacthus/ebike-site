@@ -27,6 +27,9 @@
     { id: 'fat', key: 'filter.fat', test: function (p) { return p.data.tyreIn >= 3.5; } },
     { id: 'fold', key: 'filter.fold', test: function (p) { return p.compare.fold; } },
     { id: 'full', key: 'filter.full', test: function (p) { return p.compare.suspension.en === 'Full'; } },
+    // From the menu (same tests as its types); a chip only shows while one of these is on
+    { id: 'moped', key: 'filter.moped', menuOnly: true, test: function (p) { return p.category === 'moped'; } },
+    { id: 'terrain', key: 'filter.terrain', menuOnly: true, test: function (p) { return p.category === 'allterrain'; } },
     { id: 'engwe', label: 'ENGWE', brand: true, test: function (p) { return p.brand === 'ENGWE'; } },
     { id: 'fiido', label: 'Fiido', brand: true, test: function (p) { return p.brand === 'Fiido'; } },
     { id: 'himiway', label: 'Himiway', brand: true, test: function (p) { return p.brand === 'Himiway'; } }
@@ -52,9 +55,10 @@
   }
   function filterBar() {
     return '<div class="filters" role="group">' + FILTERS.map(function (f, i) {
+      if (f.menuOnly && activeFilter !== f.id) return '';
       var n = CAT.products.filter(f.test).length;
       var sep = f.brand && !FILTERS[i - 1].brand ? '<span class="filters__sep" aria-hidden="true"></span>' : '';
-      return sep + '<button class="chip' + (f.brand ? ' chip--brand' : '') + '" type="button" data-filter="' + f.id + '" aria-pressed="' + (activeFilter === f.id) + '">' + (f.label || T.t(f.key)) + '<span class="count">' + n + '</span></button>';
+      return sep + '<button class="chip' + (f.brand ? ' chip--brand' : '') + '" type="button" data-filter="' + f.id + '"' + (f.menuOnly ? ' data-menu-only' : '') + ' aria-pressed="' + (activeFilter === f.id) + '">' + (f.label || T.t(f.key)) + '<span class="count">' + n + '</span></button>';
     }).join('') + '</div>';
   }
   function gridHTML(withTile) {
@@ -68,7 +72,7 @@
       var b = e.target.closest('[data-filter]');
       if (!b) return;
       activeFilter = b.getAttribute('data-filter');
-      $$('[data-filter]', root).forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+      $$('[data-filter]', root).forEach(function (x) { x.setAttribute('aria-pressed', x === b); if (x !== b && x.hasAttribute('data-menu-only')) x.hidden = true; });
       var g = $('[data-grid]', root);
       g.innerHTML = gridHTML(withTile && activeFilter === 'all');
       T.observeReveals();

@@ -448,11 +448,21 @@
 
   /* ───────────────────────── Layout: header / footer / drawer ───────────────────────── */
   var NAV = [
-    { href: 'elcykler.html', key: 'nav.bikes', page: 'shop' },
+    { href: 'elcykler.html', key: 'nav.bikes', page: 'shop', mega: 'bikes' },
+    { href: 'om-trekon.html#maerker', key: 'nav.brands', mega: 'brands' },
     { href: 'anmeldelser.html', key: 'nav.reviews', page: 'reviews' },
     { href: 'om-trekon.html', key: 'nav.about', page: 'about' },
     { href: 'kundeservice.html', key: 'nav.service', page: 'service' }
   ];
+  // Bike types in the menu (the shop understands the same ids: elcykler.html?filter=fold)
+  var TYPES = [
+    { id: 'all', key: 'mega.all', test: function () { return true; } },
+    { id: 'fold', key: 'filter.fold', test: function (p) { return p.compare.fold; } },
+    { id: 'moped', key: 'filter.moped', test: function (p) { return p.category === 'moped'; } },
+    { id: 'terrain', key: 'filter.terrain', test: function (p) { return p.category === 'allterrain'; } },
+    { id: 'full', key: 'filter.full', test: function (p) { return p.compare.suspension.en === 'Full'; } }
+  ];
+  T.BIKE_TYPES = TYPES;
   function currentPage() { return document.body.getAttribute('data-page') || ''; }
 
   // One picker for language and currency. inline = the lists shown directly (mobile menu).
@@ -504,69 +514,111 @@
       '<span class="topbar__item">' + T.icon('lock') + T.t('bar.pay') + '</span></div></div>';
   }
   function quickSpec(p, short) { var v = T.specVals(p); return v.torque + ' · ' + v.range + (short ? '' : ' · ' + v.weight); }
-  // The bike menu: every bike as a small photo card, grouped by brand.
-  // ENGWE fills the top row; Fiido and Himiway share the second row with the links.
   var MEGA_BRANDS = ['ENGWE', 'Fiido', 'Himiway'];
-  // menuScale (catalog) is measured from each photo so every bike fills its card evenly
-  // Under a brand heading the brand is dropped ("M20"), unless that leaves almost nothing ("Fiido X")
+  var BRAND_LINE = { ENGWE: 'about.brand.engwe', Fiido: 'about.brand.fiido', Himiway: 'about.brand.himiway' };
+  // Under a brand the brand is dropped ("M20"), unless that leaves almost nothing ("Fiido X")
   function shortName(p) {
     var name = p.name.replace(new RegExp('^' + p.brand + ' '), '');
     return name.length < 2 ? p.name : name;
   }
   T.shortName = shortName;
-  function megaCard(p, i) {
-    var info = T.dealInfo(p), name = shortName(p);
-    return '<a class="mcard" href="' + T.url(p.slug) + '" style="--i:' + i + '">' +
-      '<span class="mcard__img" style="--s:' + (p.menuScale || p.cardScale || 1) + '"><img src="' + T.img(p.slug, p.cardImages[0], 560) + '" alt="" loading="lazy" decoding="async"></span>' +
-      (info.deal ? '<span class="mcard__save">' + T.t('bw.save', { amount: info.save }) + '</span>' : '') +
-      '<span class="mcard__name">' + T.esc(name) + T.icon('arrow', 'mcard__go') + '</span>' +
-      '<span class="mcard__spec">' + T.esc(T.dec(quickSpec(p))) + '</span>' +
-      '<span class="mcard__price"><b>' + (info.multiple ? '<small>' + T.t('from') + '</small> ' : '') + T.price(info.prices) + '</b>' +
-        (info.deal ? '<s>' + T.price(info.regular) + '</s>' : '') + '</span>' +
-    '</a>';
+  function fromPrice(p) {
+    var info = T.dealInfo(p);
+    return (info.multiple ? '<small>' + T.t('from') + '</small> ' : '') + T.price(info.prices);
   }
-  function megaHTML() {
-    var k = 0;
-    return '<div class="mega" data-mega><div class="wrap mega__inner">' +
+
+  // The bike on its own (cut out of the studio photo, no background), in a few sizes
+  var CUT_W = [480, 960, 1600];
+  T.cutHTML = function (p, sizes, cls, eager) {
+    var c = CAT.cuts && CAT.cuts[p.slug];
+    if (!c) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="' + T.img(p.slug, p.cardImages[0], 560) + '" alt="" loading="lazy" decoding="async">';
+    var base = 'assets/img/bikes/' + p.slug + '/cut-' + c[0] + '-';
+    var ws = CUT_W.filter(function (w) { return w < c[1]; }).concat([c[1]]);
+    return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="' + base + Math.min(480, c[1]) + '.webp" srcset="' +
+      ws.map(function (w) { return base + w + '.webp ' + w + 'w'; }).join(', ') + '" sizes="' + sizes + '" width="' + c[1] + '" height="' + c[2] + '" alt="" ' +
+      (eager ? 'fetchpriority="high"' : 'loading="lazy"') + ' decoding="async">';
+  };
+
+  // A bike in the menu: the cut-out bike on light grey, brand, name and price
+  function navTile(p, i, sizes) {
+    var types = TYPES.filter(function (t) { return t.test(p); }).map(function (t) { return 't-' + t.id; }).join(' ');
+    return '<a class="nbt ' + types + '" href="' + T.url(p.slug) + '" style="--j:' + i + '">' +
+      '<span class="nbt__img">' + T.cutHTML(p, sizes) + '</span>' +
+      '<span class="nbt__brand">' + T.esc(p.brand) + '</span>' +
+      '<span class="nbt__name">' + T.esc(shortName(p)) + '</span>' +
+      '<span class="nbt__price">' + fromPrice(p) + '</span></a>';
+  }
+  // Elcykler: the types on the left; pointing at one shows those bikes on the right
+  function navBikesHTML() {
+    var ps = CAT.products;
+    return '<div class="nbv nbv--bikes" data-view="bikes"><div class="wrap nbv__inner">' +
+      '<div class="nbv__side"><ul class="nbv__types" role="list">' + TYPES.map(function (t, i) {
+        return '<li><a class="nbv__type' + (i ? '' : ' is-on') + '" href="elcykler.html' + (t.id === 'all' ? '' : '?filter=' + t.id) + '" data-type="' + t.id + '">' +
+          '<span>' + T.t(t.key) + '</span><small>' + ps.filter(t.test).length + '</small></a></li>';
+      }).join('') + '</ul>' +
+      '<a class="nbv__more" href="elcykler.html#sammenlign">' + T.t('mega.compare') + T.icon('arrow') + '</a></div>' +
+      '<div class="nbv__grid" data-show="all">' + ps.map(function (p, i) { return navTile(p, i, '(max-width: 1440px) 17vw, 240px'); }).join('') + '</div>' +
+    '</div></div>';
+  }
+  // Mærker: each brand with a line about it and its bikes
+  function navBrandsHTML() {
+    return '<div class="nbv nbv--brands" data-view="brands"><div class="wrap nbv__inner nbv__inner--brands">' +
       MEGA_BRANDS.map(function (b) {
         var ps = CAT.products.filter(function (p) { return p.brand === b; });
         if (!ps.length) return '';
-        return '<section class="mega__group" style="--n:' + ps.length + '">' +
-          '<header class="mega__ghead">' + T.brandLogo(b, 'mega__logo') +
-            '<span class="mega__gcount">' + T.t(ps.length === 1 ? 'home.brand.one' : 'home.brand.n', { n: ps.length }) + '</span>' +
-            (ps.length > 1 ? '<a class="mega__gall" href="elcykler.html?filter=' + b.toLowerCase() + '">' + T.t('mega.seeAll') + T.icon('arrow') + '</a>' : '') +
-          '</header>' +
-          '<div class="mega__cards">' + ps.map(function (p) { return megaCard(p, k++); }).join('') + '</div>' +
+        var href = 'elcykler.html?filter=' + b.toLowerCase();
+        return '<section class="nbb' + (ps.length > 3 ? ' nbb--wide' : '') + '">' +
+          '<a class="nbb__head" href="' + href + '">' + T.brandLogo(b, 'nbb__logo') + '<span class="nbb__count">' + T.t(ps.length === 1 ? 'home.brand.one' : 'home.brand.n', { n: ps.length }) + '</span></a>' +
+          '<p class="nbb__line">' + T.t(BRAND_LINE[b]) + '</p>' +
+          '<ul class="nbb__list" role="list">' + ps.map(function (p) {
+            return '<li><a class="nbr" href="' + T.url(p.slug) + '"><span class="nbr__img">' + T.cutHTML(p, '120px') + '</span>' +
+              '<span class="nbr__name">' + T.esc(shortName(p)) + '</span><span class="nbr__price">' + fromPrice(p) + '</span></a></li>';
+          }).join('') + '</ul>' +
+          '<a class="nbb__all" href="' + href + '">' + T.t('about.brand.see', { brand: b }) + T.icon('arrow') + '</a>' +
         '</section>';
-      }).join('') +
-      '<div class="mega__side">' +
-        '<a class="mega__link" href="elcykler.html">' + T.t('mega.all') + T.icon('arrow') + '</a>' +
-        '<a class="mega__link" href="elcykler.html#sammenlign">' + T.t('mega.compare') + T.icon('arrow') + '</a>' +
-        '<p class="mega__note">' + T.icon('truck') + T.t('bar.ship') + '</p>' +
-      '</div></div></div>';
+      }).join('') + '</div></div>';
+  }
+  // Phones: the bar grows into one menu with the bikes, the brands and the links
+  function navPhoneHTML() {
+    return '<div class="nbv nbv--phone" data-view="phone"><div class="wrap nbp">' +
+      '<section class="nbp__sec"><div class="nbp__head"><b>' + T.t('nav.bikes') + '</b><a href="elcykler.html">' + T.t('mega.seeAll') + T.icon('arrow') + '</a></div>' +
+        '<div class="nbp__strip">' + CAT.products.map(function (p, i) { return navTile(p, i, '44vw'); }).join('') + '</div>' +
+        '<div class="nbp__chips">' + TYPES.slice(1).map(function (t) { return '<a class="nbp__chip" href="elcykler.html?filter=' + t.id + '">' + T.t(t.key) + '</a>'; }).join('') + '</div></section>' +
+      '<section class="nbp__sec"><div class="nbp__head"><b>' + T.t('nav.brands') + '</b></div><div class="nbp__brands">' + MEGA_BRANDS.map(function (b) {
+        var n = CAT.products.filter(function (p) { return p.brand === b; }).length;
+        return '<a class="nbp__brand" href="elcykler.html?filter=' + b.toLowerCase() + '">' + T.brandLogo(b) + '<small>' + T.t(n === 1 ? 'home.brand.one' : 'home.brand.n', { n: n }) + '</small></a>';
+      }).join('') + '</div></section>' +
+      '<nav class="nbp__links" aria-label="' + T.t('nav.menu') + '">' + NAV.filter(function (n) { return !n.mega; }).map(function (n) { return '<a href="' + n.href + '">' + T.t(n.key) + T.icon('arrow') + '</a>'; }).join('') + '</nav>' +
+      '<div class="nbp__prefs">' + prefsHTML({ inline: true }) + '</div>' +
+    '</div></div>';
   }
 
   T.renderHeader = function () {
     var page = currentPage();
+    navSet(null, true);
     var html =
       '<div data-layout="header">' +
       '<a class="skip-link" href="#main">' + T.t('skip') + '</a>' + topbarHTML() +
       '</div>' +
-      '<header class="header" data-layout="header-bar">' +
-        '<div class="wrap header__inner">' +
-        '<button class="tool burger" type="button" data-action="menu-open" aria-label="' + T.t('nav.menu') + '" aria-expanded="false" aria-controls="mnav">' + T.icon('menu') + '</button>' +
-        T.logoHTML() +
-        '<nav class="header__nav" aria-label="' + T.t('nav.menu') + '">' + NAV.map(function (n) {
-          var cur = page === n.page || (n.page === 'shop' && page === 'product') ? ' aria-current="page"' : '';
-          if (n.page !== 'shop') return '<a href="' + n.href + '"' + cur + '>' + T.t(n.key) + '</a>';
-          return '<div class="nav-mega"><a href="' + n.href + '"' + cur + ' aria-haspopup="true">' + T.t(n.key) + T.icon('chevD', 'nav-mega__chev') + '</a>' + megaHTML() + '</div>';
-        }).join('') + '</nav>' +
-        '<div class="header__tools">' + prefsHTML() +
-          '<button class="tool tool--cart" type="button" data-action="cart-open" aria-label="' + T.t('cart.open') + '">' + T.icon('bag') + '<span class="tool__count" data-cart-count hidden>0</span></button>' +
+      '<header class="nb" data-layout="header-bar">' +
+        '<div class="wrap nb__bar">' +
+          '<button class="tool nb__burger" type="button" data-nb-toggle="phone" aria-expanded="false" aria-controls="nb-panel" aria-label="' + T.t('nav.menu') + '"><span class="nb__burger-i" aria-hidden="true"><i></i><i></i></span></button>' +
+          T.logoHTML() +
+          '<nav class="nb__nav" aria-label="' + T.t('nav.menu') + '">' + NAV.map(function (n) {
+            var cur = (n.page && (page === n.page || (n.page === 'shop' && page === 'product'))) ? ' aria-current="page"' : '';
+            if (!n.mega) return '<a class="nb__link" href="' + n.href + '"' + cur + '>' + T.t(n.key) + '</a>';
+            return '<span class="nb__item" data-nb-item="' + n.mega + '"><a class="nb__link" href="' + n.href + '"' + cur + ' data-nb-link="' + n.mega + '">' + T.t(n.key) + '</a>' +
+              '<button class="nb__chev" type="button" data-nb-toggle="' + n.mega + '" aria-expanded="false" aria-controls="nb-panel" aria-label="' + T.esc(T.t('nav.show', { name: T.t(n.key) })) + '">' + T.icon('chevD') + '</button></span>';
+          }).join('') + '</nav>' +
+          '<div class="nb__tools">' + prefsHTML() +
+            '<button class="tool tool--cart" type="button" data-action="cart-open" aria-label="' + T.t('cart.open') + '">' + T.icon('bag') + '<span class="tool__count" data-cart-count hidden>0</span></button>' +
+          '</div>' +
         '</div>' +
-      '</div></header>';
+        '<div class="nb__panel" id="nb-panel" inert><div class="nb__views">' + navBikesHTML() + navBrandsHTML() + navPhoneHTML() + '</div></div>' +
+      '</header>' +
+      '<div class="nb-scrim" data-layout="header-scrim" data-nb-close aria-hidden="true"></div>';
 
-    var old = document.querySelectorAll('[data-layout="header"], [data-layout="header-bar"]');
+    var old = document.querySelectorAll('[data-layout="header"], [data-layout="header-bar"], [data-layout="header-scrim"]');
     var anchor = old[0] || document.getElementById('site-header');
     var tmp = document.createElement('div'); tmp.innerHTML = html;
     var frag = document.createDocumentFragment();
@@ -576,38 +628,121 @@
     old.forEach(function (el) { el.remove(); });
     var ph = document.getElementById('site-header');
     if (ph) ph.remove();
-
-    // Mobile menu
-    var m = document.getElementById('mnav');
-    if (m) m.remove();
-    var mnav = document.createElement('div');
-    mnav.className = 'mnav'; mnav.id = 'mnav';
-    mnav.innerHTML = '<div class="mnav__scrim" data-action="menu-close"></div>' +
-      '<div class="mnav__panel" role="dialog" aria-modal="true" aria-label="' + T.t('nav.menu') + '">' +
-        '<div class="mnav__top">' + T.logoHTML() +
-        '<button class="tool" type="button" data-action="menu-close" aria-label="' + T.t('nav.close') + '">' + T.icon('close') + '</button></div>' +
-        '<div class="mnav__bikes">' + (function () {
-          var k = 0;
-          return MEGA_BRANDS.map(function (b) {
-            var ps = CAT.products.filter(function (p) { return p.brand === b; });
-            if (!ps.length) return '';
-            return '<section class="mnav__group"><header class="mnav__ghead">' + T.brandLogo(b, 'mnav__logo') +
-                '<span>' + T.t(ps.length === 1 ? 'home.brand.one' : 'home.brand.n', { n: ps.length }) + '</span></header>' +
-              '<div class="mnav__list">' + ps.map(function (p) {
-                var info = T.dealInfo(p);
-                return '<a class="mnav__bike" href="' + T.url(p.slug) + '" style="--i:' + (k++) + '"><span class="mini__img" style="--s:' + (p.cardScale || 1) + '"><img src="' + T.img(p.slug, p.cardImages[0], 560) + '" alt="" loading="lazy"></span>' +
-                  '<span class="mnav__txt"><span class="mnav__name">' + T.esc(shortName(p)) + '</span><span class="mnav__spec">' + T.esc(T.dec(quickSpec(p, true))) + '</span></span>' +
-                  '<span class="mnav__price">' + (info.multiple ? '<small>' + T.t('from') + '</small> ' : '') + T.price(info.prices) + '</span></a>';
-              }).join('') + '</div></section>';
-          }).join('');
-        })() + '</div>' +
-        '<nav class="mnav__links">' + [{ href: 'elcykler.html', key: 'mega.all' }, { href: 'elcykler.html#sammenlign', key: 'mega.compare' }].concat(NAV.slice(1)).map(function (n) { return '<a href="' + n.href + '">' + T.t(n.key) + T.icon('arrow') + '</a>'; }).join('') + '</nav>' +
-        '<div class="mnav__prefs">' + prefsHTML({ inline: true }) + '</div>' +
-      '</div>';
-    document.body.appendChild(mnav);
     T.renderCartCount();
     onScroll();
   };
+
+  /* ───────────────────────── Mega menus: open, switch, close ─────────────────────────
+     The panel hangs off the bar and grows to the height of what it shows. A mouse opens
+     it by pointing; a tap, a click on the arrow or the keyboard opens it too. */
+  var NB = { view: null, openT: 0, closeT: 0, pointer: 'mouse' };
+  function navEls() { var h = document.querySelector('.nb'); return h ? { h: h, panel: h.querySelector('.nb__panel') } : null; }
+  function navFit(e) {
+    var v = e.h.querySelector('.nbv.is-on');
+    if (!v) return;
+    var room = window.innerHeight - e.h.getBoundingClientRect().bottom - 10;
+    e.panel.style.setProperty('--h', Math.min(v.scrollHeight, Math.max(240, room)) + 'px');
+  }
+  function navSet(view, quiet) {
+    clearTimeout(NB.openT); clearTimeout(NB.closeT); NB.leaving = false;
+    var e = navEls();
+    if (!e) { NB.view = null; return; }
+    if (view === NB.view) return;
+    var was = NB.view;
+    NB.view = view;
+    e.h.classList.toggle('is-open', !!view);
+    if (view) e.h.setAttribute('data-view', view);
+    e.panel.inert = !view;
+    e.h.querySelectorAll('[data-nb-toggle]').forEach(function (b) { b.setAttribute('aria-expanded', String(b.getAttribute('data-nb-toggle') === view)); });
+    e.h.querySelectorAll('[data-nb-item]').forEach(function (it) { it.classList.toggle('is-on', it.getAttribute('data-nb-item') === view); });
+    e.h.querySelectorAll('.nbv').forEach(function (v) { v.classList.toggle('is-on', v.getAttribute('data-view') === view); });
+    document.documentElement.classList.toggle('nb-open', !!view);
+    document.documentElement.classList.toggle('nb-lock', view === 'phone');
+    if (view) {
+      navFit(e);
+      // the view that comes in replays its small rise (tiles one after another)
+      var on = e.h.querySelector('.nbv.is-on');
+      e.h.querySelectorAll('.is-swap').forEach(function (g) { g.classList.remove('is-swap'); });
+      on.classList.remove('is-in'); void on.offsetWidth; on.classList.add('is-in');
+    }
+    if (!view && !quiet && was === 'phone') { var b = e.h.querySelector('.nb__burger'); if (b && e.h.contains(document.activeElement)) b.focus(); }
+  }
+  T.closeNav = function () { navSet(null); };
+  function navClose(delay) {
+    clearTimeout(NB.openT); clearTimeout(NB.closeT); NB.closeT = 0;
+    if (!NB.view) return;
+    NB.closeT = setTimeout(function () { navSet(null); }, delay || 0);
+  }
+  // Pointing at a type swaps the bikes on the right; the menu eases to the new height
+  function navType(a) {
+    var view = a.closest('.nbv'), grid = view && view.querySelector('.nbv__grid'), id = a.getAttribute('data-type');
+    if (!grid || grid.getAttribute('data-show') === id) return;
+    grid.setAttribute('data-show', id);
+    var e = navEls(); if (e && NB.view) navFit(e);
+    view.querySelectorAll('[data-type]').forEach(function (x) { x.classList.toggle('is-on', x === a); });
+    var k = 0;
+    grid.querySelectorAll('.nbt').forEach(function (t) { if (id === 'all' || t.classList.contains('t-' + id)) t.style.setProperty('--j', k++); });
+    grid.classList.remove('is-swap'); void grid.offsetWidth; grid.classList.add('is-swap');
+  }
+  document.addEventListener('pointerdown', function (e) { NB.pointer = e.pointerType || 'mouse'; }, true);
+  document.addEventListener('pointerover', function (e) {
+    if (e.pointerType !== 'mouse' || !e.target.closest('.nb')) return;
+    clearTimeout(NB.closeT); NB.leaving = false;
+    var item = e.target.closest('[data-nb-item]');
+    if (item) {
+      var v = item.getAttribute('data-nb-item');
+      clearTimeout(NB.openT);
+      if (v !== NB.view) NB.openT = setTimeout(function () { navSet(v); }, NB.view ? 110 : 70);
+      return;
+    }
+    clearTimeout(NB.openT);
+    var ty = e.target.closest('[data-type]');
+    if (ty) { navType(ty); return; }
+    // the other links in the bar, the logo and the tools close the menu
+    if (NB.view && NB.view !== 'phone' && e.target.closest('.nb__bar') && e.target.closest('a, button, .pref')) navClose(140);
+  });
+  // Only a mouse that really moves out of the bar and menu closes it (the dimmed page appearing
+  // under a resting mouse, e.g. when the menu was opened with the keyboard, does not)
+  document.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse' || !NB.view || NB.view === 'phone') return;
+    if (e.target.closest('.nb')) { if (NB.leaving) { clearTimeout(NB.closeT); NB.leaving = false; } }
+    else if (!NB.leaving) { NB.leaving = true; navClose(180); }
+  }, { passive: true });
+  document.documentElement.addEventListener('mouseleave', function () { if (NB.view && NB.view !== 'phone') navClose(200); });
+  document.addEventListener('focusin', function (e) {
+    var ty = e.target.closest('[data-type]');
+    if (ty) navType(ty);
+    if (NB.view && !e.target.closest('.nb')) navSet(null);
+  });
+  document.addEventListener('click', function (e) {
+    var tg = e.target.closest('[data-nb-toggle]');
+    if (tg) {
+      e.preventDefault();
+      var v = tg.getAttribute('data-nb-toggle');
+      navSet(NB.view === v ? null : v);
+      if (NB.view && e.detail === 0) { var f = document.querySelector('.nbv.is-on a'); if (f) setTimeout(function () { f.focus(); }, 60); }
+      return;
+    }
+    // A tap on "Elcykler" opens the menu first; the second tap goes to the page
+    var link = e.target.closest('[data-nb-link]');
+    if (link && NB.pointer !== 'mouse' && NB.view !== link.getAttribute('data-nb-link')) { e.preventDefault(); navSet(link.getAttribute('data-nb-link')); return; }
+    if (e.target.closest('[data-nb-close]')) { navSet(null); return; }
+    if (NB.view && e.target.closest('.nb__panel a')) { navSet(null, true); return; }
+    if (NB.view && !e.target.closest('.nb')) navSet(null);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || !NB.view) return;
+    var v = NB.view, e2 = navEls();
+    navSet(null);
+    var back = e2 && e2.h.querySelector('[data-nb-toggle="' + v + '"]');
+    if (back) back.focus();
+  });
+  var navW = window.innerWidth;
+  window.addEventListener('resize', function () {
+    if (!NB.view) return;
+    if ((navW > 1020) !== (window.innerWidth > 1020)) navSet(null); else { var e = navEls(); if (e) navFit(e); }
+    navW = window.innerWidth;
+  });
 
   // Company details from config.js; values still marked [UDFYLD] are shown as a clear to-do
   T.co = function (v) {
@@ -721,12 +856,10 @@
 
   /* Trap focus inside open dialogs */
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && document.activeElement && document.activeElement.closest('.nav-mega')) { document.activeElement.blur(); return; }
-    var open = document.querySelector('.drawer.is-open, .mnav.is-open, .lightbox.is-open');
+    var open = document.querySelector('.drawer.is-open, .lightbox.is-open');
     if (!open) return;
     if (e.key === 'Escape') {
       if (open.classList.contains('lightbox')) T.lightbox.close(); else closeLayer(open);
-      var b = document.querySelector('[data-action="menu-open"]'); if (b) b.setAttribute('aria-expanded', 'false');
       return;
     }
     if (e.key !== 'Tab') return;
@@ -742,10 +875,8 @@
     var a = e.target.closest('[data-action]');
     if (!a) return;
     var act = a.getAttribute('data-action');
-    if (act === 'cart-open') { e.preventDefault(); T.openCart(); }
+    if (act === 'cart-open') { e.preventDefault(); navSet(null, true); T.openCart(); }
     else if (act === 'cart-close') { T.closeCart(); }
-    else if (act === 'menu-open') { a.setAttribute('aria-expanded', 'true'); openLayer(document.getElementById('mnav'), '.mnav__top button'); }
-    else if (act === 'menu-close') { closeLayer(document.getElementById('mnav')); var b = document.querySelector('[data-action="menu-open"]'); if (b) b.setAttribute('aria-expanded', 'false'); }
     else if (act === 'lang') { T.setLang(a.getAttribute('data-value')); }
     else if (act === 'qty') { var it = T.cart.items().filter(function (i) { return i.key === a.getAttribute('data-key'); })[0]; if (it) { T.cart.setQty(it.key, it.qty + (+a.getAttribute('data-d'))); T.renderDrawer(); T.emit('cart'); } }
     else if (act === 'remove') { T.cart.remove(a.getAttribute('data-key')); T.renderDrawer(); T.emit('cart'); }
@@ -790,15 +921,15 @@
   };
 
   T.refresh = function () {
-    var menuOpen = document.querySelector('.mnav.is-open');
+    var navWas = NB.view;
     T.renderHeader();
+    if (navWas === 'phone') navSet('phone'); // a new language picked in the phone menu keeps the menu open
     T.renderFooter();
     if (document.querySelector('.drawer.is-open')) T.renderDrawer();
     var page = T.pages[currentPage()];
     if (page) page();
     applyStaticI18n();
     observeReveals();
-    if (menuOpen) { var m = document.getElementById('mnav'); m.classList.add('is-open'); }
     onScroll();
   };
 
@@ -881,11 +1012,10 @@
 
   /* ───────────────────────── Scroll effects ───────────────────────── */
   function onScroll() {
-    var h = document.querySelector('.header');
+    var h = document.querySelector('.nb');
     if (!h) return;
-    var y = window.scrollY, hero = document.querySelector('.fh');
+    var y = window.scrollY;
     h.classList.toggle('is-scrolled', y > 4);
-    h.classList.toggle('is-over', !!hero && y < hero.offsetHeight - h.offsetHeight - 8);
     h.classList.toggle('is-deep', y > 360);
   }
   T.onScroll = onScroll;

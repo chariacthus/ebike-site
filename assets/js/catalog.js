@@ -1078,9 +1078,25 @@
     'himiway-d7': { '01': [1600, 1200], '02': [1200, 900], '03': [1600, 1200], '04': [1600, 1200], '05': [1600, 1200], '06': [1200, 900], '07': [1200, 900] }
   };
 
+  // The bike cut out of its main photo (transparent background): [photo, width, height] of the largest file.
+  // Files: assets/img/bikes/<slug>/cut-<photo>-<width>.webp in 480, 960 and full width (at most 1600)
+  var cuts = {
+    'engwe-engine-pro-2': ['01', 1561, 1658],
+    'engwe-engine-x': ['01', 1600, 1666],
+    'engwe-ep-2-3-boost': ['01', 1600, 1721],
+    'engwe-ep-2-boost': ['01', 1542, 1711],
+    'engwe-m1': ['01', 1600, 1637],
+    'engwe-m20': ['01', 1500, 1723],
+    'fiido-m1-pro': ['01', 945, 609],
+    'fiido-x': ['01', 877, 914],
+    'himiway-d5-2': ['01', 1600, 1229],
+    'himiway-d7': ['01', 1127, 782]
+  };
+
   return {
     products: products,
     dims: dims,
+    cuts: cuts,
     categories: categories,
     euCountries: euCountries,
     currencies: currencies,
