@@ -174,28 +174,56 @@
   }
 
   /* ═════════════════════════════ HOME ═════════════════════════════ */
-  // Hero: headline, one line, two buttons on the left; the hero bike, cut out of its photo, big on the right
-  // on a light grey stage, with its name and price under it.
+  // Hero, like a store front: one big tile with the headline and the hero bike (cut out of its photo),
+  // and two smaller tiles for the most popular types, each with a bike and its lowest price.
+  // Under it, one quiet row of promises.
   var HERO_BIKE = 'himiway-d5-2';
+  var HERO_TILES = [
+    { type: 'fold', bike: 'fiido-x' },
+    { type: 'moped', bike: 'engwe-m20' }
+  ];
+  function lowestPrice(list) {
+    var best = null;
+    list.forEach(function (p) { var info = T.dealInfo(p); if (!best || info.prices.EUR < best.prices.EUR) best = info; });
+    return best;
+  }
   function heroHTML() {
     var p = CAT.bySlug(HERO_BIKE), info = T.dealInfo(p);
     var title = T.t('home.title').replace(/[.!]$/, '');
     var first = !T._heroShown; T._heroShown = true;   // the entrance plays once, not again on a language change
-    return '<section class="hx' + (first ? ' hx--in' : '') + '" data-hero><div class="wrap hx__inner">' +
-      '<div class="hx__copy">' +
-        '<h1 class="hx__title">' + T.esc(title) + '<span class="dot">.</span></h1>' +
-        '<p class="hx__lead">' + T.t('home.lead', { time: shipTime() }) + '</p>' +
-        '<div class="hx__ctas">' +
-          '<a class="btn btn--primary btn--lg" href="#kollektion">' + T.t('home.cta') + T.icon('arrow', 'arrow') + '</a>' +
-          '<a class="btn btn--ghost btn--lg" href="#sammenlign">' + T.t('home.cmp.label') + '</a>' +
+    var tiles = HERO_TILES.map(function (h, k) {
+      var type = T.BIKE_TYPES.filter(function (t) { return t.id === h.type; })[0];
+      var low = lowestPrice(CAT.products.filter(type.test));
+      return '<a class="hxt" href="elcykler.html?filter=' + h.type + '" style="--k:' + k + '">' +
+        '<span class="hxt__txt"><b class="hxt__title">' + T.t(type.key) + '</b>' +
+          '<span class="hxt__price">' + T.t('from') + ' ' + T.price(low.prices) + '</span></span>' +
+        '<span class="hxt__img">' + T.cutHTML(CAT.bySlug(h.bike), '(max-width: 640px) 40vw, (max-width: 1020px) 30vw, 300px') + '</span>' +
+        '<span class="hxt__go" aria-hidden="true">' + T.icon('arrow') + '</span>' +
+      '</a>';
+    }).join('');
+    return '<section class="hx' + (first ? ' hx--in' : '') + '" data-hero><div class="wrap hx__grid">' +
+      '<div class="hx__main">' +
+        '<div class="hx__copy">' +
+          '<h1 class="hx__title">' + T.esc(title) + '<span class="dot">.</span></h1>' +
+          '<p class="hx__lead">' + T.t('home.lead2') + '</p>' +
+          '<div class="hx__ctas">' +
+            '<a class="btn btn--primary" href="#kollektion">' + T.t('home.cta') + T.icon('arrow', 'arrow') + '</a>' +
+            '<a class="btn btn--ghost" href="#sammenlign">' + T.t('home.cmp.label') + '</a>' +
+          '</div>' +
         '</div>' +
+        '<a class="hx__bike" href="' + T.url(p.slug) + '">' +
+          '<span class="hx__img">' + T.cutHTML(p, '(max-width: 1020px) 86vw, 40vw', '', true) + '</span>' +
+          '<span class="hx__cap"><span class="hx__name">' + T.esc(p.name) + T.icon('arrow', 'hx__go') + '</span>' +
+            '<span class="hx__price">' + (info.multiple ? '<small>' + T.t('from') + '</small> ' : '') + T.price(info.prices) + '</span></span>' +
+        '</a>' +
       '</div>' +
-      '<a class="hx__bike" href="' + T.url(p.slug) + '">' +
-        '<span class="hx__img">' + T.cutHTML(p, '(max-width: 860px) 92vw, 58vw', '', true) + '</span>' +
-        '<span class="hx__cap"><span class="hx__name">' + T.esc(p.name) + T.icon('arrow', 'hx__go') + '</span>' +
-          '<span class="hx__price">' + (info.multiple ? '<small>' + T.t('from') + '</small> ' : '') + T.price(info.prices) + '</span></span>' +
-      '</a>' +
-    '</div></section>';
+      tiles +
+    '</div>' +
+    '<div class="wrap"><ul class="hx__promises" role="list">' +
+      [['truck', 'bar.ship'], ['shield', 'bar.guarantee'], ['undo', 'bar.withdraw'], ['lock', 'bar.pay']].map(function (x) {
+        return '<li>' + T.icon(x[0]) + '<span>' + T.t(x[1]) + '</span></li>';
+      }).join('') +
+    '</ul></div></section>';
   }
 
   var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };

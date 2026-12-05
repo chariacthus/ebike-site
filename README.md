@@ -144,7 +144,7 @@ They are written for a Danish company selling to consumers in the EU and fill in
 
 ## Images
 
-Product photos come from the manufacturers' official websites (ENGWE, Fiido, Himiway). Check that your dealer agreement or the brands allow you to use them. Most brands provide a media kit for retailers. They are stored as WebP in two sizes in `assets/img/bikes/<model>/`. The `cut-01-<width>.webp` files are the main photo with the background removed (transparent), used in the menus; `cuts` in `catalog.js` lists their sizes. To make one for a new bike, cut it out with a background-removal tool (we used rembg with the BiRefNet model) and export 480 px, 960 px and full width (at most 1600 px).
+Product photos come from the manufacturers' official websites (ENGWE, Fiido, Himiway). Check that your dealer agreement or the brands allow you to use them. Most brands provide a media kit for retailers. They are stored as WebP in two sizes in `assets/img/bikes/<model>/`. The `cut-<photo>-<width>.webp` files are photos with the background removed (transparent): the bike's first card photo (used in the hero, the menus and the cards) and its second card photo (the other angle that rises in when you point at a card). `cuts` in `catalog.js` lists them per bike as `{ photo: [width, height] }`. To make one for a new bike, cut it out with a background-removal tool (we used rembg with the BiRefNet model), check that no floor shadow is left under the wheels, and export 480 px, 960 px and full width (at most 1600 px).
 
 ---
 

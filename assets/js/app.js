@@ -303,39 +303,27 @@
     if (lineupMax[id] == null) lineupMax[id] = Math.max.apply(null, CAT.products.map(function (p) { return T.METRICS[id].get(p) || 0; }));
     return lineupMax[id];
   };
-  T.cardMetersHTML = function (p) {
-    var v = T.specVals(p);
-    return '<dl class="meters">' + [['rangeKm', v.range], ['torque', v.torque], ['weightKg', v.weight]].map(function (m) {
-      var M = T.METRICS[m[0]], val = M.get(p) || 0;
-      return '<div class="meter"><dt>' + T.t(M.key) + '</dt><dd>' + T.esc(T.dec(m[1])) + '</dd><span class="meter__bar" aria-hidden="true"><i style="--v:' + (val / T.lineupMax(m[0])).toFixed(3) + '"></i></span></div>';
-    }).join('') + '</dl>';
-  };
-  // Bike card: studio photo on the stage, a riding photo on hover, lime "Spar" chip,
-  // three meters against the lineup, deal price.
+  // Bike card, kept calm: the bike cut out on a light grey tile, then brand, name, one line and the price
+  // (with the after-Christmas price struck through). Pointing at it, the same bike from another angle
+  // rises in from below; leaving, it sinks back.
   T.cardHTML = function (p, opts) {
     opts = opts || {};
-    var colors = (p.options || []).filter(function (o) { return o.id === 'color'; })[0];
-    var a = p.cardImages[0], alt = p.cardImages[1];   // the bike, and the same bike from another angle
-    var stats = REV.productStats(p.slug);
+    var a = p.cardImages[0], alt = p.cardImages[1];
+    var hasAlt = alt && CAT.cuts && CAT.cuts[p.slug] && CAT.cuts[p.slug][alt];
     var sold = p.stock <= 0;
     var info = T.dealInfo(p);
-    var sizes = '(max-width: 600px) 100vw, (max-width: 1060px) 50vw, 33vw';
+    var sizes = '(max-width: 600px) 80vw, (max-width: 1060px) 40vw, 26vw';
     return '<article class="card reveal" data-cat="' + p.category + '" data-slug="' + p.slug + '">' +
-      '<div class="card__media" style="--s:' + (p.cardScale || 1) + '">' +
-        '<img class="card__studio" src="' + T.img(p.slug, a, 1600) + '" srcset="' + T.srcset(p.slug, a) + '" sizes="' + sizes + '" alt="' + T.esc(p.name) + '" loading="' + (opts.eager ? 'eager' : 'lazy') + '" decoding="async">' +
-        (alt ? '<img class="card__alt" src="' + T.img(p.slug, alt, 1600) + '" srcset="' + T.srcset(p.slug, alt) + '" sizes="' + sizes + '" alt="" loading="lazy" decoding="async">' : '') +
-        '<div class="card__chips">' + T.brandLogo(p.brand, 'card__brand') +
-          (sold ? '<span class="pill pill--soldout">' + T.t('soldout') + '</span>' : T.saveHTML(info, 'card__save')) + '</div>' +
-        (colors ? '<span class="swatches card__swatches" aria-hidden="true">' + colors.values.map(function (v) { return '<span class="swatch" style="background:' + v.swatch + '"></span>'; }).join('') + '</span>' : '') +
-        '<span class="card__go" aria-hidden="true">' + T.icon('arrow') + '</span>' +
+      '<div class="card__media">' +
+        T.cutHTML(p, sizes, 'card__studio', opts.eager, a, p.name) +
+        (hasAlt ? T.cutHTML(p, sizes, 'card__alt', false, alt) : '') +
+        (sold ? '<span class="card__flag card__flag--out">' + T.t('soldout') + '</span>' : T.saveHTML(info, 'card__flag')) +
       '</div>' +
       '<div class="card__body">' +
-        '<div class="card__head"><h3 class="card__name"><a href="' + T.url(p.slug) + '" aria-label="' + T.esc(T.t('card.view', { name: p.name })) + '">' + T.esc(p.name) + '</a></h3>' +
-          (stats.count ? '<span class="card__rating">' + T.starIcon + '<b>' + T.num(stats.avg, 1) + '</b></span>' : '') + '</div>' +
+        '<p class="card__brand">' + T.esc(p.brand) + '</p>' +
+        '<h3 class="card__name"><a href="' + T.url(p.slug) + '" aria-label="' + T.esc(T.t('card.view', { name: p.name })) + '">' + T.esc(T.shortName(p)) + '</a></h3>' +
         '<p class="card__tag">' + T.esc(T.L(p.tagline)) + '</p>' +
-        T.cardMetersHTML(p) +
-        '<div class="card__foot">' + T.priceBlock(p, null, { cls: 'price--card', noSave: true }) +
-          '<span class="stock' + (sold ? ' stock--out' : '') + '"><i></i>' + (sold ? T.t('soldout') : T.t('instock')) + '</span></div>' +
+        T.priceBlock(p, null, { cls: 'price--card', noSave: true }) +
       '</div>' +
     '</article>';
   };
@@ -529,13 +517,16 @@
 
   // The bike on its own (cut out of the studio photo, no background), in a few sizes
   var CUT_W = [480, 960, 1600];
-  T.cutHTML = function (p, sizes, cls, eager) {
-    var c = CAT.cuts && CAT.cuts[p.slug];
-    if (!c) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="' + T.img(p.slug, p.cardImages[0], 560) + '" alt="" loading="lazy" decoding="async">';
-    var base = 'assets/img/bikes/' + p.slug + '/cut-' + c[0] + '-';
-    var ws = CUT_W.filter(function (w) { return w < c[1]; }).concat([c[1]]);
-    return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="' + base + Math.min(480, c[1]) + '.webp" srcset="' +
-      ws.map(function (w) { return base + w + '.webp ' + w + 'w'; }).join(', ') + '" sizes="' + sizes + '" width="' + c[1] + '" height="' + c[2] + '" alt="" ' +
+  // nn: which photo (default: the bike's main card photo); alt: the image's alt text
+  T.cutHTML = function (p, sizes, cls, eager, nn, alt) {
+    nn = nn || p.cardImages[0];
+    var c = CAT.cuts && CAT.cuts[p.slug] && CAT.cuts[p.slug][nn];
+    var at = ' alt="' + T.esc(alt || '') + '"';
+    if (!c) return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="' + T.img(p.slug, nn, 560) + '"' + at + ' loading="lazy" decoding="async">';
+    var base = 'assets/img/bikes/' + p.slug + '/cut-' + nn + '-';
+    var ws = CUT_W.filter(function (w) { return w < c[0]; }).concat([c[0]]);
+    return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="' + base + Math.min(480, c[0]) + '.webp" srcset="' +
+      ws.map(function (w) { return base + w + '.webp ' + w + 'w'; }).join(', ') + '" sizes="' + sizes + '" width="' + c[0] + '" height="' + c[1] + '"' + at + ' ' +
       (eager ? 'fetchpriority="high"' : 'loading="lazy"') + ' decoding="async">';
   };
 
@@ -1024,9 +1015,9 @@
   var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
     entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } });
   }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 }) : null;
-  // Bike cards show the same bike from another angle on hover. That photo is fetched and
+  // Bike cards show the same bike from another angle on hover. That picture is fetched and
   // decoded as the card nears the screen, and the swap is only switched on once it is
-  // ready, so the cross-fade always plays instead of the picture popping in.
+  // ready, so the animation always plays instead of the picture popping in.
   function altReady(media) {
     var img = media.querySelector('.card__alt');
     if (!img || media._warm) return;

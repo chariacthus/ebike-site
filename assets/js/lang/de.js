@@ -14,6 +14,7 @@ window.TREKON_TX.de = {
  "Brands": "Marken",
  "Show {name}": "{name} anzeigen",
  "Your next e-bike.": "Dein nächstes E-Bike.",
+ "{models} carefully chosen e-bikes from ENGWE, Fiido and Himiway.": "{models} sorgfältig ausgewählte E-Bikes von ENGWE, Fiido und Himiway.",
  "Menu": "Menü",
  "Close": "Schließen",
  "Home": "Startseite",

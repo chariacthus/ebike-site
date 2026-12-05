@@ -14,6 +14,7 @@ window.TREKON_TX.sv = {
  "Brands": "Märken",
  "Show {name}": "Visa {name}",
  "Your next e-bike.": "Din nästa elcykel.",
+ "{models} carefully chosen e-bikes from ENGWE, Fiido and Himiway.": "{models} noga utvalda elcyklar från ENGWE, Fiido och Himiway.",
  "Menu": "Meny",
  "Close": "Stäng",
  "Home": "Hem",
