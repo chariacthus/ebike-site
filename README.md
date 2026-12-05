@@ -40,7 +40,7 @@ All bikes are in **`assets/js/catalog.js`**. The website and the payment functio
 - **Stock:** `stock: 10` per model. At `0` a model shows as sold out and can't be bought. Stock is per model, not per colour.
 - **Prices:** `prices` is the normal price per currency (EUR, DKK, SEK, PLN, USD). `campaignPrices` is the Christmas price. Every price is set by hand; no live exchange rates are used.
 - **Christmas sale:** `campaign` at the bottom of the file. It ends on **24 December 2026 at 23:59** (Danish time). After that the site switches to the normal prices by itself, the banners disappear, and Stripe charges the normal price. To run a new sale, change `campaign.id`, `campaign.name` and `campaign.ends`.
-- During the sale every price shows the Christmas price with a lime **"Spar … kr."** badge, and below it *"Pris efter jul"* with the normal price struck through. That struck-through price is the real price the bike goes back to on 25 December, and it is clearly labelled as such. Don't replace it with a made-up "before" price that the bike was never sold at; Danish price-marking rules (and the EU Omnibus rules) don't allow it.
+- During the sale a slim black bar above the menu says *"Juletilbud på alle elcykler"*. Every price shows the Christmas price, the normal price struck through right next to it followed by the words *"efter jul"*, and a black **"Spar … kr."** tag. That struck-through price is the real price the bike goes back to on 25 December, and the words "efter jul" label it as such. Don't replace it with a made-up "before" price that the bike was never sold at; Danish price-marking rules (and the EU Omnibus rules) don't allow it.
 
 ---
 
@@ -168,7 +168,7 @@ assets/js/reviews.js     ← reviews
 assets/js/i18n*.js       Danish/English text
 assets/js/lang/*.js      Swedish/German/Polish text (English text → translation; loaded only for those languages)
 assets/js/app.js         Shared layout, cart, currency/language
-assets/js/motion.js      Moving lime lines, rolling countdown, smooth scrolling
+assets/js/motion.js      Smooth scrolling; prices switch by themselves when the sale ends
 assets/js/pages.js       Page layouts (home hero slideshow, shop, product page with the bike display, about …)
 assets/js/checkout.js    Checkout
 assets/css/styles.css    Design

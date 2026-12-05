@@ -170,60 +170,47 @@
   }
 
   /* ═════════════════════════════ HOME ═════════════════════════════ */
-  // Hero slideshow: one riding photo per bike. pos = where the rider sits in the photo.
-  // pos: where each photo is cropped on a wide screen, so the rider's head stays in frame
+  // Hero slideshow: riding photos, only ones big enough to fill a large screen sharply
+  // (2048 px and up). pos = where each photo is cropped, so the rider's head stays in frame.
   var SLIDES = [
+    { slug: 'himiway-d5-2', img: '07', pos: '50% 38%', mpos: '27% 50%' },
     { slug: 'engwe-engine-pro-2', img: '02', pos: '62% 18%' },
-    { slug: 'engwe-m1', img: '02', pos: '50% 22%' },
-    { slug: 'fiido-x', img: '06', pos: '50% 4%' },
     { slug: 'engwe-ep-2-3-boost', img: '02', pos: '50% 34%' },
-    { slug: 'himiway-d7', img: '02', pos: '50% 0%' },
+    { slug: 'engwe-m1', img: '02', pos: '50% 22%' },
     { slug: 'engwe-m20', img: '02', pos: '50% 47%' }
   ];
   var SLIDE_MS = 6500;
   var slideIdx = 0;
 
-  // Short names for the slide tabs under the photo
-  var SHORT = { 'engwe-m20': 'M20', 'engwe-engine-pro-2': 'Engine Pro', 'engwe-ep-2-boost': 'EP-2 Boost', 'engwe-ep-2-3-boost': 'EP-2 3.0', 'engwe-m1': 'M1', 'engwe-engine-x': 'Engine X', 'fiido-x': 'Fiido X', 'fiido-m1-pro': 'M1 Pro', 'himiway-d5-2': 'D5 2.0', 'himiway-d7': 'D7' };
-
-  // Full-screen hero: the riding photo fills the screen (slow zoom, snow in front of it
-  // at Christmas), the headline sits on it, and the bikes run as tabs along the bottom
-  // with the current bike's name and price beside them.
+  // Full-screen hero: the riding photo fills the screen (slow zoom). On it: the headline, one line, one button, and the current bike's
+  // name and price small in the corner. The photos change by themselves.
   function heroHTML(bw) {
     var title = T.t(bw ? 'bw.name' : 'home.title').replace(/[.!]$/, '');
     var longest = title.split(/\s+/).reduce(function (m, w) { return Math.max(m, w.length); }, 0);
     var slides = SLIDES.map(function (s, i) {
-      var p = CAT.bySlug(s.slug);
-      return '<a class="fh__slide' + (i === slideIdx ? ' is-active' : '') + '" href="' + T.url(p.slug) + '" data-slide="' + i + '" tabindex="-1" aria-hidden="true">' +
-        '<img src="' + T.img(p.slug, s.img, 1600) + '" srcset="' + T.srcset(p.slug, s.img) + '" sizes="100vw" alt="" style="object-position:' + s.pos + '"' + (i === 0 ? ' fetchpriority="high"' : ' loading="lazy"') + '></a>';
-    }).join('');
-    var tabs = SLIDES.map(function (s, i) {
-      var p = CAT.bySlug(s.slug);
-      return '<button class="fh__tab' + (i === slideIdx ? ' is-active' : i < slideIdx ? ' is-done' : '') + '" type="button" role="tab" data-goto="' + i + '" aria-selected="' + (i === slideIdx) + '" aria-label="' + T.esc(p.name) + '"><i></i><span aria-hidden="true">' + T.esc(SHORT[p.slug] || p.model) + '</span></button>';
+      var p = CAT.bySlug(s.slug), d = (CAT.dims[s.slug] || {})[s.img] || [16, 10];
+      // the photo covers the screen: on a screen narrower than the photo it is as wide as the screen is tall × its ratio
+      var sizes = '(max-aspect-ratio: ' + d[0] + '/' + d[1] + ') ' + Math.ceil(d[0] / d[1] * 100) + 'vh, 100vw';
+      return '<a class="fh__slide' + (i === slideIdx && T.reduceMotion ? ' is-active' : '') + '" href="' + T.url(p.slug) + '" data-slide="' + i + '" tabindex="-1" aria-hidden="true">' +
+        '<img src="' + T.img(p.slug, s.img, 1600) + '" srcset="' + T.srcset(p.slug, s.img) + '" sizes="' + sizes + '" alt="" style="--pos:' + s.pos + (s.mpos ? ';--mpos:' + s.mpos : '') + '"' + (i === slideIdx ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async"></a>';
     }).join('');
     var caps = SLIDES.map(function (s, i) {
-      var p = CAT.bySlug(s.slug), info = T.dealInfo(p), v = T.specVals(p), on = i === slideIdx;
+      var p = CAT.bySlug(s.slug), info = T.dealInfo(p), on = i === slideIdx;
       return '<a class="fh__cap' + (on ? ' is-active' : '') + '" href="' + T.url(p.slug) + '" data-cap="' + i + '"' + (on ? '' : ' tabindex="-1" aria-hidden="true"') + '>' +
-        '<span class="fh__cap-l"><span class="fh__cap-name">' + T.esc(p.name) + T.icon('arrow', 'fh__cap-go') + '</span>' +
-          '<span class="fh__cap-specs">' + T.esc(v.torque + ' · ' + v.range + ' · ' + v.weight) + '</span></span>' +
-        '<span class="fh__cap-r"><span class="fh__cap-now">' + T.saveHTML(info) + '<b>' + (info.multiple ? '<small>' + T.t('from') + '</small> ' : '') + T.price(info.prices) + '</b></span>' + T.wasHTML(info, 'small') + '</span>' +
+        '<span class="fh__cap-name">' + T.esc(p.name) + T.icon('arrow', 'fh__cap-go') + '</span>' +
+        '<span class="fh__cap-price">' + (info.multiple ? '<small>' + T.t('from') + '</small> ' : '') + T.price(info.prices) + '</span>' +
       '</a>';
     }).join('');
-    return '<section class="fh' + (bw ? ' fh--sale' : '') + '" data-hero style="--slide-ms:' + SLIDE_MS + 'ms">' +
+    return '<section class="fh' + (bw ? ' fh--sale' : '') + '" data-hero>' +
       '<div class="fh__media">' + slides + '</div>' +
       '<div class="fh__shade" aria-hidden="true"></div>' +
-      (T.xmas ? T.snowHTML('snow--hero', 1) : '') +
       '<div class="wrap fh__inner">' +
         '<h1 class="display fh__title" style="--len:' + (title.length + 1) + ';--wlen:' + (longest + 1) + '">' + T.esc(title) + '<span class="dot">.</span></h1>' +
         '<div class="fh__row">' +
-          '<div class="fh__copy"><p class="fh__lead">' + T.t(bw ? 'home.bw.lead' : 'home.lead', { time: shipTime() }) + '</p>' +
-            '<div class="fh__ctas"><a class="btn btn--volt fh__cta" href="#kollektion">' + T.t(bw ? 'bw.see' : 'home.cta') + T.icon('arrow', 'arrow') + '</a>' +
-            '<a class="fh__link" href="#sammenlign">' + T.t('mega.compare') + '</a></div></div>' +
-          (bw ? '<div class="fh__cd"><p class="fh__cd-title">' + T.t('hero.cdTitle') + '</p>' + T.countdownHTML('cd--hero') +
-            '<p class="fh__cd-end">' + T.esc(T.t('bw.until', { date: T.endDate() })) + '</p></div>' : '') +
+          '<div class="fh__copy"><p class="fh__lead">' + T.t(bw ? 'home.bw.short' : 'home.lead', { time: shipTime() }) + '</p>' +
+            '<div class="fh__ctas"><a class="btn btn--volt fh__cta" href="#kollektion">' + T.t(bw ? 'bw.see' : 'home.cta') + T.icon('arrow', 'arrow') + '</a></div></div>' +
+          '<div class="fh__caps">' + caps + '</div>' +
         '</div>' +
-        '<div class="fh__foot"><div class="fh__tabs" role="tablist" aria-label="' + T.esc(T.t('hero.slides')) + '">' + tabs + '</div>' +
-          '<div class="fh__caps">' + caps + '</div></div>' +
       '</div>' +
     '</section>';
   }
@@ -246,13 +233,11 @@
   }
 
   T.pages.home = function () {
-    // At Christmas the snowy Himiway D7 photo opens the slideshow
-    if (T.xmas && SLIDES[0].slug !== 'himiway-d7') SLIDES.sort(function (a, b) { return (b.slug === 'himiway-d7') - (a.slug === 'himiway-d7'); });
     var st = overall();
     var bw = !!T.campaign();
     var html =
       // Hero: the sale while it runs, the normal hero afterwards
-      heroHTML(bw) +
+      heroHTML() +
 
       // Brands (official logos)
       '<div class="brands"><div class="wrap"><div class="brands__list">' +
@@ -312,36 +297,42 @@
     });
   }
 
-  // Story-style bars: the active bar fills over SLIDE_MS (a CSS animation, so it
-  // pauses by itself on hover); when it ends, the next bike slides in.
+  // The photos change every SLIDE_MS. The next photo is fetched and decoded before it
+  // is shown, so the cross-fade never starts on a half-loaded picture. Paused while the
+  // tab is hidden or the hero is off screen; still for reduced motion.
+  var heroTimer = 0;
   function bindHero() {
     var hero = $('[data-hero]');
+    clearTimeout(heroTimer);
     if (!hero) return;
-    var bars = $$('[data-goto]', hero), slides = $$('[data-slide]', hero), caps = $$('[data-cap]', hero);
-    function go(i) {
-      slideIdx = (i + SLIDES.length) % SLIDES.length;
-      slides.forEach(function (s, k) { s.classList.toggle('is-active', k === slideIdx); });
-      caps.forEach(function (c, k) {
-        var on = k === slideIdx;
+    var slides = $$('[data-slide]', hero), caps = $$('[data-cap]', hero), visible = true;
+    if (T.reduceMotion) { hero.classList.add('is-still'); return; }
+    // the first photo fades and zooms in once it is ready, like every one after it
+    ready(slideIdx).then(function () { requestAnimationFrame(function () { show(slideIdx); }); });
+    function ready(k) {
+      var img = slides[k].querySelector('img');
+      img.loading = 'eager';
+      return (img.complete && img.naturalWidth ? Promise.resolve() : new Promise(function (res) { img.addEventListener('load', res, { once: true }); img.addEventListener('error', res, { once: true }); }))
+        .then(function () { return img.decode ? img.decode().catch(function () {}) : null; });
+    }
+    function show(k) {
+      slideIdx = k;
+      slides.forEach(function (s, n) { s.classList.toggle('is-active', n === k); });
+      caps.forEach(function (c, n) {
+        var on = n === k;
         c.classList.toggle('is-active', on);
         if (on) { c.removeAttribute('tabindex'); c.removeAttribute('aria-hidden'); } else { c.setAttribute('tabindex', '-1'); c.setAttribute('aria-hidden', 'true'); }
       });
-      bars.forEach(function (b, k) {
-        b.classList.remove('is-active', 'is-done');
-        void b.offsetWidth; // restart the fill animation
-        b.classList.toggle('is-active', k === slideIdx);
-        b.classList.toggle('is-done', k < slideIdx);
-        b.setAttribute('aria-selected', k === slideIdx);
-      });
     }
-    hero.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-goto]');
-      if (b) { e.preventDefault(); go(+b.getAttribute('data-goto')); }
-    });
-    hero.addEventListener('animationend', function (e) {
-      if (e.animationName === 'hero-bar' && e.target.parentNode.classList.contains('is-active')) go(slideIdx + 1);
-    });
-    if (T.reduceMotion) hero.classList.add('is-still');
+    function tick() {
+      if (!hero.isConnected) return;
+      if (document.hidden || !visible) { heroTimer = setTimeout(tick, 1000); return; }
+      var next = (slideIdx + 1) % slides.length;
+      ready(next).then(function () { if (hero.isConnected) { show(next); heroTimer = setTimeout(tick, SLIDE_MS); } });
+    }
+    ready((slideIdx + 1) % slides.length);   // warm up the next photo
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { visible = en[0].isIntersecting; }).observe(hero);
+    heroTimer = setTimeout(tick, SLIDE_MS);
   }
 
   /* ═════════════════════════════ SHOP ═════════════════════════════ */
@@ -349,8 +340,7 @@
     filterFromURL();
     var bw = T.campaign();
     setMain(
-      '<section class="page-hero' + (bw ? ' page-hero--bw' : '') + '"><div class="wrap page-hero__grid"><div><h1 class="h1">' + T.t('shop.title') + '</h1><p class="lead">' + T.t('shop.lead', { time: shipTime() }) + '</p></div>' +
-        (bw ? '<div class="page-hero__bw">' + T.wavesHTML('waves--box', 12) + '<span class="bw-pill bw-pill--lg">' + T.t('bw.name') + '</span><p>' + T.esc(T.t('bw.until', { date: T.endDate() })) + '</p>' + T.countdownHTML('cd--sm') + '</div>' : '') +
+      '<section class="page-hero"><div class="wrap page-hero__grid"><div><h1 class="h1">' + T.t('shop.title') + '</h1><p class="lead">' + T.t('shop.lead', { time: shipTime() }) + '</p></div>' +
       '</div></section>' +
       '<section class="section--tight" style="padding-top:28px"><div class="wrap"><div class="shopbar">' + filterBar() +
         '<div class="row"><span class="small muted">' + T.t('shop.count', { n: CAT.products.length }) + ' · ' + T.t('shop.allStock') + '</span>' + sortSelect() + '</div></div>' +
@@ -442,7 +432,7 @@
               '<button class="btn btn--block" type="button" disabled>' + T.t('stock.btn') + '</button>'
             : '<div class="stockbox__status"><span class="stockbox__dot stockbox__dot--ok"></span>' + T.t('stock.ship', { time: shipTime() }) + '</div>' +
               '<button class="btn btn--primary btn--block btn--lg" type="button" data-add>' + T.icon('bag') + T.t('stock.add') + '</button>' +
-              (CAT.onCampaign(p) ? '<p class="stockbox__bw">' + T.icon('clock') + '<span data-cd-text="bw.priceEndsIn">' + T.esc(T.t('bw.priceEndsIn', { t: T.countdownText() })) + '</span></p>' : '')) +
+              '') +
         '</div>' +
         '<div class="keyspecs">' + p.keySpecs.map(function (k) { return '<div><b>' + T.esc(T.dec(k.v)) + '</b><span>' + T.esc(T.L(k.l)) + '</span></div>'; }).join('') + '</div>' +
         (p.keyNote ? '<p class="tiny muted" style="margin-top:-14px">' + T.esc(T.L(p.keyNote)) + '</p>' : '') +
@@ -772,15 +762,37 @@
   }
 
   /* ═════════════════════════════ ABOUT ═════════════════════════════ */
-  // About: who we are, how buying works, why so few bikes. Written plainly,
-  // with no counters that go out of date.
+  // About: who we are, what we carry, where we ship and how support works.
+  // Every number comes from the catalogue or config, so nothing goes out of date.
+  var BRANDS = ['ENGWE', 'Fiido', 'Himiway'];
+  function regionNames() {
+    var dn = null;
+    try { dn = new Intl.DisplayNames([T.locale()], { type: 'region' }); } catch (e) {}
+    return function (c) { return dn ? dn.of(c) : c; };
+  }
   T.pages.about = function () {
-    var c = CFG.company;
-    setMain(
-      '<section class="ab-hero">' + T.wavesHTML('waves--about', 22) + '<div class="wrap ab-hero__inner">' +
+    var c = CFG.company, name = regionNames(), nEU = CAT.euCountries.length;
+    var countries = CAT.euCountries.map(function (k) { return { c: k, n: name(k) }; })
+      .sort(function (a, b) { return a.n.localeCompare(b.n, T.locale()); });
+    var fact = function (n, key, unit) {
+      return '<div class="ab-fact"><dt>' + T.t(key) + '</dt><dd><b data-count-to="' + n + '">' + (T.reduceMotion ? n : '0') + '</b>' + (unit ? '<small>' + unit + '</small>' : '') + '</dd></div>';
+    };
+    var bike = function (p) {
+      return '<li><a class="ab-bike" href="' + T.url(p.slug) + '">' +
+        '<span class="ab-bike__img" style="--s:' + (p.cardScale || 1) + '"><img src="' + T.img(p.slug, p.cardImages[0], 560) + '" alt="" loading="lazy"></span>' +
+        '<span class="ab-bike__txt"><span class="ab-bike__name">' + T.esc(p.name) + '</span><span class="ab-bike__for">' + T.t('about.for.' + p.slug) + '</span></span>' +
+        T.icon('arrow', 'ab-bike__go') + '</a></li>';
+    };
+    var root = setMain(
+      // Who we are
+      '<section class="ab-hero"><div class="wrap ab-hero__inner">' +
         '<p class="label">' + T.t('about.eyebrow') + '</p>' +
         '<h1 class="display ab-hero__title">' + T.t('about.title') + '</h1>' +
-        '<p class="lead ab-hero__lead">' + T.t('about.lead') + '</p>' +
+        '<p class="lead ab-hero__lead">' + T.t('about.lead', { countries: nEU }) + '</p>' +
+        '<dl class="ab-facts reveal">' +
+          fact(BRANDS.length, 'about.fact.brands') + fact(CAT.products.length, 'about.fact.bikes') +
+          fact(nEU, 'about.fact.countries') + fact(24, 'about.fact.reply', T.t('about.fact.h')) +
+        '</dl>' +
       '</div>' +
       '<div class="wrap ab-strip">' +
         [['engwe-engine-pro-2', '02', '62% 40%'], ['fiido-x', '02', '50% 45%'], ['himiway-d5-2', '07', '40% 55%']].map(function (f, i) {
@@ -788,43 +800,122 @@
         }).join('') +
       '</div></section>' +
 
-      // How buying works, step by step
-      '<section class="section"><div class="wrap">' +
-        '<div class="ab-head reveal"><p class="label">' + T.t('about.how.eyebrow') + '</p><h2 class="h1">' + T.t('about.how.title') + '</h2></div>' +
-        '<ol class="ab-steps">' + [1, 2, 3, 4].map(function (k) {
-          return '<li class="ab-step reveal" style="--i:' + (k - 1) + '"><span class="ab-step__n">0' + k + '</span>' +
-            '<h3 class="h3">' + T.t('about.step' + k + '.t') + '</h3><p>' + T.t('about.step' + k + '.d', { time: shipTime() }) + '</p></li>';
-        }).join('') + '</ol>' +
+      // What we carry, brand by brand
+      '<section class="section" id="maerker"><div class="wrap">' +
+        '<div class="ab-head ab-head--split reveal"><div><p class="label">' + T.t('about.carry.eyebrow') + '</p><h2 class="h1">' + T.t('about.carry.title', { brands: BRANDS.length }).replace('. ', '.<br>') + '</h2></div>' +
+          '<p class="lead">' + T.t('about.carry.text') + '</p></div>' +
+        '<div class="ab-brands">' + BRANDS.map(function (b, i) {
+          var list = CAT.products.filter(function (p) { return p.brand === b; });
+          return '<article class="ab-brand reveal" style="--i:' + i + '">' +
+            '<header class="ab-brand__head">' + T.brandLogo(b, 'ab-brand__logo') +
+              '<p class="ab-brand__n">' + T.t(list.length === 1 ? 'home.brand.one' : 'home.brand.n', { n: list.length }) + '</p>' +
+              '<p class="ab-brand__txt">' + T.t('about.brand.' + b.toLowerCase()) + '</p>' +
+              '<a class="link-arrow" href="elcykler.html?filter=' + b.toLowerCase() + '">' + T.t('about.brand.see', { brand: b }) + T.icon('arrow', 'arrow') + '</a>' +
+            '</header>' +
+            '<ul class="ab-brand__bikes" role="list">' + list.map(bike).join('') + '</ul>' +
+          '</article>';
+        }).join('') + '</div>' +
       '</div></section>' +
 
-      // Why so few
-      '<section class="section section--white"><div class="wrap ab-five">' +
-        '<div class="ab-five__copy reveal"><p class="label">' + T.t('about.five.eyebrow') + '</p><h2 class="h1">' + T.t('about.five.title') + '</h2>' +
-          '<p class="lead">' + T.t('about.five.text') + '</p></div>' +
-        '<ul class="ab-five__list" role="list">' + CAT.products.map(function (p, i) {
-          var slug = p.slug;
-          return '<li class="reveal" style="--i:' + i + '"><a class="ab-bike" href="' + T.url(slug) + '">' +
-            '<span class="ab-bike__img" style="--s:' + (p.cardScale || 1) + '"><img src="' + T.img(slug, p.cardImages[0], 560) + '" alt="" loading="lazy"></span>' +
-            '<span class="ab-bike__txt"><span class="ab-bike__name">' + T.esc(p.name) + '</span><span class="ab-bike__for">' + T.t('about.for.' + slug) + '</span></span>' +
-            T.icon('arrow', 'ab-bike__go') + '</a></li>';
+      // Where we ship
+      '<section class="section section--white" id="levering"><div class="wrap ab-ship">' +
+        '<div class="ab-ship__copy reveal"><p class="label">' + T.t('about.ship.eyebrow') + '</p><h2 class="h1">' + T.t('about.ship.title') + '</h2>' +
+          '<p class="lead">' + T.t('about.ship.text', { countries: nEU, time: shipTime() }) + '</p>' +
+          '<ul class="ab-ship__facts" role="list">' +
+            [['truck', 'about.ship.f1'], ['euro', 'about.ship.f2'], ['pin', 'about.ship.f3']].map(function (f) {
+              return '<li>' + T.icon(f[0]) + '<span>' + T.t(f[1], { time: shipTime() }) + '</span></li>';
+            }).join('') +
+          '</ul>' +
+          '<p class="ab-ship__lh">' + T.t('about.ship.list') + '</p>' +
+          '<ul class="ab-ship__list" role="list">' + countries.map(function (o) {
+            return '<li data-c="' + o.c + '">' + T.esc(o.n) + '</li>';
+          }).join('') + '</ul>' +
+        '</div>' +
+        '<figure class="ab-map reveal" data-eumap aria-hidden="true">' +
+          '<div class="ab-map__svg"></div>' +
+          '<span class="ab-map__tip" hidden></span>' +
+        '</figure>' +
+      '</div></section>' +
+
+      // Support
+      '<section class="section" id="hjaelp"><div class="wrap ab-help">' +
+        '<div class="ab-help__copy reveal"><p class="label">' + T.t('about.help.eyebrow') + '</p><h2 class="h1">' + T.t('about.help.title') + '</h2>' +
+          '<p class="lead">' + T.t('about.help.text') + '</p>' +
+          '<dl class="ab-help__facts">' +
+            '<div><dt>' + T.t('about.help.email') + '</dt><dd><a href="mailto:' + T.esc(c.email) + '">' + T.esc(c.email) + '</a></dd></div>' +
+            '<div><dt>' + T.t('about.help.hours') + '</dt><dd>' + T.esc(T.L(c.hours)) + '</dd></div>' +
+            '<div><dt>' + T.t('about.help.reply') + '</dt><dd>' + T.t('about.help.replyv') + '</dd></div>' +
+            '<div><dt>' + T.t('about.help.lang') + '</dt><dd>' + T.t('about.help.langv') + '</dd></div>' +
+          '</dl>' +
+        '</div>' +
+        '<ul class="ab-help__cards" role="list">' + [['bike', 1], ['wrench', 2], ['shield', 3]].map(function (h, i) {
+          return '<li class="ab-hcard reveal" style="--i:' + i + '"><span class="ab-hcard__ic">' + T.icon(h[0]) + '</span>' +
+            '<h3 class="h3">' + T.t('about.help.' + h[1] + '.t') + '</h3><p>' + T.t('about.help.' + h[1] + '.d') + '</p></li>';
         }).join('') + '</ul>' +
       '</div></section>' +
 
-      // The brands
-      '<section class="section"><div class="wrap ab-brands reveal">' +
-        '<div><p class="label">' + T.t('about.brands.eyebrow') + '</p><h2 class="h2">' + T.t('about.brands.title') + '</h2></div>' +
-        '<p class="lead">' + T.t('about.brands.text') + '</p>' +
-        '<div class="ab-brands__logos">' + ['ENGWE', 'Fiido', 'Himiway'].map(function (b) { return T.brandLogo(b); }).join('') + '</div>' +
-      '</div></section>' +
-
-      // Questions
-      '<section class="ab-cta">' + T.wavesHTML('waves--box', 12) + '<div class="wrap ab-cta__inner reveal">' +
-        '<h2 class="h1">' + T.t('about.q.title') + '</h2>' +
-        '<p class="lead">' + T.t('about.q.text', { hours: T.L(c.hours) }) + '</p>' +
-        '<div class="row" style="gap:12px;flex-wrap:wrap"><a class="btn btn--volt" href="mailto:' + T.esc(c.email) + '">' + T.esc(c.email) + '</a>' +
-        '<a class="btn btn--ghost-light" href="elcykler.html">' + T.t('about.cta') + T.icon('arrow', 'arrow') + '</a></div>' +
+      // Onwards
+      '<section class="ab-cta"><div class="wrap ab-cta__inner reveal">' +
+        '<h2 class="h1">' + T.t('about.cta.title') + '</h2>' +
+        '<p class="lead">' + T.t('about.cta.text') + '</p>' +
+        '<div class="row" style="gap:12px;flex-wrap:wrap"><a class="btn btn--volt" href="elcykler.html">' + T.t('about.cta') + T.icon('arrow', 'arrow') + '</a>' +
+        '<a class="btn btn--ghost-light" href="mailto:' + T.esc(c.email) + '">' + T.t('about.cta.mail') + '</a></div>' +
       '</div></section>');
+
+    var facts = $('.ab-facts', root);
+    if (facts) {
+      if (T.reduceMotion || !('IntersectionObserver' in window)) countUp(facts);
+      else { var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { countUp(facts); io.disconnect(); } }, { threshold: 0.4 }); io.observe(facts); }
+    }
+    bindEuMap(root, name);
   };
+
+  // The EU map: drawn from Natural Earth (public domain), loaded once and inlined
+  // so it can be styled and hovered. On first view the 27 countries fill in from
+  // west to east; the country list and the map highlight together.
+  var euMapSVG = null;
+  function bindEuMap(root, name) {
+    var fig = $('[data-eumap]', root); if (!fig) return;
+    var box = $('.ab-map__svg', fig), tip = $('.ab-map__tip', fig), list = $('.ab-ship__list', root);
+    function mount(svg) {
+      box.innerHTML = svg;
+      var s = box.querySelector('svg'); if (!s) return;
+      s.setAttribute('focusable', 'false');
+      // a west-to-east sweep: each country and its capital wait by how far east they are
+      $$('.eum__caps circle', s).forEach(function (cc) {
+        var d = ((+cc.getAttribute('cx') - 90) / 820 * 1.1).toFixed(2) + 's';
+        cc.style.setProperty('--d', d);
+        $$('.eum__eu [data-c="' + cc.getAttribute('data-c') + '"]', s).forEach(function (land) { land.style.setProperty('--d', d); });
+      });
+      function show(code, on, ev) {
+        $$('[data-c="' + code + '"]', fig).forEach(function (el) { el.classList.toggle('is-hot', on); });
+        if (list) $$('[data-c="' + code + '"]', list).forEach(function (el) { el.classList.toggle('is-hot', on); });
+        if (!on) { tip.hidden = true; return; }
+        tip.textContent = name(code);
+        var r = fig.getBoundingClientRect(), x, y;
+        if (ev && ev.clientX) { x = ev.clientX - r.left; y = ev.clientY - r.top; }
+        else { var cap = s.querySelector('.eum__caps [data-c="' + code + '"]'), b = (cap || s.querySelector('.eum__eu [data-c="' + code + '"]')).getBoundingClientRect(); x = b.left + b.width / 2 - r.left; y = b.top - r.top; }
+        tip.style.left = x + 'px'; tip.style.top = y + 'px'; tip.hidden = false;
+      }
+      var cur = null;
+      s.addEventListener('pointermove', function (e) {
+        var t = e.target.closest && e.target.closest('[data-c]'), code = t ? t.getAttribute('data-c') : null;
+        if (code !== cur) { if (cur) show(cur, false); cur = code; }
+        if (code) show(code, true, e);
+      });
+      s.addEventListener('pointerleave', function () { if (cur) show(cur, false); cur = null; });
+      if (list) {
+        list.addEventListener('pointerover', function (e) { var li = e.target.closest('li[data-c]'); if (li) show(li.getAttribute('data-c'), true); });
+        list.addEventListener('pointerout', function (e) { var li = e.target.closest('li[data-c]'); if (li) show(li.getAttribute('data-c'), false); });
+      }
+      if (T.reduceMotion || !('IntersectionObserver' in window)) fig.classList.add('is-live');
+      else { var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { fig.classList.add('is-live'); io.disconnect(); } }, { threshold: 0.35 }); io.observe(fig); }
+    }
+    if (euMapSVG) return mount(euMapSVG);
+    fetch('assets/img/eu-map.svg').then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+      if (!t) return; euMapSVG = t; if (fig.isConnected) mount(t);
+    }).catch(function () {});
+  }
 
   /* ═════════════════════════════ SUPPORT ═════════════════════════════ */
   T.pages.service = function () {
