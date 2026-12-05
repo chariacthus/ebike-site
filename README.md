@@ -18,11 +18,11 @@ Then open http://localhost:8080. The pages work, but checkout and the forms need
 
 ## Before launch: fill these in
 
-Everything you need to change lives in **`assets/js/config.js`**. Values written as `[UDFYLD: …]` show up on the site as small dashed boxes until you replace them, so nothing missing can slip through.
+Everything you need to change lives in **`assets/js/config.js`**.
 
 | What | Where in `config.js` | Why |
 | --- | --- | --- |
-| Company name, address, postcode, city, CVR number, phone | `company` | Required by Danish law (e-handelsloven § 7). Shown in the footer, contact page, legal pages and order emails. |
+| Legal name, address, postcode, city, CVR number | `company.legalName`, `address`, `postcode`, `city`, `cvr` | Required by Danish law (e-handelsloven § 7) before you sell anything, and the withdrawal form must show your address. They are empty for now and simply left out of the site. As soon as you fill them in they appear in the footer, contact page, legal pages and order emails by themselves. No phone number is needed. |
 | Contact email | `company.email` | `support@trekonbikes.eu`. Order emails are sent from it and replies come back to it, so make sure the inbox exists. |
 | Delivery time | `shipping.deliveryTime` | Shown in checkout, on Stripe's payment page and in the terms of sale. |
 | Estimated cost to return a bike | `shipping.returnCostEstimate` | Required information, because an e-bike can't be returned by normal post. Shown on the withdrawal page. |
@@ -40,7 +40,7 @@ All bikes are in **`assets/js/catalog.js`**. The website and the payment functio
 - **Stock:** `stock: 10` per model. At `0` a model shows as sold out and can't be bought. Stock is per model, not per colour.
 - **Prices:** `prices` is the normal price per currency (EUR, DKK, SEK, PLN, USD). `campaignPrices` is the Christmas price. Every price is set by hand; no live exchange rates are used.
 - **Christmas sale:** `campaign` at the bottom of the file. It ends on **24 December 2026 at 23:59** (Danish time). After that the site switches to the normal prices by itself, the banners disappear, and Stripe charges the normal price. To run a new sale, change `campaign.id`, `campaign.name` and `campaign.ends`.
-- During the sale the site shows the Christmas price and, below it, *"Pris efter julesalget: …"*. That is the real price the bike goes back to. Don't show a "before" price that the bike was never sold at; Danish price rules (and the EU Omnibus rules) don't allow it.
+- During the sale every price shows the Christmas price with a lime **"Spar … kr."** badge, and below it *"Pris efter jul"* with the normal price struck through. That struck-through price is the real price the bike goes back to on 25 December, and it is clearly labelled as such. Don't replace it with a made-up "before" price that the bike was never sold at; Danish price-marking rules (and the EU Omnibus rules) don't allow it.
 
 ---
 
@@ -165,9 +165,10 @@ assets/js/config.js      ← your settings
 assets/js/catalog.js     ← bikes, prices, stock, Christmas sale
 assets/js/reviews.js     ← reviews
 assets/js/i18n*.js       Danish/English text
-assets/js/lang/*.js      Swedish/German/Polish text
+assets/js/lang/*.js      Swedish/German/Polish text (not added yet: those visitors see English until it is)
 assets/js/app.js         Shared layout, cart, currency/language
-assets/js/pages.js       Page layouts
+assets/js/motion.js      Moving lime lines, rolling countdown, smooth scrolling
+assets/js/pages.js       Page layouts (home hero slideshow, the five-bike scroll story, shop, product, about …)
 assets/js/checkout.js    Checkout
 assets/css/styles.css    Design
 

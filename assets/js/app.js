@@ -98,66 +98,38 @@
     var l = timeLeft();
     return (l.d ? l.d + ' ' + T.t('cd.d') + ' ' : '') + l.h + ' ' + T.t('cd.h') + ' ' + l.m + ' ' + T.t('cd.m');
   };
-  // Flowing lime lines behind the sale blocks. A ribbon of n lines that
-  // pinches and widens; every wave repeats every 1440 units, so sliding the
-  // group left by 1440 loops without a seam (CSS animation, off for reduced motion).
-  var waveCache = {};
-  function wavePaths(n) {
-    if (waveCache[n]) return waveCache[n];
-    var W = 1440, H = 400, step = 60, out = '';
-    for (var i = 0; i < n; i++) {
-      var t = n > 1 ? i / (n - 1) - .5 : 0, pts = [];
-      for (var x = -step; x <= 2 * W + 2 * step; x += step) {
-        var a = 2 * Math.PI * x / W;
-        var spread = .3 + .7 * (.5 + .5 * Math.sin(2 * a + 1.1));
-        pts.push([x, H / 2 + Math.sin(a + .6) * H * .2 + t * H * .62 * spread + Math.sin(3 * a + t * 2.4) * H * .035]);
-      }
-      // Catmull-Rom → cubic Bézier, so a few points give a smooth curve
-      var d = 'M' + pts[1][0] + ' ' + pts[1][1].toFixed(1);
-      for (var k = 1; k < pts.length - 2; k++) {
-        var p0 = pts[k - 1], p1 = pts[k], p2 = pts[k + 1], p3 = pts[k + 2];
-        d += 'C' + (p1[0] + (p2[0] - p0[0]) / 6).toFixed(0) + ' ' + (p1[1] + (p2[1] - p0[1]) / 6).toFixed(1) + ' ' +
-          (p2[0] - (p3[0] - p1[0]) / 6).toFixed(0) + ' ' + (p2[1] - (p3[1] - p1[1]) / 6).toFixed(1) + ' ' + p2[0] + ' ' + p2[1].toFixed(1);
-      }
-      var edge = Math.abs(t) * 2; // 0 in the middle of the ribbon, 1 at its edges
-      out += '<path d="' + d + '" style="opacity:' + (.9 - edge * .62).toFixed(2) + '"/>';
-    }
-    return (waveCache[n] = out);
-  }
-  T.wavesHTML = function (cls, n) {
-    return '<svg class="waves' + (cls ? ' ' + cls : '') + '" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">' +
-      '<g class="waves__g">' + wavePaths(n || 16) + '</g></svg>';
-  };
-
-  // Days / hours / minutes / seconds boxes
-  T.countdownHTML = function (cls) {
-    var l = timeLeft(), pad = function (n) { return String(n).padStart(2, '0'); };
-    return '<div class="cd' + (cls ? ' ' + cls : '') + '" role="timer" aria-label="' + T.esc(T.t('bw.endsIn', { t: T.countdownText() })) + '">' +
-      [['d', l.d, 'cd.days'], ['h', l.h, 'cd.hours'], ['m', l.m, 'cd.mins'], ['s', l.s, 'cd.secs']].map(function (u) {
-        return '<span class="cd__u"><b data-cd-unit="' + u[0] + '">' + pad(u[1]) + '</b><small>' + T.t(u[2]) + '</small></span>';
-      }).join('') + '</div>';
-  };
-  var wasActive = CAT.campaignActive();
-  setInterval(function () {
-    if (wasActive && !CAT.campaignActive()) { wasActive = false; if (T.refresh) T.refresh(); return; } // campaign just ended: normal prices everywhere
-    var l = timeLeft(), pad = function (n) { return String(n).padStart(2, '0'); };
-    document.querySelectorAll('[data-cd-unit]').forEach(function (el) { el.textContent = pad(l[el.getAttribute('data-cd-unit')]); });
-    document.querySelectorAll('[data-cd-text]').forEach(function (el) { el.textContent = T.t(el.getAttribute('data-cd-text') || 'bw.endsIn', { t: T.countdownText() }); });
-  }, 1000);
+  T.timeLeft = timeLeft;
+  // Waves and the countdown boxes live in motion.js
 
   // Price now (+ the normal price after the sale). sel = selected options, or none for "from" prices.
   T.priceInfo = function (p, sel) {
     if (sel) return { prices: CAT.priceFor(p, sel), regular: CAT.regularPriceFor(p, sel), multiple: false, campaign: CAT.onCampaign(p) };
     return CAT.fromPrice(p);
   };
+  // During the sale: the sale price big, "Spar …" in lime, and the real price the
+  // bike goes back to after Christmas struck through and labelled as such.
+  // (A struck-through price must be one we will actually charge: here it is the
+  // price from 25 December, never an invented "before" price.)
+  T.dealInfo = function (p, sel) {
+    var info = T.priceInfo(p, sel);
+    var cur = info.prices[T.state.currency] != null ? T.state.currency : 'EUR';
+    var save = info.campaign ? info.regular[cur] - info.prices[cur] : 0;
+    info.deal = save > 0;
+    info.save = info.deal ? T.money(save, cur) : '';
+    return info;
+  };
+  T.wasHTML = function (info, tag) {
+    return info.deal ? '<' + (tag || 'span') + ' class="price__was">' + T.t('bw.was') + ' <s>' + (info.multiple ? T.t('from') + ' ' : '') + T.price(info.regular) + '</s></' + (tag || 'span') + '>' : '';
+  };
+  T.saveHTML = function (info, cls) {
+    return info.deal ? '<span class="price__save' + (cls ? ' ' + cls : '') + '">' + T.t('bw.save', { amount: info.save }) + '</span>' : '';
+  };
   T.priceBlock = function (p, sel, opts) {
     opts = opts || {};
-    var info = T.priceInfo(p, sel);
-    var after = info.campaign && info.regular.EUR !== info.prices.EUR;
-    return '<div class="price' + (opts.cls ? ' ' + opts.cls : '') + (info.campaign ? ' price--bw' : '') + '">' +
+    var info = T.dealInfo(p, sel);
+    return '<div class="price' + (opts.cls ? ' ' + opts.cls : '') + (info.deal ? ' price--deal' : '') + '" data-price-block>' +
       '<span class="price__row"><span class="price__now"><span data-price>' + (info.multiple ? '<small>' + T.t('from') + '</small>' : '') + T.price(info.prices) + '</span></span>' +
-      (info.campaign ? '<span class="bw-tag">' + T.t('bw.price') + '</span>' : '') + '</span>' +
-      (after ? '<span class="price__after" data-price-after>' + T.t('bw.after', { price: T.price(info.regular) }) + '</span>' : '') + '</div>';
+      (opts.noSave ? '' : T.saveHTML(info)) + '</span>' + T.wasHTML(info) + '</div>';
   };
 
   /* ───────────────────────── Brand logos (official files in assets/img/brands) ───────────────────────── */
@@ -319,26 +291,45 @@
   });
 
   /* ───────────────────────── Product card ───────────────────────── */
+  // Lineup maximum for a metric (bars are drawn against the strongest bike)
+  var lineupMax = {};
+  T.lineupMax = function (id) {
+    if (lineupMax[id] == null) lineupMax[id] = Math.max.apply(null, CAT.products.map(function (p) { return T.METRICS[id].get(p) || 0; }));
+    return lineupMax[id];
+  };
+  T.cardMetersHTML = function (p) {
+    var v = T.specVals(p);
+    return '<dl class="meters">' + [['rangeKm', v.range], ['torque', v.torque], ['weightKg', v.weight]].map(function (m) {
+      var M = T.METRICS[m[0]], val = M.get(p) || 0;
+      return '<div class="meter"><dt>' + T.t(M.key) + '</dt><dd>' + T.esc(T.dec(m[1])) + '</dd><span class="meter__bar" aria-hidden="true"><i style="--v:' + (val / T.lineupMax(m[0])).toFixed(3) + '"></i></span></div>';
+    }).join('') + '</dl>';
+  };
+  // Bike card: studio photo on the stage, a riding photo on hover, lime "Spar" chip,
+  // three meters against the lineup, deal price.
   T.cardHTML = function (p, opts) {
     opts = opts || {};
     var colors = (p.options || []).filter(function (o) { return o.id === 'color'; })[0];
-    var a = p.cardImages[0], b = p.cardImages[1];
+    var a = p.cardImages[0];
+    var life = p.images.filter(function (im) { return im.kind === 'l'; })[0];
     var stats = REV.productStats(p.slug);
     var sold = p.stock <= 0;
+    var info = T.dealInfo(p);
     var sizes = '(max-width: 600px) 100vw, (max-width: 1060px) 50vw, 33vw';
     return '<article class="card reveal" data-cat="' + p.category + '" data-slug="' + p.slug + '">' +
       '<div class="card__media" style="--s:' + (p.cardScale || 1) + '">' +
-        '<img class="main' + (b ? ' has-alt' : '') + '" src="' + T.img(p.slug, a, 1600) + '" srcset="' + T.srcset(p.slug, a) + '" sizes="' + sizes + '" alt="' + T.esc(p.name) + '" loading="' + (opts.eager ? 'eager' : 'lazy') + '" decoding="async">' +
-        (b ? '<img class="alt" src="' + T.img(p.slug, b, 1600) + '" srcset="' + T.srcset(p.slug, b) + '" sizes="' + sizes + '" alt="" loading="lazy" decoding="async">' : '') +
-        (sold ? '<div class="card__badges"><span class="pill pill--soldout">' + T.t('soldout') + '</span></div>' : '') +
+        '<img class="card__studio" src="' + T.img(p.slug, a, 1600) + '" srcset="' + T.srcset(p.slug, a) + '" sizes="' + sizes + '" alt="' + T.esc(p.name) + '" loading="' + (opts.eager ? 'eager' : 'lazy') + '" decoding="async">' +
+        (life ? '<img class="card__life" src="' + T.img(p.slug, life.src, 1600) + '" srcset="' + T.srcset(p.slug, life.src) + '" sizes="' + sizes + '" alt="" loading="lazy" decoding="async">' : '') +
+        '<div class="card__chips">' + T.brandLogo(p.brand, 'card__brand') +
+          (sold ? '<span class="pill pill--soldout">' + T.t('soldout') + '</span>' : T.saveHTML(info, 'card__save')) + '</div>' +
         (colors ? '<span class="swatches card__swatches" aria-hidden="true">' + colors.values.map(function (v) { return '<span class="swatch" style="background:' + v.swatch + '"></span>'; }).join('') + '</span>' : '') +
+        '<span class="card__go" aria-hidden="true">' + T.icon('arrow') + '</span>' +
       '</div>' +
       '<div class="card__body">' +
         '<div class="card__head"><h3 class="card__name"><a href="' + T.url(p.slug) + '" aria-label="' + T.esc(T.t('card.view', { name: p.name })) + '">' + T.esc(p.name) + '</a></h3>' +
-          (stats.count ? '<span class="card__rating">' + T.starIcon + '<b>' + T.num(stats.avg, 1) + '</b><span>(' + stats.count + ')</span></span>' : '') + '</div>' +
+          (stats.count ? '<span class="card__rating">' + T.starIcon + '<b>' + T.num(stats.avg, 1) + '</b></span>' : '') + '</div>' +
         '<p class="card__tag">' + T.esc(T.L(p.tagline)) + '</p>' +
-        T.cardSpecsHTML(p) +
-        '<div class="card__foot">' + T.priceBlock(p) +
+        T.cardMetersHTML(p) +
+        '<div class="card__foot">' + T.priceBlock(p, null, { cls: 'price--card', noSave: true }) +
           '<span class="stock' + (sold ? ' stock--out' : '') + '"><i></i>' + (sold ? T.t('soldout') : T.t('instock')) + '</span></div>' +
       '</div>' +
     '</article>';
@@ -458,14 +449,43 @@
   ];
   function currentPage() { return document.body.getAttribute('data-page') || ''; }
 
-  function prefsHTML() {
-    return '<label class="cur cur--lang">' + T.icon('globe') + '<span class="sr-only">' + T.t('pref.lang') + '</span><select data-lang-select>' +
-      T.langs.map(function (l) { return '<option value="' + l.code + '" lang="' + l.code + '"' + (l.code === T.state.lang ? ' selected' : '') + '>' + l.short + ' · ' + l.name + '</option>'; }).join('') +
-      '</select></label>' +
-      '<label class="cur"><span class="sr-only">' + T.t('pref.currency') + '</span><select data-currency-select>' +
-      CAT.currencies.map(function (c) { return '<option value="' + c + '"' + (c === T.state.currency ? ' selected' : '') + '>' + c + '</option>'; }).join('') +
-      '</select></label>';
+  // One picker for language and currency. inline = the lists shown directly (mobile menu).
+  function prefsHTML(opts) {
+    opts = opts || {};
+    var cur = T.state.currency;
+    var lists =
+      '<p class="pref__h">' + T.t('pref.lang') + '</p><div class="pref__opts">' +
+        T.langs.map(function (l) { return '<button type="button" class="pref__opt" data-set-lang="' + l.code + '" lang="' + l.code + '" aria-pressed="' + (l.code === T.state.lang) + '"><b>' + l.short + '</b>' + l.name + '</button>'; }).join('') + '</div>' +
+      '<p class="pref__h">' + T.t('pref.currency') + '</p><div class="pref__opts pref__opts--cur">' +
+        CAT.currencies.map(function (c) { return '<button type="button" class="pref__opt" data-set-cur="' + c + '" aria-pressed="' + (c === cur) + '"><b>' + c + '</b>' + T.esc(CUR_NAME[c] || '') + '</button>'; }).join('') + '</div>';
+    if (opts.inline) return '<div class="pref pref--inline">' + lists + '</div>';
+    var short = (T.langs.filter(function (l) { return l.code === T.state.lang; })[0] || {}).short || 'EN';
+    return '<div class="pref' + (opts.up ? ' pref--up' : '') + '" data-pref>' +
+      '<button type="button" class="pref__btn" data-pref-btn aria-expanded="false" aria-haspopup="true" aria-label="' + T.esc(T.t('pref.lang') + ' / ' + T.t('pref.currency')) + '">' +
+        T.icon('globe') + '<span>' + short + '<i></i>' + cur + '</span>' + T.icon('chevD', 'pref__chev') + '</button>' +
+      '<div class="pref__pop" role="group">' + lists + '</div></div>';
   }
+  var CUR_NAME = { DKK: 'kr.', EUR: '€', SEK: 'kr', PLN: 'zł', USD: '$' };
+  T.prefsHTML = prefsHTML;
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-pref-btn]');
+    var open = document.querySelector('[data-pref].is-open');
+    if (btn) {
+      var box = btn.parentNode, willOpen = !box.classList.contains('is-open');
+      if (open && open !== box) { open.classList.remove('is-open'); open.querySelector('[data-pref-btn]').setAttribute('aria-expanded', 'false'); }
+      box.classList.toggle('is-open', willOpen); btn.setAttribute('aria-expanded', willOpen);
+      return;
+    }
+    var l = e.target.closest('[data-set-lang]'), c = e.target.closest('[data-set-cur]');
+    if (l) T.setLang(l.getAttribute('data-set-lang'));
+    if (c) T.setCurrency(c.getAttribute('data-set-cur'));
+    if (open && (!e.target.closest('[data-pref]') || l || c)) { open.classList.remove('is-open'); open.querySelector('[data-pref-btn]').setAttribute('aria-expanded', 'false'); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var open = document.querySelector('[data-pref].is-open');
+    if (open) { open.classList.remove('is-open'); var b = open.querySelector('[data-pref-btn]'); b.setAttribute('aria-expanded', 'false'); b.focus(); }
+  });
 
   function topbarHTML() {
     if (T.campaign()) {
@@ -483,15 +503,25 @@
   }
   function quickSpec(p) { var v = T.specVals(p); return v.torque + ' · ' + v.range + ' · ' + v.weight; }
   function megaHTML() {
-    return '<div class="mega"><div class="wrap mega__inner">' +
-      '<div class="mega__bikes">' + CAT.products.map(function (p) {
-        var fp = CAT.fromPrice(p);
-        return '<a class="mega__bike" href="' + T.url(p.slug) + '">' +
-          '<span class="mega__img" style="--s:' + (p.cardScale || 1) + '"><img src="' + T.img(p.slug, p.cardImages[0], 560) + '" alt="" loading="lazy"></span>' +
-          '<span class="mega__brand">' + T.brandLogo(p.brand) + '</span>' +
-          '<span class="mega__name">' + T.esc(p.name) + '</span>' +
-          '<span class="mega__spec">' + T.esc(quickSpec(p)) + '</span>' +
-          '<span class="mega__price">' + (fp.multiple ? '<small>' + T.t('from') + '</small> ' : '') + T.price(fp.prices) + (fp.campaign ? '<i class="bw-dot" title="' + T.t('bw.price') + '"></i>' : '') + '</span></a>';
+    var ps = CAT.products;
+    return '<div class="mega" data-mega><div class="wrap mega__inner">' +
+      '<ul class="mega__list" role="list">' + ps.map(function (p, i) {
+        var info = T.dealInfo(p);
+        return '<li><a class="mega__item' + (i === 0 ? ' is-on' : '') + '" href="' + T.url(p.slug) + '" data-mega-i="' + i + '">' +
+          '<span class="mega__idx">0' + (i + 1) + '</span>' +
+          '<span class="mega__iname">' + T.esc(p.name) + '<small>' + T.esc(T.dec(quickSpec(p))) + '</small></span>' +
+          '<span class="mega__iprice">' + (info.multiple ? '<small>' + T.t('from') + '</small> ' : '') + T.price(info.prices) + '</span>' +
+          T.icon('arrow', 'mega__iarrow') + '</a></li>';
+      }).join('') + '</ul>' +
+      '<div class="mega__stage">' + ps.map(function (p, i) {
+        var info = T.dealInfo(p), v = T.specVals(p);
+        return '<a class="mega__pv' + (i === 0 ? ' is-on' : '') + '" href="' + T.url(p.slug) + '" tabindex="-1" aria-hidden="true" data-mega-pv="' + i + '">' +
+          '<span class="mega__pvimg" style="--s:' + (p.cardScale || 1) + '"><img src="' + T.img(p.slug, p.cardImages[0], 560) + '" srcset="' + T.srcset(p.slug, p.cardImages[0]) + '" sizes="420px" alt="" loading="lazy"></span>' +
+          '<span class="mega__pvinfo">' +
+            '<span class="mega__pvtag">' + T.esc(T.L(p.tagline)) + '</span>' +
+            '<span class="mega__pvstats">' + [['m.range', v.range], ['m.torque', v.torque], ['m.weight', v.weight]].map(function (x) { return '<span><b>' + T.esc(T.dec(x[1])) + '</b>' + T.t(x[0]) + '</span>'; }).join('') + '</span>' +
+            '<span class="mega__pvprice"><b>' + (info.multiple ? '<small>' + T.t('from') + '</small> ' : '') + T.price(info.prices) + '</b>' + T.saveHTML(info) + T.wasHTML(info, 'small') + '</span>' +
+          '</span></a>';
       }).join('') + '</div>' +
       '<div class="mega__side">' +
         '<a class="mega__link" href="elcykler.html">' + T.t('mega.all') + T.icon('arrow') + '</a>' +
@@ -501,6 +531,15 @@
           '<p class="mega__note">' + T.icon('truck') + T.t('bar.ship') + '</p>') +
       '</div></div></div>';
   }
+  // Hovering or focusing a bike in the list shows it in the big preview
+  function megaShow(item) {
+    var m = item.closest('[data-mega]'), i = item.getAttribute('data-mega-i');
+    if (!m || item.classList.contains('is-on')) return;
+    Array.prototype.forEach.call(m.querySelectorAll('[data-mega-i]'), function (x) { x.classList.toggle('is-on', x === item); });
+    Array.prototype.forEach.call(m.querySelectorAll('[data-mega-pv]'), function (x) { x.classList.toggle('is-on', x.getAttribute('data-mega-pv') === i); });
+  }
+  document.addEventListener('mouseover', function (e) { var it = e.target.closest && e.target.closest('[data-mega-i]'); if (it) megaShow(it); });
+  document.addEventListener('focusin', function (e) { var it = e.target.closest && e.target.closest('[data-mega-i]'); if (it) megaShow(it); });
 
   T.renderHeader = function () {
     var page = currentPage();
@@ -549,7 +588,7 @@
             '<span class="mnav__price">' + T.price(fp.prices) + '</span></a>';
         }).join('') + '</div>' +
         '<nav class="mnav__links">' + [{ href: 'elcykler.html', key: 'mega.all' }, { href: 'elcykler.html#sammenlign', key: 'mega.compare' }].concat(NAV.slice(1)).map(function (n) { return '<a href="' + n.href + '">' + T.t(n.key) + T.icon('arrow') + '</a>'; }).join('') + '</nav>' +
-        '<div class="mnav__prefs">' + prefsHTML() + '</div>' +
+        '<div class="mnav__prefs">' + prefsHTML({ inline: true }) + '</div>' +
       '</div>';
     document.body.appendChild(mnav);
     T.renderCartCount();
@@ -560,6 +599,17 @@
   T.co = function (v) {
     v = String(v == null ? '' : v);
     return /^\[/.test(v) ? '<span class="todo" title="config.js">' + T.esc(v.replace(/^\[(UDFYLD|FILL IN):\s*/, '').replace(/\]$/, '')) + '</span>' : T.esc(v);
+  };
+  // Company details that are filled in (empty ones are left out).
+  T.filled = function (v) { v = String(v == null ? '' : v).trim(); return !!v && !/^\[/.test(v); };
+  T.companyLines = function (opts) {
+    opts = opts || {};
+    var c = CFG.company, f = T.filled, out = [T.esc(f(c.legalName) ? c.legalName : c.brand)];
+    if (f(c.address)) out.push(T.esc(c.address));
+    if (f(c.postcode) || f(c.city)) out.push(T.esc([c.postcode, c.city].filter(f).join(' ')) + ', ' + T.esc(T.L(c.country)));
+    if (f(c.cvr)) out.push(T.t('footer.cvr') + ': ' + T.esc(c.cvr));
+    if (opts.email !== false) out.push(opts.link === false ? T.esc(c.email) : '<a href="mailto:' + T.esc(c.email) + '">' + T.esc(c.email) + '</a>');
+    return out;
   };
   T.renderFooter = function () {
     var c = CFG.company;
@@ -584,18 +634,12 @@
           '<li><a href="privatlivspolitik.html">' + T.t('footer.privacy') + '</a></li>' +
           '<li><a href="privatlivspolitik.html#cookies">' + T.t('footer.cookies') + '</a></li>' +
           '<li><button type="button" class="linkbtn" data-action="cookie-renew">' + T.t('footer.cookieSettings') + '</button></li></ul></div>' +
-        '<div class="footer__contact"><h4>' + T.t('footer.company') + '</h4><address>' +
-          '<span>' + T.co(c.legalName) + '</span>' +
-          '<span>' + T.co(c.address) + '</span>' +
-          '<span>' + T.co(c.postcode) + ' ' + T.co(c.city) + ', ' + T.esc(T.L(c.country)) + '</span>' +
-          '<span>' + T.t('footer.cvr') + ': ' + T.co(c.cvr) + '</span>' +
-          '<a href="mailto:' + T.esc(c.email) + '">' + T.esc(c.email) + '</a>' +
-          '<span>' + T.co(c.phone) + '</span></address></div>' +
+        '<div class="footer__contact"><h4>' + T.t('footer.company') + '</h4><address>' + T.companyLines().map(function (l) { return /^<a /.test(l) ? l : '<span>' + l + '</span>'; }).join('') + '</address></div>' +
       '</div>' +
       '<div class="footer__pay"><span class="small">' + T.t('footer.payWith') + '</span>' + T.paymarks() + '</div>' +
       '<div class="footer__bottom"><span>© ' + new Date().getFullYear() + ' ' + T.esc(c.brand) + ' · trekonbikes.eu · ' + T.t('footer.rights') + ' ' + T.t('footer.euOnly') + '</span>' +
-        '<span class="prefs">' + prefsHTML() + '</span></div>' +
-      '</div><div class="footer__wordmark" aria-hidden="true">TREKON</div></footer>';
+        '<span class="prefs">' + prefsHTML({ up: true }) + '</span></div>' +
+      '</div><div class="footer__wordmark" aria-hidden="true">trekon<span>.</span></div></footer>';
     var tmp = document.createElement('div'); tmp.innerHTML = html;
     el.replaceWith(tmp.firstChild);
   };

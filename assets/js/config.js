@@ -1,12 +1,8 @@
 /*!
  * TREKON — shop settings
  * ------------------------------------------------------------------
- * ✏️  Everything marked  [UDFYLD]  must be filled in before launch.
- *     Danish law (e-handelsloven § 7) requires company name, address,
- *     CVR number, email and phone on the website.
- *
- * Text in [square brackets] is shown on the site as-is until replaced,
- * so you will see right away if something is missing.
+ * Before launch: fill in the company name, address and CVR below.
+ * Danish law (e-handelsloven § 7) requires them on the website.
  */
 window.TREKON_CONFIG = {
   domain: 'trekonbikes.eu',
@@ -14,14 +10,16 @@ window.TREKON_CONFIG = {
 
   company: {
     brand: 'Trekon',
-    legalName: '[UDFYLD: Virksomhedsnavn, fx Trekon ApS]',
-    address: '[UDFYLD: Gade og nummer]',
-    postcode: '[UDFYLD: Postnr.]',
-    city: '[UDFYLD: By]',
+    // Address and CVR are hidden on the site while empty. Fill them in before
+    // you take real orders: Danish law (e-handelsloven § 7) requires them, and
+    // the withdrawal form must show your address. They appear everywhere by themselves.
+    legalName: '',        // e.g. 'Trekon v/ Dit Navn' or 'Trekon ApS'
+    address: '',          // street and number
+    postcode: '',
+    city: '',
     country: { da: 'Danmark', en: 'Denmark' },
-    cvr: '[UDFYLD: CVR-nr.]',
-    email: 'support@trekonbikes.eu',          // ← change if you use another address
-    phone: '[UDFYLD: Telefonnummer]',
+    cvr: '',
+    email: 'support@trekonbikes.eu',
     hours: { da: 'Hverdage 9–16', en: 'Weekdays 9–16 (CET)' }
   },
 

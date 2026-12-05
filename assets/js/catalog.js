@@ -560,7 +560,7 @@
   var campaign = {
     id: 'jul-2026',
     name: { da: 'Julesalg', en: 'Christmas sale' },
-    ends: '2026-12-24T23:59:59+01:00'   // Thursday 24 December 2026, 23:59 Danish time
+    starts: '2026-12-05T00:00:00+01:00', ends: '2026-12-24T23:59:59+01:00'   // Thursday 24 December 2026, 23:59 Danish time
   };
   function now(at) { return at ? new Date(at) : new Date(); }
   function campaignActive(at) { return now(at).getTime() <= new Date(campaign.ends).getTime(); }
