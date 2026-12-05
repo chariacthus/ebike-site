@@ -49,6 +49,7 @@
     var s = STR[lang] && STR[lang][key];
     if (s === undefined) s = STR.en[key] !== undefined ? T.tx(STR.en[key]) : (STR.da[key] !== undefined ? STR.da[key] : key);
     if (vars) Object.keys(vars).forEach(function (k) { s = s.split('{' + k + '}').join(vars[k]); });
+    if (s.indexOf('{models}') > -1) s = s.split('{models}').join(String(CAT.products.length)); // how many bikes we sell
     return s;
   };
   // Pick the right language from {da, en} objects (strings pass through)
@@ -146,7 +147,7 @@
 
   /* ───────────────────────── Trekon logo ("trekon." with the lime dot) ───────────────────────── */
   T.logoSVG = function () {
-    return '<svg class="logo__svg" viewBox="0 2 368.1 80" aria-hidden="true" focusable="false"><g transform="translate(2,0)"><path fill="currentColor" d="M26.32 81.2Q20.80 81.2 17.16 79.58Q13.51 77.97 11.72 74.69Q9.94 71.42 9.94 66.52V38.95H2.06V27.29H10.48L13.67 11.93H25.95V27.29H37.41V38.95H25.95V63.37Q25.95 66.37 27.19 67.95Q28.43 69.54 31.83 69.54H37.41V79.48Q36.11 79.94 34.11 80.34Q32.11 80.74 30.03 80.97Q27.95 81.2 26.32 81.2Z M46.00 80.0V27.29H59.14L60.29 35.74H61.04Q62.26 32.91 64.16 30.72Q66.07 28.53 68.75 27.29Q71.43 26.05 74.75 26.05Q76.58 26.05 78.14 26.37Q79.70 26.69 80.68 27.11V40.86H74.74Q71.45 40.86 69.04 41.81Q66.63 42.77 65.07 44.60Q63.51 46.43 62.76 48.99Q62.01 51.54 62.01 54.72V80.0Z M114.50 81.2Q105.07 81.2 98.38 78.25Q91.68 75.31 88.13 69.20Q84.58 63.09 84.58 53.65Q84.58 44.29 88.09 38.20Q91.60 32.10 98.17 29.10Q104.74 26.09 113.94 26.09Q123.12 26.09 129.48 29.02Q135.85 31.94 139.14 37.91Q142.43 43.88 142.43 53.15V56.95H100.97Q101.13 61.32 102.61 64.28Q104.09 67.23 107.06 68.67Q110.03 70.11 114.53 70.11Q117.02 70.11 119.16 69.53Q121.31 68.95 122.92 67.83Q124.53 66.70 125.46 65.07Q126.38 63.44 126.44 61.36H142.34Q142.34 66.08 140.38 69.79Q138.41 73.50 134.74 76.03Q131.06 78.56 125.94 79.88Q120.81 81.2 114.50 81.2ZM101.09 47.80H125.80Q125.80 45.12 124.98 43.15Q124.15 41.17 122.63 39.84Q121.11 38.51 119.01 37.86Q116.91 37.22 114.33 37.22Q110.31 37.22 107.50 38.44Q104.68 39.65 103.12 42.00Q101.57 44.36 101.09 47.80Z M151.80 80.0V7.57H167.81V48.97L188.09 27.29H207.15L187.51 48.15L207.91 80.0H189.43L176.35 58.58L167.81 65.97V80.0Z M241.54 81.2Q232.24 81.2 225.60 78.18Q218.96 75.16 215.42 69.03Q211.88 62.91 211.88 53.63Q211.88 44.27 215.42 38.19Q218.96 32.10 225.60 29.10Q232.24 26.09 241.54 26.09Q250.88 26.09 257.51 29.10Q264.15 32.10 267.69 38.19Q271.23 44.27 271.23 53.63Q271.23 62.91 267.69 69.03Q264.15 75.16 257.51 78.18Q250.88 81.2 241.54 81.2ZM241.54 69.54Q246.14 69.54 249.10 67.85Q252.06 66.16 253.47 62.92Q254.87 59.67 254.87 55.05V52.25Q254.87 47.60 253.47 44.36Q252.06 41.11 249.10 39.43Q246.14 37.75 241.54 37.75Q236.94 37.75 234.00 39.43Q231.05 41.11 229.64 44.36Q228.24 47.60 228.24 52.25V55.05Q228.24 59.67 229.64 62.92Q231.05 66.16 234.00 67.85Q236.94 69.54 241.54 69.54Z M280.60 80.0V27.29H293.74L294.89 35.16H295.66Q297.86 32.14 300.81 30.13Q303.75 28.11 307.29 27.10Q310.83 26.09 314.66 26.09Q320.86 26.09 325.15 28.24Q329.45 30.39 331.71 34.78Q333.97 39.17 333.97 45.97V80.0H317.92V48.33Q317.92 45.82 317.28 44.02Q316.63 42.21 315.42 41.04Q314.21 39.87 312.44 39.30Q310.66 38.73 308.40 38.73Q305.08 38.73 302.41 40.23Q299.75 41.72 298.18 44.29Q296.61 46.87 296.61 50.23V80.0Z"/><rect x="348.1" y="65" width="15" height="15" rx="2" fill="#C8F03C"/></g></svg>';
+    return '<svg class="logo__svg" viewBox="3.1 8 332 74.2" aria-hidden="true" focusable="false"><path fill="currentColor" d="M41.80 80L28.80 80Q20.50 80 16.60 76.15Q12.70 72.30 12.70 63.90L12.70 37.60L4.10 37.60L4.10 26.40L12.70 26.40L12.70 13.80L27.70 13.80L27.70 26.40L41.80 26.40L41.80 37.60L27.70 37.60L27.70 62.10Q27.70 66 29.35 67.40Q31 68.80 34.30 68.80L41.80 68.80 M62.60 80L47.60 80L47.60 26.40L61.80 26.40L62.10 37.30Q63.50 32.50 65.80 30Q69.10 26.40 74.90 26.40L79.80 26.40L79.80 38.80L74.90 38.80Q70.70 38.80 68 39.90Q65.30 41 63.95 43.40Q62.60 45.80 62.60 49.90 M110.70 81.20Q102.50 81.20 96.45 77.75Q90.40 74.30 87.05 68Q83.70 61.70 83.70 53.20Q83.70 44.70 87.05 38.45Q90.40 32.20 96.40 28.70Q102.40 25.20 110.60 25.20Q118.60 25.20 124.50 28.70Q130.40 32.20 133.65 38.70Q136.90 45.20 136.90 54.20L136.90 57.20L99.20 57.20Q99.50 63.60 102.65 66.70Q105.80 69.80 111 69.80Q114.80 69.80 117.35 68.20Q119.90 66.60 121 63.30L136.10 64.20Q134 72.20 127.20 76.70Q120.40 81.20 110.70 81.20M99.20 48L121.50 48Q121.20 42.10 118.25 39.20Q115.30 36.30 110.60 36.30Q105.90 36.30 102.85 39.35Q99.80 42.40 99.20 48 M158.60 80L143.60 80L143.60 9L158.60 9L158.60 48.40L178.50 26.40L196.50 26.40L175.70 48.50L197.10 80L180.70 80L166 57L158.60 64.90 M229.10 81.20Q220.90 81.20 214.80 77.75Q208.70 74.30 205.30 68Q201.90 61.70 201.90 53.20Q201.90 44.70 205.30 38.45Q208.70 32.20 214.80 28.70Q220.90 25.20 229.10 25.20Q237.30 25.20 243.40 28.70Q249.50 32.20 252.90 38.45Q256.30 44.70 256.30 53.20Q256.30 61.70 252.90 68Q249.50 74.30 243.40 77.75Q237.30 81.20 229.10 81.20M229.10 69.70Q234.70 69.70 237.80 65.35Q240.90 61 240.90 53.20Q240.90 45.40 237.80 41.05Q234.70 36.70 229.10 36.70Q223.50 36.70 220.40 41.05Q217.30 45.40 217.30 53.20Q217.30 61 220.40 65.35Q223.50 69.70 229.10 69.70 M278.10 80L263.10 80L263.10 26.40L276.60 26.40L276.90 35.10Q277.60 33.40 278.60 32Q281 28.40 284.70 26.80Q288.40 25.20 292.80 25.20Q298.60 25.20 302.65 27.70Q306.70 30.20 308.85 34.75Q311 39.30 311 45.50L311 80L296 80L296 50.50Q296 46.20 295.30 43.20Q294.60 40.20 292.80 38.65Q291 37.10 287.80 37.10Q283.10 37.10 280.60 40.55Q278.10 44 278.10 50.50"/><path class="logo__dot" fill="#C8F03C" d="M334.10 80L317.80 80L317.80 64.70L334.10 64.70"/></svg>';
   };
   T.logoHTML = function (extra) {
     return '<a class="logo' + (extra ? ' ' + extra : '') + '" href="index.html" aria-label="Trekon – ' + T.t('nav.home') + '">' + T.logoSVG() + '</a>';
@@ -435,9 +436,14 @@
     return parts.join(' · ');
   };
 
+  var lastCount = null;
   T.renderCartCount = function () {
-    var n = T.cart.count();
-    document.querySelectorAll('[data-cart-count]').forEach(function (el) { el.textContent = n; el.hidden = n === 0; });
+    var n = T.cart.count(), grew = lastCount != null && n > lastCount;
+    lastCount = n;
+    document.querySelectorAll('[data-cart-count]').forEach(function (el) {
+      el.textContent = n; el.hidden = n === 0;
+      if (grew) { el.classList.remove('is-pop'); void el.offsetWidth; el.classList.add('is-pop'); } // restart the pop
+    });
   };
 
   /* ───────────────────────── Layout: header / footer / drawer ───────────────────────── */
@@ -501,45 +507,49 @@
       '<span class="topbar__item">' + T.icon('undo') + T.t('bar.withdraw') + '</span><span class="topbar__sep"></span>' +
       '<span class="topbar__item">' + T.icon('lock') + T.t('bar.pay') + '</span></div></div>';
   }
-  function quickSpec(p) { var v = T.specVals(p); return v.torque + ' · ' + v.range + ' · ' + v.weight; }
+  function quickSpec(p, short) { var v = T.specVals(p); return v.torque + ' · ' + v.range + (short ? '' : ' · ' + v.weight); }
+  // The bike menu: every bike as a small photo card, grouped by brand.
+  // ENGWE fills the top row; Fiido and Himiway share the second row with the links.
+  var MEGA_BRANDS = ['ENGWE', 'Fiido', 'Himiway'];
+  // menuScale (catalog) is measured from each photo so every bike fills its card evenly
+  // Under a brand heading the brand is dropped ("M20"), unless that leaves almost nothing ("Fiido X")
+  function shortName(p) {
+    var name = p.name.replace(new RegExp('^' + p.brand + ' '), '');
+    return name.length < 2 ? p.name : name;
+  }
+  T.shortName = shortName;
+  function megaCard(p, i) {
+    var info = T.dealInfo(p), name = shortName(p);
+    return '<a class="mcard" href="' + T.url(p.slug) + '" style="--i:' + i + '">' +
+      '<span class="mcard__img" style="--s:' + (p.menuScale || p.cardScale || 1) + '"><img src="' + T.img(p.slug, p.cardImages[0], 560) + '" alt="" loading="lazy" decoding="async"></span>' +
+      (info.deal ? '<span class="mcard__save">' + T.t('bw.save', { amount: info.save }) + '</span>' : '') +
+      '<span class="mcard__name">' + T.esc(name) + T.icon('arrow', 'mcard__go') + '</span>' +
+      '<span class="mcard__spec">' + T.esc(T.dec(quickSpec(p))) + '</span>' +
+      '<span class="mcard__price"><b>' + (info.multiple ? '<small>' + T.t('from') + '</small> ' : '') + T.price(info.prices) + '</b>' +
+        (info.deal ? '<s>' + T.price(info.regular) + '</s>' : '') + '</span>' +
+    '</a>';
+  }
   function megaHTML() {
-    var ps = CAT.products;
+    var k = 0;
     return '<div class="mega" data-mega><div class="wrap mega__inner">' +
-      '<ul class="mega__list" role="list">' + ps.map(function (p, i) {
-        var info = T.dealInfo(p);
-        return '<li><a class="mega__item' + (i === 0 ? ' is-on' : '') + '" href="' + T.url(p.slug) + '" data-mega-i="' + i + '">' +
-          '<span class="mega__idx">0' + (i + 1) + '</span>' +
-          '<span class="mega__iname">' + T.esc(p.name) + '<small>' + T.esc(T.dec(quickSpec(p))) + '</small></span>' +
-          '<span class="mega__iprice">' + (info.multiple ? '<small>' + T.t('from') + '</small> ' : '') + T.price(info.prices) + '</span>' +
-          T.icon('arrow', 'mega__iarrow') + '</a></li>';
-      }).join('') + '</ul>' +
-      '<div class="mega__stage">' + ps.map(function (p, i) {
-        var info = T.dealInfo(p), v = T.specVals(p);
-        return '<a class="mega__pv' + (i === 0 ? ' is-on' : '') + '" href="' + T.url(p.slug) + '" tabindex="-1" aria-hidden="true" data-mega-pv="' + i + '">' +
-          '<span class="mega__pvimg" style="--s:' + (p.cardScale || 1) + '"><img src="' + T.img(p.slug, p.cardImages[0], 560) + '" srcset="' + T.srcset(p.slug, p.cardImages[0]) + '" sizes="420px" alt="" loading="lazy"></span>' +
-          '<span class="mega__pvinfo">' +
-            '<span class="mega__pvtag">' + T.esc(T.L(p.tagline)) + '</span>' +
-            '<span class="mega__pvstats">' + [['m.range', v.range], ['m.torque', v.torque], ['m.weight', v.weight]].map(function (x) { return '<span><b>' + T.esc(T.dec(x[1])) + '</b>' + T.t(x[0]) + '</span>'; }).join('') + '</span>' +
-            '<span class="mega__pvprice"><b>' + (info.multiple ? '<small>' + T.t('from') + '</small> ' : '') + T.price(info.prices) + '</b>' + T.saveHTML(info) + T.wasHTML(info, 'small') + '</span>' +
-          '</span></a>';
-      }).join('') + '</div>' +
+      MEGA_BRANDS.map(function (b) {
+        var ps = CAT.products.filter(function (p) { return p.brand === b; });
+        if (!ps.length) return '';
+        return '<section class="mega__group" style="--n:' + ps.length + '">' +
+          '<header class="mega__ghead">' + T.brandLogo(b, 'mega__logo') +
+            '<span class="mega__gcount">' + T.t(ps.length === 1 ? 'home.brand.one' : 'home.brand.n', { n: ps.length }) + '</span>' +
+            (ps.length > 1 ? '<a class="mega__gall" href="elcykler.html?filter=' + b.toLowerCase() + '">' + T.t('mega.seeAll') + T.icon('arrow') + '</a>' : '') +
+          '</header>' +
+          '<div class="mega__cards">' + ps.map(function (p) { return megaCard(p, k++); }).join('') + '</div>' +
+        '</section>';
+      }).join('') +
       '<div class="mega__side">' +
         '<a class="mega__link" href="elcykler.html">' + T.t('mega.all') + T.icon('arrow') + '</a>' +
         '<a class="mega__link" href="elcykler.html#sammenlign">' + T.t('mega.compare') + T.icon('arrow') + '</a>' +
-        '<a class="mega__link" href="anmeldelser.html">' + T.t('nav.reviews') + T.icon('arrow') + '</a>' +
-        (T.campaign() ? '<div class="mega__bw">' + T.wavesHTML('waves--box', 9) + '<span class="bw-pill">' + T.t('bw.name') + '</span><p>' + T.t('bw.bar') + '</p><span class="mega__cd">' + T.icon('clock') + '<span data-cd-text="bw.endsIn">' + T.esc(T.t('bw.endsIn', { t: T.countdownText() })) + '</span></span></div>' :
+        (T.campaign() ? '<div class="mega__bw">' + T.wavesHTML('waves--box', 9) + '<span class="bw-pill">' + T.t('bw.name') + '</span><span class="mega__cd">' + T.icon('clock') + '<span data-cd-text="bw.endsIn">' + T.esc(T.t('bw.endsIn', { t: T.countdownText() })) + '</span></span></div>' :
           '<p class="mega__note">' + T.icon('truck') + T.t('bar.ship') + '</p>') +
       '</div></div></div>';
   }
-  // Hovering or focusing a bike in the list shows it in the big preview
-  function megaShow(item) {
-    var m = item.closest('[data-mega]'), i = item.getAttribute('data-mega-i');
-    if (!m || item.classList.contains('is-on')) return;
-    Array.prototype.forEach.call(m.querySelectorAll('[data-mega-i]'), function (x) { x.classList.toggle('is-on', x === item); });
-    Array.prototype.forEach.call(m.querySelectorAll('[data-mega-pv]'), function (x) { x.classList.toggle('is-on', x.getAttribute('data-mega-pv') === i); });
-  }
-  document.addEventListener('mouseover', function (e) { var it = e.target.closest && e.target.closest('[data-mega-i]'); if (it) megaShow(it); });
-  document.addEventListener('focusin', function (e) { var it = e.target.closest && e.target.closest('[data-mega-i]'); if (it) megaShow(it); });
 
   T.renderHeader = function () {
     var page = currentPage();
@@ -581,12 +591,21 @@
         '<div class="mnav__top">' + T.logoHTML() +
         '<button class="tool" type="button" data-action="menu-close" aria-label="' + T.t('nav.close') + '">' + T.icon('close') + '</button></div>' +
         (T.campaign() ? '<a class="mnav__bw" href="elcykler.html">' + T.wavesHTML('waves--box', 9) + '<span class="bw-pill">' + T.t('bw.name') + '</span><span>' + T.t('bw.bar') + '</span><small data-cd-text="bw.endsIn">' + T.esc(T.t('bw.endsIn', { t: T.countdownText() })) + '</small></a>' : '') +
-        '<div class="mnav__bikes">' + CAT.products.map(function (p) {
-          var fp = CAT.fromPrice(p);
-          return '<a class="mnav__bike" href="' + T.url(p.slug) + '"><span class="mini__img" style="--s:' + (p.cardScale || 1) + '"><img src="' + T.img(p.slug, p.cardImages[0], 560) + '" alt="" loading="lazy"></span>' +
-            '<span><span class="mnav__name">' + T.esc(p.name) + '</span><span class="mnav__spec">' + T.esc(quickSpec(p)) + '</span></span>' +
-            '<span class="mnav__price">' + T.price(fp.prices) + '</span></a>';
-        }).join('') + '</div>' +
+        '<div class="mnav__bikes">' + (function () {
+          var k = 0;
+          return MEGA_BRANDS.map(function (b) {
+            var ps = CAT.products.filter(function (p) { return p.brand === b; });
+            if (!ps.length) return '';
+            return '<section class="mnav__group"><header class="mnav__ghead">' + T.brandLogo(b, 'mnav__logo') +
+                '<span>' + T.t(ps.length === 1 ? 'home.brand.one' : 'home.brand.n', { n: ps.length }) + '</span></header>' +
+              '<div class="mnav__list">' + ps.map(function (p) {
+                var info = T.dealInfo(p);
+                return '<a class="mnav__bike" href="' + T.url(p.slug) + '" style="--i:' + (k++) + '"><span class="mini__img" style="--s:' + (p.cardScale || 1) + '"><img src="' + T.img(p.slug, p.cardImages[0], 560) + '" alt="" loading="lazy"></span>' +
+                  '<span class="mnav__txt"><span class="mnav__name">' + T.esc(shortName(p)) + '</span><span class="mnav__spec">' + T.esc(T.dec(quickSpec(p, true))) + '</span></span>' +
+                  '<span class="mnav__price">' + (info.multiple ? '<small>' + T.t('from') + '</small> ' : '') + T.price(info.prices) + '</span></a>';
+              }).join('') + '</div></section>';
+          }).join('');
+        })() + '</div>' +
         '<nav class="mnav__links">' + [{ href: 'elcykler.html', key: 'mega.all' }, { href: 'elcykler.html#sammenlign', key: 'mega.compare' }].concat(NAV.slice(1)).map(function (n) { return '<a href="' + n.href + '">' + T.t(n.key) + T.icon('arrow') + '</a>'; }).join('') + '</nav>' +
         '<div class="mnav__prefs">' + prefsHTML({ inline: true }) + '</div>' +
       '</div>';
@@ -663,9 +682,9 @@
             '<span><span class="mini__name">' + T.esc(p.name) + '</span><span class="mini__meta" style="display:block">' + T.esc(quickSpec(p)) + '</span></span><span class="mini__price">' + T.price(CAT.fromPrice(p).prices) + '</span></a>';
         }).join('') + '</div></div>';
     } else {
-      body = items.map(function (i) {
+      body = items.map(function (i, n) {
         var p = CAT.bySlug(i.slug);
-        return '<div class="line-item"><span class="line-item__img" style="--s:' + (p.cardScale || 1) + '"><img src="' + T.img(p.slug, p.cardImages[0], 560) + '" alt=""></span>' +
+        return '<div class="line-item" style="--i:' + n + '"><span class="line-item__img" style="--s:' + (p.cardScale || 1) + '"><img src="' + T.img(p.slug, p.cardImages[0], 560) + '" alt=""></span>' +
           '<div><div class="mini__name">' + T.esc(p.name) + '</div><div class="mini__meta">' + T.esc(T.selLabel(p, i.sel)) + (CAT.onCampaign(p) ? ' · ' + T.t('bw.price') : '') + '</div>' +
           '<div class="row" style="gap:0"><span class="qty"><button type="button" data-action="qty" data-key="' + T.esc(i.key) + '" data-d="-1" aria-label="−"' + (i.qty <= 1 ? ' disabled' : '') + '>−</button><span>' + i.qty + '</span>' +
           '<button type="button" data-action="qty" data-key="' + T.esc(i.key) + '" data-d="1" aria-label="+"' + (i.qty >= p.stock ? ' disabled' : '') + '>+</button></span>' +
@@ -697,7 +716,12 @@
     document.documentElement.classList.remove('no-scroll');
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
-  T.openCart = function () { T.renderDrawer(); openLayer(document.getElementById('cart-drawer'), '.drawer__head button'); };
+  T.openCart = function () {
+    T.renderDrawer();
+    var d = document.getElementById('cart-drawer');
+    void d.offsetWidth; // let the panel and the fresh rows start hidden so they can slide in
+    openLayer(d, '.drawer__head button');
+  };
   T.closeCart = function () { closeLayer(document.getElementById('cart-drawer')); };
 
   /* Trap focus inside open dialogs */

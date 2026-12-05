@@ -24,10 +24,18 @@
   /* Filters used on home + shop */
   var FILTERS = [
     { id: 'all', key: 'filter.all', test: function () { return true; } },
-    { id: 'fat', key: 'filter.fat', test: function (p) { return /4[,.]0/.test(p.compare.tyres); } },
+    { id: 'fat', key: 'filter.fat', test: function (p) { return p.data.tyreIn >= 3.5; } },
     { id: 'fold', key: 'filter.fold', test: function (p) { return p.compare.fold; } },
-    { id: 'full', key: 'filter.full', test: function (p) { return p.compare.suspension.en === 'Full'; } }
+    { id: 'full', key: 'filter.full', test: function (p) { return p.compare.suspension.en === 'Full'; } },
+    { id: 'engwe', label: 'ENGWE', brand: true, test: function (p) { return p.brand === 'ENGWE'; } },
+    { id: 'fiido', label: 'Fiido', brand: true, test: function (p) { return p.brand === 'Fiido'; } },
+    { id: 'himiway', label: 'Himiway', brand: true, test: function (p) { return p.brand === 'Himiway'; } }
   ];
+  // elcykler.html?filter=engwe opens the shop with that filter on
+  function filterFromURL() {
+    var m = /[?&]filter=([a-z]+)/.exec(location.search);
+    if (m && FILTERS.some(function (f) { return f.id === m[1]; })) activeFilter = m[1];
+  }
   var activeFilter = 'all', activeSort = 'featured';
   var SORTS = {
     featured: null,
@@ -43,9 +51,10 @@
     }).join('') + '</select></label>';
   }
   function filterBar() {
-    return '<div class="filters" role="group">' + FILTERS.map(function (f) {
+    return '<div class="filters" role="group">' + FILTERS.map(function (f, i) {
       var n = CAT.products.filter(f.test).length;
-      return '<button class="chip" type="button" data-filter="' + f.id + '" aria-pressed="' + (activeFilter === f.id) + '">' + T.t(f.key) + '<span class="count">' + n + '</span></button>';
+      var sep = f.brand && !FILTERS[i - 1].brand ? '<span class="filters__sep" aria-hidden="true"></span>' : '';
+      return sep + '<button class="chip' + (f.brand ? ' chip--brand' : '') + '" type="button" data-filter="' + f.id + '" aria-pressed="' + (activeFilter === f.id) + '">' + (f.label || T.t(f.key)) + '<span class="count">' + n + '</span></button>';
     }).join('') + '</div>';
   }
   function gridHTML(withTile) {
@@ -72,7 +81,7 @@
     });
   }
 
-  /* Bar chart: the five bikes on one number at a time (manufacturer figures) */
+  /* Bar chart: every bike on one number at a time (manufacturer figures) */
   var CHART = ['rangeKm', 'torque', 'batteryWh', 'weightKg', 'price'];
   var chartMetric = 'rangeKm';
   function chartInner() {
@@ -107,13 +116,13 @@
     var ps = CAT.products;
     function row(label, fn) { return '<tr><th scope="row">' + label + '</th>' + ps.map(function (p) { return '<td>' + fn(p) + '</td>'; }).join('') + '</tr>'; }
     var c = function (p, k) { return T.esc(T.dec(T.L(p.compare[k]))); };
-    return '<div class="cmp reveal"><table><thead><tr><th></th>' + ps.map(function (p) {
+    return '<div class="cmp reveal"><table style="--n:' + ps.length + '"><thead><tr><th></th>' + ps.map(function (p) {
       return '<th scope="col"><a href="' + T.url(p.slug) + '"><span class="cmp__img" style="--s:' + (p.cardScale || 1) + '"><img src="' + T.img(p.slug, p.cardImages[0], 560) + '" alt="" loading="lazy"></span>' +
         '<span class="cmp__brand">' + T.brandLogo(p.brand) + '</span><span class="cmp__name">' + T.esc(p.name) + '</span></a></th>';
     }).join('') + '</tr></thead><tbody>' +
       row(T.t('cmp.price'), function (p) { return T.priceBlock(p, null, { cls: 'price--sm' }); }) +
       row(T.t('cmp.stock'), function (p) { return p.stock > 0 ? '<span class="stock"><i></i>' + T.t('instock') + '</span>' : '<span class="stock stock--out"><i></i>' + T.t('soldout') + '</span>'; }) +
-      row(T.t('cmp.rating'), function (p) { var s = REV.productStats(p.slug); return T.stars(s.avg) + ' <span class="small muted">' + T.num(s.avg, 1) + '</span>'; }) +
+      row(T.t('cmp.rating'), function (p) { var s = REV.productStats(p.slug); return s.count ? T.stars(s.avg) + ' <span class="small muted">' + T.num(s.avg, 1) + '</span>' : '<span class="small muted">' + T.t('rev.noneYet') + '</span>'; }) +
       row(T.t('cmp.motor'), function (p) { return c(p, 'motor'); }) +
       row(T.t('cmp.sensor'), function (p) { return c(p, 'sensor'); }) +
       row(T.t('cmp.battery'), function (p) { return c(p, 'battery'); }) +
@@ -164,29 +173,40 @@
   // Hero slideshow: one riding photo per bike. pos = where the rider sits in the photo.
   var SLIDES = [
     { slug: 'engwe-engine-pro-2', img: '02', pos: '62% 42%' },
-    { slug: 'engwe-m20', img: '02', pos: '50% 48%' },
-    { slug: 'fiido-x', img: '02', pos: '48% 46%' },
-    { slug: 'engwe-ep-2-boost', img: '02', pos: '56% 50%' },
-    { slug: 'himiway-d5-2', img: '07', pos: '42% 58%' }
+    { slug: 'engwe-m1', img: '02', pos: '50% 40%' },
+    { slug: 'fiido-x', img: '02', pos: '48% 22%' },
+    { slug: 'engwe-ep-2-3-boost', img: '02', pos: '50% 50%' },
+    { slug: 'himiway-d7', img: '02', pos: '50% 50%' },
+    { slug: 'engwe-m20', img: '02', pos: '50% 48%' }
   ];
   var SLIDE_MS = 6500;
   var slideIdx = 0;
 
+  // Short names for the slide tabs under the photo
+  var SHORT = { 'engwe-m20': 'M20', 'engwe-engine-pro-2': 'Engine Pro', 'engwe-ep-2-boost': 'EP-2 Boost', 'engwe-ep-2-3-boost': 'EP-2 3.0', 'engwe-m1': 'M1', 'engwe-engine-x': 'Engine X', 'fiido-x': 'Fiido X', 'fiido-m1-pro': 'M1 Pro', 'himiway-d5-2': 'D5 2.0', 'himiway-d7': 'D7' };
+
+  // The photo stays clean: name, specs and price sit in a caption underneath it
   function heroMediaHTML() {
-    return '<div class="hero__media" data-hero style="--slide-ms:' + SLIDE_MS + 'ms">' + SLIDES.map(function (s, i) {
-      var p = CAT.bySlug(s.slug), info = T.dealInfo(p), v = T.specVals(p);
-      return '<a class="hero__slide' + (i === slideIdx ? ' is-active' : '') + '" href="' + T.url(p.slug) + '" data-slide="' + i + '"' + (i === slideIdx ? '' : ' tabindex="-1" aria-hidden="true"') + '>' +
-        '<img src="' + T.img(p.slug, s.img, 1600) + '" srcset="' + T.srcset(p.slug, s.img) + '" sizes="(max-width: 980px) 100vw, 56vw" alt="' + T.esc(p.name) + '" style="object-position:' + s.pos + '"' + (i === 0 ? ' fetchpriority="high"' : ' loading="lazy"') + '>' +
-        '<span class="hero__tag">' +
-          '<span class="hero__tag-l"><span class="hero__tag-brand">' + T.esc(p.brand) + '</span><span class="hero__tag-name">' + T.esc(p.name) + '</span>' +
-          '<span class="hero__tag-specs">' + T.esc(v.torque + ' · ' + v.range + ' · ' + v.weight) + '</span></span>' +
-          '<span class="hero__tag-price">' + T.saveHTML(info) + '<b>' + (info.multiple ? '<small>' + T.t('from') + '</small> ' : '') + T.price(info.prices) + '</b>' + T.wasHTML(info, 'small') + '</span>' +
-        '</span></a>';
-    }).join('') +
-    '<div class="hero__bars" role="tablist" aria-label="' + T.esc(T.t('hero.slides')) + '">' + SLIDES.map(function (s, i) {
-      var p = CAT.bySlug(s.slug);
-      return '<button class="hero__bar' + (i === slideIdx ? ' is-active' : i < slideIdx ? ' is-done' : '') + '" type="button" role="tab" data-goto="' + i + '" aria-selected="' + (i === slideIdx) + '" aria-label="' + T.esc(p.name) + '"><i></i></button>';
-    }).join('') + '</div></div>';
+    return '<div class="hero__media" data-hero style="--slide-ms:' + SLIDE_MS + 'ms">' +
+      '<div class="hero__frame">' + SLIDES.map(function (s, i) {
+        var p = CAT.bySlug(s.slug);
+        return '<a class="hero__slide' + (i === slideIdx ? ' is-active' : '') + '" href="' + T.url(p.slug) + '" data-slide="' + i + '" tabindex="-1" aria-hidden="true">' +
+          '<img src="' + T.img(p.slug, s.img, 1600) + '" srcset="' + T.srcset(p.slug, s.img) + '" sizes="(max-width: 980px) 100vw, 56vw" alt="" style="object-position:' + s.pos + '"' + (i === 0 ? ' fetchpriority="high"' : ' loading="lazy"') + '></a>';
+      }).join('') + '</div>' +
+      '<div class="hero__bars" role="tablist" aria-label="' + T.esc(T.t('hero.slides')) + '">' + SLIDES.map(function (s, i) {
+        var p = CAT.bySlug(s.slug);
+        return '<button class="hero__bar' + (i === slideIdx ? ' is-active' : i < slideIdx ? ' is-done' : '') + '" type="button" role="tab" data-goto="' + i + '" aria-selected="' + (i === slideIdx) + '" aria-label="' + T.esc(p.name) + '"><i></i><span aria-hidden="true">' + T.esc(SHORT[p.slug] || p.model) + '</span></button>';
+      }).join('') + '</div>' +
+      '<div class="hero__caps">' + SLIDES.map(function (s, i) {
+        var p = CAT.bySlug(s.slug), info = T.dealInfo(p), v = T.specVals(p), on = i === slideIdx;
+        return '<a class="hero__cap' + (on ? ' is-active' : '') + '" href="' + T.url(p.slug) + '" data-cap="' + i + '"' + (on ? '' : ' tabindex="-1" aria-hidden="true"') + '>' +
+          '<span class="hero__cap-l"><span class="hero__cap-brand">' + T.esc(p.brand) + '</span>' +
+            '<span class="hero__cap-name">' + T.esc(p.name) + T.icon('arrow', 'hero__cap-go') + '</span>' +
+            '<span class="hero__cap-specs">' + T.esc(v.torque + ' · ' + v.range + ' · ' + v.weight) + '</span></span>' +
+          '<span class="hero__cap-price"><span class="hero__cap-now">' + T.saveHTML(info) + '<b>' + (info.multiple ? '<small>' + T.t('from') + '</small> ' : '') + T.price(info.prices) + '</b></span>' + T.wasHTML(info, 'small') + '</span>' +
+        '</a>';
+      }).join('') + '</div>' +
+    '</div>';
   }
 
   // Three things that are always true, instead of numbers that go out of date
@@ -198,48 +218,9 @@
     '</div>';
   }
 
-  /* ── The five bikes as a pinned scroll story ── */
-  var STORY_WORD = { 'engwe-m20': 'M20', 'engwe-engine-pro-2': 'PRO 2.0', 'engwe-ep-2-boost': 'EP-2', 'fiido-x': 'X', 'himiway-d5-2': 'D5' };
-  var STORY_METRICS = ['rangeKm', 'torque', 'batteryWh', 'weightKg'];
   var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
 
-  function storyStat(p, id, max) {
-    var M = T.METRICS[id], v = M.get(p), d = p.data;
-    var shown = id === 'rangeKm' && d.rangeKmMax ? d.rangeKm + '–' + d.rangeKmMax : id === 'rangeKm' && d.rangeKmMin ? d.rangeKmMin + '–' + d.rangeKm : null;
-    var dec = v % 1 ? 1 : 0;
-    var num = shown ? '<b>' + shown + '</b>' : '<b data-count-to="' + v + '" data-dec="' + dec + '">' + T.num(v, dec) + '</b>';
-    return '<div class="sstat"><dt>' + T.t(M.key) + '</dt><dd>' + num + '<span>' + M.unit + '</span></dd>' +
-      '<span class="sstat__bar" aria-hidden="true"><i style="--v:' + (v / max[id]).toFixed(3) + '"></i></span></div>';
-  }
-
-  function storyHTML() {
-    var ps = CAT.products, n = ps.length, max = {};
-    STORY_METRICS.forEach(function (id) { max[id] = Math.max.apply(null, ps.map(function (p) { return T.METRICS[id].get(p); })); });
-    return '<section class="story" data-story style="--n:' + n + '" aria-label="' + T.esc(T.t('story.label')) + '">' +
-      '<div class="story__pin">' +
-        '<div class="story__top wrap"><p class="label">' + T.t('story.eyebrow') + '</p><p class="story__hint">' + T.t('story.hint') + '</p></div>' +
-        ps.map(function (p, i) {
-          var info = T.dealInfo(p), a = p.cardImages[0];
-          return '<article class="story__slide' + (i === 0 ? ' is-active' : '') + '" data-story-slide="' + i + '" style="--d:' + i + ';--ad:' + i + '"' + (i ? ' aria-hidden="true"' : '') + '>' +
-            '<div class="story__word" aria-hidden="true">' + T.esc(STORY_WORD[p.slug] || p.model) + '</div>' +
-            '<div class="story__media"><img src="' + T.img(p.slug, a, 1600) + '" srcset="' + T.srcset(p.slug, a) + '" sizes="(max-width: 900px) 92vw, 58vw" alt="' + T.esc(p.name) + '" loading="lazy" decoding="async" style="--s:' + (p.cardScale || 1) + '"></div>' +
-            '<div class="story__info">' +
-              '<p class="story__count"><b>' + pad2(i + 1) + '</b><span>/ ' + pad2(n) + '</span>' + T.brandLogo(p.brand, 'story__brand') + '</p>' +
-              '<h3 class="story__name">' + T.esc(p.name) + '</h3>' +
-              '<p class="story__tag">' + T.esc(T.L(p.tagline)) + '</p>' +
-              '<dl class="story__stats">' + STORY_METRICS.map(function (id) { return storyStat(p, id, max); }).join('') + '</dl>' +
-              '<div class="story__buy">' + T.priceBlock(p) +
-                '<a class="btn btn--primary" href="' + T.url(p.slug) + '"' + (i ? ' tabindex="-1"' : '') + '>' + T.t('story.cta') + T.icon('arrow', 'arrow') + '</a></div>' +
-            '</div>' +
-          '</article>';
-        }).join('') +
-        '<nav class="story__dots" aria-label="' + T.esc(T.t('story.label')) + '">' + ps.map(function (p, i) {
-          return '<button type="button" data-story-go="' + i + '" aria-current="' + (i === 0) + '"><span class="sr-only">' + T.esc(p.name) + '</span><i></i></button>';
-        }).join('') + '</nav>' +
-        '<div class="story__progress" aria-hidden="true"><i data-story-bar></i></div>' +
-      '</div></section>';
-  }
-
+  // Numbers that roll up to their value (used by the bike display on product pages)
   function countUp(root) {
     $$('[data-count-to]', root).forEach(function (el) {
       var to = +el.getAttribute('data-count-to'), dec = +el.getAttribute('data-dec') || 0, t0 = 0;
@@ -252,51 +233,6 @@
         if (k < 1) el._raf = requestAnimationFrame(tick);
       })(performance.now());
     });
-  }
-
-  var storyCleanup = null;
-  function bindStory() {
-    if (storyCleanup) { storyCleanup(); storyCleanup = null; }
-    var sec = $('[data-story]');
-    if (!sec) return;
-    var slides = $$('[data-story-slide]', sec), dots = $$('[data-story-go]', sec), bar = $('[data-story-bar]', sec), pin = $('.story__pin', sec);
-    var n = slides.length, active = -1, ticking = false;
-    if (T.reduceMotion) { sec.classList.add('story--static'); return; }
-    function setActive(a) {
-      if (a === active) return;
-      active = a;
-      slides.forEach(function (s, i) {
-        s.classList.toggle('is-active', i === a);
-        if (i === a) s.removeAttribute('aria-hidden'); else s.setAttribute('aria-hidden', 'true');
-        $$('a', s).forEach(function (l) { if (i === a) l.removeAttribute('tabindex'); else l.setAttribute('tabindex', '-1'); });
-      });
-      dots.forEach(function (d, i) { d.setAttribute('aria-current', i === a); });
-      countUp(slides[a]);
-    }
-    function total() { return sec.offsetHeight - pin.offsetHeight; }
-    function update() {
-      ticking = false;
-      var r = sec.getBoundingClientRect(), t = total();
-      var prog = t > 0 ? Math.min(1, Math.max(0, -r.top / t)) : 0;
-      var raw = prog * (n - 1), i0 = Math.floor(raw), g = Math.min(1, Math.max(0, (raw - i0 - 0.2) / 0.6));
-      var pos = Math.min(n - 1, i0 + g * g * (3 - 2 * g));
-      slides.forEach(function (s, i) { var d = i - pos; s.style.setProperty('--d', d.toFixed(4)); s.style.setProperty('--ad', Math.abs(d).toFixed(4)); });
-      if (bar) bar.style.transform = 'scaleX(' + prog.toFixed(4) + ')';
-      setActive(Math.round(pos));
-    }
-    function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
-    sec.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-story-go]');
-      if (!b) return;
-      var i = +b.getAttribute('data-story-go');
-      var top = window.scrollY + sec.getBoundingClientRect().top + total() * (i / (n - 1)) + 2;
-      if (T.stopSmoothScroll) T.stopSmoothScroll();
-      window.scrollTo({ top: top, behavior: 'smooth' });
-    });
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    storyCleanup = function () { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); };
-    update();
   }
 
   T.pages.home = function () {
@@ -312,7 +248,7 @@
               T.countdownHTML('cd--hero') +
               '<p class="hero__ends">' + T.esc(T.t('home.bw.ends', { date: T.endDate() })) + '</p>'
             : '<h1 class="display">' + T.t('home.title') + '</h1><p class="lead">' + T.t('home.lead') + '</p>') +
-          '<div class="hero__ctas"><a class="btn btn--volt" href="#modeller">' + T.t(bw ? 'bw.see' : 'home.cta') + T.icon('arrow', 'arrow') + '</a>' +
+          '<div class="hero__ctas"><a class="btn btn--volt" href="#kollektion">' + T.t(bw ? 'bw.see' : 'home.cta') + T.icon('arrow', 'arrow') + '</a>' +
           '<a class="btn btn--ghost-light" href="#sammenlign">' + T.t('mega.compare') + '</a></div>' +
         '</div>' + factsHTML() + '</div>' +
         heroMediaHTML() +
@@ -320,13 +256,11 @@
 
       // Brands (official logos)
       '<div class="brands"><div class="wrap"><div class="brands__list">' +
-        [['ENGWE', 'engwe-m20', 3], ['Fiido', 'fiido-x', 1], ['Himiway', 'himiway-d5-2', 1]].map(function (b) {
-          return '<a class="brands__item" href="' + T.url(b[1]) + '">' + T.brandLogo(b[0]) + '<span>' + T.t(b[2] === 1 ? 'home.brand.one' : 'home.brand.n', { n: b[2] }) + '</span></a>';
+        ['ENGWE', 'Fiido', 'Himiway'].map(function (b) {
+          var n = CAT.products.filter(function (p) { return p.brand === b; }).length;
+          return '<a class="brands__item" href="elcykler.html?filter=' + b.toLowerCase() + '">' + T.brandLogo(b) + '<span>' + T.t(n === 1 ? 'home.brand.one' : 'home.brand.n', { n: n }) + '</span></a>';
         }).join('') +
       '</div></div></div>' +
-
-      // The five bikes, one at a time
-      '<div id="modeller">' + storyHTML() + '</div>' +
 
       // Collection
       '<section class="section" id="kollektion"><div class="wrap">' +
@@ -365,7 +299,6 @@
     bindChart(main());
     bindRail(main());
     bindHero();
-    bindStory();
   };
 
   function bindRail(root) {
@@ -384,13 +317,14 @@
   function bindHero() {
     var hero = $('[data-hero]');
     if (!hero) return;
-    var bars = $$('[data-goto]', hero), slides = $$('[data-slide]', hero);
+    var bars = $$('[data-goto]', hero), slides = $$('[data-slide]', hero), caps = $$('[data-cap]', hero);
     function go(i) {
       slideIdx = (i + SLIDES.length) % SLIDES.length;
-      slides.forEach(function (s, k) {
+      slides.forEach(function (s, k) { s.classList.toggle('is-active', k === slideIdx); });
+      caps.forEach(function (c, k) {
         var on = k === slideIdx;
-        s.classList.toggle('is-active', on);
-        if (on) { s.removeAttribute('tabindex'); s.removeAttribute('aria-hidden'); } else { s.setAttribute('tabindex', '-1'); s.setAttribute('aria-hidden', 'true'); }
+        c.classList.toggle('is-active', on);
+        if (on) { c.removeAttribute('tabindex'); c.removeAttribute('aria-hidden'); } else { c.setAttribute('tabindex', '-1'); c.setAttribute('aria-hidden', 'true'); }
       });
       bars.forEach(function (b, k) {
         b.classList.remove('is-active', 'is-done');
@@ -412,6 +346,7 @@
 
   /* ═════════════════════════════ SHOP ═════════════════════════════ */
   T.pages.shop = function () {
+    filterFromURL();
     var bw = T.campaign();
     setMain(
       '<section class="page-hero' + (bw ? ' page-hero--bw' : '') + '"><div class="wrap page-hero__grid"><div><h1 class="h1">' + T.t('shop.title') + '</h1><p class="lead">' + T.t('shop.lead', { time: shipTime() }) + '</p></div>' +
@@ -533,7 +468,7 @@
         (stats.count ? '<a href="#anmeldelser">' + T.t('pdp.reviews') + ' (' + stats.count + ')</a>' : '') + '<a href="#flere">' + T.t('pdp.more') + '</a>' +
       '</div></nav>' +
       '<section class="section section--white" id="tal"><div class="wrap">' + sectionHead(T.t('pdp.dataTitle', { name: T.esc(p.name) }), T.t('pdp.dataText', { name: T.esc(p.name) })) +
-        lineupHTML(p) + '<p class="chart__note">' + T.t('chart.note') + '</p></div></section>' +
+        bikeDisplayHTML(p) + '<p class="chart__note">' + T.t('chart.note') + '</p></div></section>' +
       '<section class="section" id="hojdepunkter"><div class="wrap">' + sectionHead(T.t('pdp.highTitle')) +
         '<div class="hl-grid">' + p.highlights.map(function (h) {
           return '<div class="hl reveal"><div class="hl__k">' + T.esc(T.dec(T.L(h.k))) + '</div><div class="hl__t">' + T.esc(T.L(h.t)) + '</div><p class="hl__d">' + T.esc(T.L(h.d)) + '</p></div>';
@@ -562,28 +497,84 @@
     bindProduct(p);
   };
 
-  function lineupHTML(p) {
-    return '<div class="lineup">' + ['rangeKm', 'torque', 'batteryWh', 'weightKg', 'maxLoadKg', 'price'].map(function (id) {
-      var m = T.METRICS[id];
-      var all = CAT.products.map(function (x) { return { p: x, v: m.get(x) }; }).filter(function (r) { return r.v != null; });
-      var me = all.filter(function (r) { return r.p.slug === p.slug; })[0];
-      if (!me) return '';
-      var max = Math.max.apply(null, all.map(function (r) { return r.v; }));
-      var rank = 1 + all.filter(function (r) { return m.better === 'low' ? r.v < me.v : r.v > me.v; }).length;
-      var pos = function (v) { return (v / max * 100).toFixed(1) + '%'; };
-      return '<div class="lineup__row reveal">' +
-        '<div class="lineup__head"><span class="lineup__label">' + T.t(m.key) + '</span>' +
-          (rank === 1 ? '<span class="best">' + T.t(m.better === 'low' ? (id === 'price' ? 'pdp.bestPrice' : 'pdp.bestLow') : 'pdp.best') + '</span>' : '<span class="lineup__rank">' + T.t('pdp.rank', { n: rank, total: all.length }) + '</span>') + '</div>' +
-        '<div class="lineup__val">' + T.fmtMetric(id, me.v) + '</div>' +
-        '<div class="lineup__track"><span class="lineup__fill" style="width:' + pos(me.v) + '"></span>' +
-          all.filter(function (r) { return r !== me; }).map(function (r) {
-            return '<span class="lineup__tick" style="left:' + pos(r.v) + '" title="' + T.esc(r.p.name + ': ' + T.fmtMetric(id, r.v)) + '"></span>';
-          }).join('') + '</div>' +
-        '<div class="lineup__others">' + all.filter(function (r) { return r !== me; }).sort(function (a, b) { return m.better === 'low' ? a.v - b.v : b.v - a.v; }).map(function (r) {
-          return '<span>' + T.esc(r.p.name.replace(/^(ENGWE|Fiido|Himiway) /, '')) + ' <b>' + T.fmtMetric(id, r.v) + '</b></span>';
-        }).join('') + '</div>' +
-      '</div>';
-    }).join('') + '</div>';
+  /* The bike display: "i tal" drawn like a handlebar display. Four lime gauges (range, torque,
+     battery, weight) run from 0 to the highest value we sell; the small dots on each arc are our
+     other bikes. Max. load and price follow as segment bars. Numbers count up when it scrolls in. */
+  var BD_GAUGES = ['rangeKm', 'torque', 'batteryWh', 'weightKg'], BD_BARS = ['maxLoadKg', 'price'], BD_SEGS = 24;
+  function lineupOf(id, p) {
+    var m = T.METRICS[id];
+    var all = CAT.products.map(function (x) { return { p: x, v: m.get(x) }; }).filter(function (r) { return r.v != null; });
+    var me = all.filter(function (r) { return r.p.slug === p.slug; })[0];
+    if (!me) return null;
+    return {
+      m: m, all: all, me: me,
+      others: all.filter(function (r) { return r !== me; }),
+      max: Math.max.apply(null, all.map(function (r) { return r.v; })),
+      rank: 1 + all.filter(function (r) { return m.better === 'low' ? r.v < me.v : r.v > me.v; }).length
+    };
+  }
+  function bdRank(id, L) {
+    return L.rank === 1
+      ? '<span class="bd__rank bd__rank--top">' + T.starIcon + T.t(L.m.better === 'low' ? (id === 'price' ? 'pdp.bestPrice' : 'pdp.bestLow') : 'pdp.best') + '</span>'
+      : '<span class="bd__rank">' + T.t('pdp.rank', { n: L.rank, total: L.all.length }) + '</span>';
+  }
+  function bdPolar(f, r) { var a = (135 + 270 * f) * Math.PI / 180; return (100 + r * Math.cos(a)).toFixed(2) + ' ' + (100 + r * Math.sin(a)).toFixed(2); }
+  function bdOtherTitle(id, r) { return T.esc(r.p.name + ': ' + T.fmtMetric(id, r.v)); }
+  function bdGauge(id, p, i) {
+    var L = lineupOf(id, p); if (!L) return '';
+    var f = L.me.v / L.max, dec = L.me.v % 1 && L.me.v < 1000 ? 1 : 0; // 1.372,8 Wh reads better as 1.373
+    var arc = 'M' + bdPolar(0, 80) + 'A80 80 0 1 1 ' + bdPolar(1, 80);
+    var ticks = '';
+    for (var k = 0; k <= 30; k++) ticks += 'M' + bdPolar(k / 30, 91) + 'L' + bdPolar(k / 30, k % 5 ? 95 : 98);
+    return '<figure class="bd__gauge" style="--i:' + i + '">' +
+      '<svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">' +
+        '<path class="bd__ticks" d="' + ticks + '"/>' +
+        '<path class="bd__track" d="' + arc + '"/>' +
+        '<path class="bd__arc" d="' + arc + '" pathLength="100" style="--off:' + (100 - f * 100).toFixed(2) + '"/>' +
+        L.others.map(function (r, j) {
+          return '<circle class="bd__dot" cx="' + bdPolar(r.v / L.max, 80).split(' ').join('" cy="') + '" r="3.6" style="--j:' + j + '"><title>' + bdOtherTitle(id, r) + '</title></circle>';
+        }).join('') +
+        '<g class="bd__knob" style="--a:' + (270 * f).toFixed(1) + 'deg"><circle cx="' + bdPolar(0, 80).split(' ').join('" cy="') + '" r="7"/></g>' +
+      '</svg>' +
+      '<figcaption class="bd__read"><span class="bd__label">' + T.t(L.m.key) + '</span>' +
+        '<span class="bd__num' + (T.num(L.me.v, dec).length > 4 ? ' bd__num--long' : '') + '" aria-hidden="true"><b data-count-to="' + L.me.v + '" data-dec="' + dec + '">' + (T.reduceMotion ? T.num(L.me.v, dec) : '0') + '</b><small>' + L.m.unit + '</small></span>' +
+        '<span class="sr-only">' + T.fmtMetric(id, L.me.v) + '</span>' +
+      '</figcaption>' + bdRank(id, L) +
+    '</figure>';
+  }
+  function bdBar(id, p) {
+    var L = lineupOf(id, p); if (!L) return '';
+    var lit = Math.max(1, Math.round(L.me.v / L.max * BD_SEGS)), segs = '';
+    for (var k = 0; k < BD_SEGS; k++) segs += '<i' + (k < lit ? ' class="on"' : '') + ' style="--k:' + k + '"></i>';
+    return '<div class="bd__bar">' +
+      '<div class="bd__barhead"><span class="bd__label">' + T.t(L.m.key) + '</span><b class="bd__barval">' + T.fmtMetric(id, L.me.v) + '</b>' + bdRank(id, L) + '</div>' +
+      '<div class="bd__segs" aria-hidden="true">' + segs +
+        L.others.map(function (r, j) { return '<span class="bd__mark" style="left:' + (r.v / L.max * 100).toFixed(1) + '%;--j:' + j + '" title="' + bdOtherTitle(id, r) + '"></span>'; }).join('') +
+      '</div>' +
+    '</div>';
+  }
+  function bikeDisplayHTML(p) {
+    var bars = BD_BARS.map(function (id) { return bdBar(id, p); }).join('');
+    return '<div class="bd reveal" data-bdisp>' +
+      '<div class="bd__top"><span class="bd__model"><i class="bd__live" aria-hidden="true"></i>' + T.esc(p.name) + '</span>' +
+        '<span class="bd__legend"><span><i class="bd__key bd__key--me"></i>' + T.esc(T.shortName(p)) + '</span>' +
+          '<span><i class="bd__key bd__key--other"></i>' + T.t('bd.others', { n: CAT.products.length - 1 }) + '</span>' +
+          '<span class="bd__scale">' + T.t('bd.scale') + '</span></span></div>' +
+      '<div class="bd__gauges">' + BD_GAUGES.map(function (id, i) { return bdGauge(id, p, i); }).join('') + '</div>' +
+      (bars ? '<div class="bd__bars">' + bars + '</div>' : '') +
+    '</div>';
+  }
+  // Light the display (arcs, dots, count-up) the first time it is on screen
+  function bindBikeDisplay(root) {
+    var el = $('[data-bdisp]', root); if (!el) return;
+    var on = function () {
+      if (el.classList.contains('is-on')) return;
+      el.classList.add('is-on');
+      $$('.bd__gauge', el).forEach(function (g, i) { setTimeout(function () { countUp(g); }, T.reduceMotion ? 0 : i * 90); });
+    };
+    if (T.reduceMotion || !('IntersectionObserver' in window)) return on();
+    var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { on(); io.disconnect(); } }, { threshold: 0.3 });
+    io.observe(el);
   }
 
   function reviewsBlock(p, stats) {
@@ -613,6 +604,7 @@
 
   function bindProduct(p) {
     var root = main();
+    bindBikeDisplay(root);
     var stage = $('[data-stage]', root), track = $('[data-track]', root), total = p.images.length;
     function go(i, fromUser) {
       pdp.idx = (i + total) % total;
@@ -713,7 +705,12 @@
     }
     var prices = CAT.priceFor(p, pdp.sel);
     var pb = $('.buy [data-price-block]', root);
-    if (pb) pb.outerHTML = T.priceBlock(p, pdp.sel, { cls: 'price--lg' });
+    if (pb) {
+      var before = pb.textContent;
+      pb.outerHTML = T.priceBlock(p, pdp.sel, { cls: 'price--lg' });
+      var nb = $('.buy [data-price-block]', root);
+      if (nb && nb.textContent !== before) nb.classList.add('is-swap');
+    }
     var mp = $('[data-mbar-price]', root); if (mp) mp.textContent = T.price(prices);
     var ms = $('.mbar__save', root), mi = T.dealInfo(p, pdp.sel); if (ms && mi.deal) ms.textContent = T.t('bw.save', { amount: mi.save });
   }
@@ -768,20 +765,20 @@
     setMain(
       '<section class="page-hero"><div class="wrap"><h1 class="h1">' + T.t('rp.title') + '</h1><p class="lead">' + T.t('rp.lead') + '</p></div></section>' +
       '<section class="section" style="padding-top:40px"><div class="wrap rv-layout">' +
-        '<div class="rv-summary" style="position:sticky;top:calc(var(--header-h) + 24px)">' +
+        '<div class="rv-summary">' +
           '<div class="rv-score"><span class="rv-score__v">' + T.num(st.avg, 1) + '</span><span class="rv-score__of">' + T.stars(st.avg, 'stars--lg') + '<br>' + T.t('reviews.basedOn', { n: st.count }) + '</span></div>' +
           '<div data-rpdist>' + distHTML(rpStats(), true, rp.star) + '</div>' +
-          '<div class="stack-xs" style="display:grid;gap:8px">' + CAT.products.map(function (p) {
+          '<div class="rv-bikes">' + CAT.products.map(function (p) {
             var s = REV.productStats(p.slug);
-            return '<a class="mini" href="' + T.url(p.slug) + '" style="grid-template-columns:56px 1fr auto"><span class="mini__img" style="--s:' + (p.cardScale || 1) + '"><img src="' + T.img(p.slug, p.cardImages[0], 560) + '" alt="" loading="lazy"></span>' +
-              '<span><span class="mini__name">' + T.esc(p.name) + '</span><span class="mini__meta" style="display:flex;gap:6px;align-items:center">' + T.stars(s.avg) + ' ' + T.num(s.avg, 1) + ' · ' + s.count + '</span></span>' + T.icon('chev') + '</a>';
+            return '<a class="mini" href="' + T.url(p.slug) + '"><span class="mini__img" style="--s:' + (p.cardScale || 1) + '"><img src="' + T.img(p.slug, p.cardImages[0], 560) + '" alt="" loading="lazy"></span>' +
+              '<span><span class="mini__name">' + T.esc(p.name) + '</span><span class="mini__meta" style="display:flex;gap:6px;align-items:center">' + (s.count ? T.stars(s.avg) + ' ' + T.num(s.avg, 1) + ' · ' + s.count : T.t('rev.noneYet')) + '</span></span>' + T.icon('chev') + '</a>';
           }).join('') + '</div>' +
           '<p class="rv-about">' + T.t('reviews.about') + '</p>' +
         '</div>' +
         '<div>' +
           '<div class="filters" style="margin-bottom:18px" role="group" aria-label="' + T.t('rp.filter') + '">' +
             '<button class="chip" type="button" data-rp-product="all" aria-pressed="' + (rp.product === 'all') + '">' + T.t('reviews.allProducts') + '<span class="count">' + st.count + '</span></button>' +
-            CAT.products.map(function (p) {
+            CAT.products.filter(function (p) { return REV.productStats(p.slug).count > 0; }).map(function (p) {
               return '<button class="chip" type="button" data-rp-product="' + p.slug + '" aria-pressed="' + (rp.product === p.slug) + '">' + T.esc(p.name.replace(/^ENGWE /, '')) + '<span class="count">' + REV.productStats(p.slug).count + '</span></button>';
             }).join('') + '</div>' +
           '<div data-rplist>' + rpListHTML() + '</div>' +
@@ -816,9 +813,8 @@
   }
 
   /* ═════════════════════════════ ABOUT ═════════════════════════════ */
-  // About: who we are, how buying works, why only five bikes. Written plainly,
+  // About: who we are, how buying works, why so few bikes. Written plainly,
   // with no counters that go out of date.
-  var GOOD_FOR = ['engwe-m20', 'engwe-engine-pro-2', 'engwe-ep-2-boost', 'fiido-x', 'himiway-d5-2'];
   T.pages.about = function () {
     var c = CFG.company;
     setMain(
@@ -842,12 +838,12 @@
         }).join('') + '</ol>' +
       '</div></section>' +
 
-      // Why only five
+      // Why so few
       '<section class="section section--white"><div class="wrap ab-five">' +
         '<div class="ab-five__copy reveal"><p class="label">' + T.t('about.five.eyebrow') + '</p><h2 class="h1">' + T.t('about.five.title') + '</h2>' +
           '<p class="lead">' + T.t('about.five.text') + '</p></div>' +
-        '<ul class="ab-five__list" role="list">' + GOOD_FOR.map(function (slug, i) {
-          var p = CAT.bySlug(slug);
+        '<ul class="ab-five__list" role="list">' + CAT.products.map(function (p, i) {
+          var slug = p.slug;
           return '<li class="reveal" style="--i:' + i + '"><a class="ab-bike" href="' + T.url(slug) + '">' +
             '<span class="ab-bike__img" style="--s:' + (p.cardScale || 1) + '"><img src="' + T.img(slug, p.cardImages[0], 560) + '" alt="" loading="lazy"></span>' +
             '<span class="ab-bike__txt"><span class="ab-bike__name">' + T.esc(p.name) + '</span><span class="ab-bike__for">' + T.t('about.for.' + slug) + '</span></span>' +

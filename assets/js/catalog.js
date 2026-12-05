@@ -49,6 +49,7 @@
       stock: 10,
       stage: '4 / 5',
       cardScale: 1.12,
+      menuScale: 1.43,
       cardImages: ['01', '03'],
       prices: { EUR: 1199, DKK: 8999, SEK: 13499, PLN: 5299, USD: 1299 },
       campaignPrices: { EUR: 1099, DKK: 8199, SEK: 12299, PLN: 4899, USD: 1199 },
@@ -157,6 +158,7 @@
       stock: 10,
       stage: '4 / 5',
       cardScale: 1.12,
+      menuScale: 1.5,
       cardImages: ['01', '04'],
       prices: { EUR: 1499, DKK: 11199, SEK: 16799, PLN: 6699, USD: 1599 },
       campaignPrices: { EUR: 1399, DKK: 10499, SEK: 15699, PLN: 6199, USD: 1499 },
@@ -255,6 +257,7 @@
       stock: 10,
       stage: '4 / 5',
       cardScale: 1.12,
+      menuScale: 1.46,
       cardImages: ['01', '04'],
       prices: { EUR: 1149, DKK: 8599, SEK: 12899, PLN: 5099, USD: 1249 },
       campaignPrices: { EUR: 1049, DKK: 7799, SEK: 11799, PLN: 4699, USD: 1149 },
@@ -344,6 +347,311 @@
       source: 'https://engwe.com/da/products/engwe-ep-2-boost-da'
     },
 
+    /* ─────────────────────────── ENGWE Engine X ─────────────────────────── */
+    {
+      slug: 'engwe-engine-x',
+      brand: 'ENGWE',
+      name: 'ENGWE Engine X',
+      model: 'Engine X',
+      category: 'folding',
+      stock: 10,
+      stage: '4 / 5',
+      cardScale: 1.12,
+      menuScale: 1.46,
+      cardImages: ['01', '04'],
+      prices: { EUR: 1399, DKK: 10499, SEK: 15699, PLN: 6199, USD: 1499 },
+      campaignPrices: { EUR: 1299, DKK: 9699, SEK: 14599, PLN: 5799, USD: 1399 },
+      tagline: {
+        da: 'Foldbar, fuldaffjedret fatbike med aftageligt batteri og op til 120 km.',
+        en: 'Folding, full-suspension fat bike with a removable battery and up to 120 km.'
+      },
+      cardSpecs: { da: 'Fuld affjedring · foldbar · op til 120 km', en: 'Full suspension · folding · up to 120 km' },
+      keySpecs: [
+        { v: '55 Nm', l: { da: 'Moment', en: 'Torque' } },
+        { v: '120 km', l: { da: 'Maks. rækkevidde*', en: 'Max. range*' } },
+        { v: '624 Wh', l: { da: 'Aftageligt batteri', en: 'Removable battery' } },
+        { v: '31,7 kg', l: { da: 'Vægt', en: 'Weight' } }
+      ],
+      keyNote: { da: '*Med pedalassistance. Rækkevidden afhænger af vægt, terræn, vind og temperatur.', en: '*With pedal assist. Range depends on weight, terrain, wind and temperature.' },
+      options: [
+        {
+          id: 'color', label: { da: 'Farve', en: 'Colour' },
+          values: [
+            { id: 'black', label: { da: 'Sort', en: 'Black' }, swatch: '#1E1E1F' },
+            { id: 'white', label: { da: 'Hvid', en: 'White' }, swatch: '#ECECE8' },
+            { id: 'red', label: { da: 'Rød', en: 'Red' }, swatch: '#C8322B' }
+          ]
+        }
+      ],
+      images: imgs(['01:s:black', '02:l', '03:s:black', '04:s:black', '05:s:white', '06:s:white', '07:s:white', '08:s:red', '09:s:red', '10:s:red']),
+      highlights: [
+        { k: { da: 'For + bag', en: 'Front + rear' }, t: { da: 'Fuld affjedring', en: 'Full suspension' },
+          d: { da: 'Affjedring for og bag tager huller, rødder og kantsten, så turen bliver rolig.', en: 'Suspension front and rear soaks up potholes, roots and kerbs for a calm ride.' } },
+        { k: '120 km', t: { da: 'Lang rækkevidde', en: 'Long range' },
+          d: { da: 'Det aftagelige 48V 13Ah-batteri (624 Wh) giver op til 120 km med pedalassistance.', en: 'The removable 48V 13Ah battery (624 Wh) gives up to 120 km with pedal assist.' } },
+        { k: '20 × 4,0"', t: { da: 'Fatbike-dæk', en: 'Fat tyres' },
+          d: { da: 'Brede dæk med godt greb på asfalt, grus, sand og sne.', en: 'Wide tyres with good grip on tarmac, gravel, sand and snow.' } },
+        { k: { da: 'Foldbar', en: 'Folding' }, t: { da: 'Fylder lidt', en: 'Packs away small' },
+          d: { da: 'Stellet i 6061-aluminium foldes sammen, så cyklen passer i bagagerummet eller skuret.', en: 'The 6061 aluminium frame folds, so the bike fits in a car boot or a shed.' } },
+        { k: 'Shimano 7', t: { da: '7 gear', en: '7 gears' },
+          d: { da: 'Shimano 7 gear og en børsteløs 250W-motor med 55 Nm, der klarer stigninger op til 10°.', en: 'Shimano 7-speed and a brushless 250W motor with 55 Nm that handles climbs up to 10°.' } },
+        { k: '160 mm', t: { da: 'Skivebremser', en: 'Disc brakes' },
+          d: { da: 'Mekaniske skivebremser (160 mm) for og bag, som er lette at justere selv.', en: 'Mechanical disc brakes (160 mm) front and rear, easy to adjust yourself.' } }
+      ],
+      description: {
+        da: [
+          'ENGWE Engine X er en foldbar fatbike med fuld affjedring. Den er lavet til dig, der kører både i byen og på grus, skovstier og strand, og som gerne vil kunne folde cyklen sammen bagefter.',
+          'Den børsteløse 250W-motor giver 55 Nm og hjælper op til 25 km/t. Batteriet på 48V 13Ah (624 Wh) sidder inde i stellet, kan tages ud og giver op til 120 km. Med 20 × 4,0" fatbike-dæk, Shimano 7 gear og skivebremser for og bag er den klar til det meste.'
+        ],
+        en: [
+          'The ENGWE Engine X is a folding fat bike with full suspension. It is made for riders who use it in town as well as on gravel, forest trails and the beach, and who want to fold it away afterwards.',
+          'The brushless 250W motor delivers 55 Nm and assists up to 25 km/h. The 48V 13Ah (624 Wh) battery sits inside the frame, comes out for charging and gives up to 120 km. With 20 × 4.0" fat tyres, Shimano 7-speed and disc brakes front and rear, it is ready for most things.'
+        ]
+      },
+      specs: [
+        { g: { da: 'Motor og batteri', en: 'Motor and battery' }, rows: [
+          [{ da: 'Motor', en: 'Motor' }, { da: '250W børsteløs', en: '250W brushless' }],
+          [{ da: 'Moment', en: 'Torque' }, '55 Nm'],
+          [{ da: 'Topfart (assistance)', en: 'Top assisted speed' }, { da: '25 km/t', en: '25 km/h' }],
+          [{ da: 'Batteri', en: 'Battery' }, { da: '48V 13Ah lithium-ion (624 Wh), aftageligt og integreret i stellet', en: '48V 13Ah lithium-ion (624 Wh), removable and built into the frame' }],
+          [{ da: 'Rækkevidde', en: 'Range' }, { da: 'Op til 120 km med pedalassistance', en: 'Up to 120 km with pedal assist' }],
+          [{ da: 'Opladningstid', en: 'Charging time' }, { da: 'Ca. 6,5 timer', en: 'Approx. 6.5 hours' }],
+          [{ da: 'Display', en: 'Display' }, 'LCD']
+        ] },
+        { g: { da: 'Stel og komponenter', en: 'Frame and components' }, rows: [
+          [{ da: 'Stel', en: 'Frame' }, { da: 'Foldbart, 6061 aluminium', en: 'Folding, 6061 aluminium' }],
+          [{ da: 'Affjedring', en: 'Suspension' }, { da: 'Fuld affjedring (for og bag)', en: 'Full suspension (front and rear)' }],
+          [{ da: 'Dæk', en: 'Tyres' }, { da: '20 × 4,0" fatbike', en: '20 × 4.0" fat tyres' }],
+          [{ da: 'Gear', en: 'Gears' }, { da: 'Shimano 7 gear', en: 'Shimano 7-speed' }],
+          [{ da: 'Bremser', en: 'Brakes' }, { da: 'Mekaniske skivebremser 160 mm for og bag', en: 'Mechanical disc brakes 160 mm front and rear' }],
+          [{ da: 'Maks. stigning', en: 'Max. gradient' }, '10°']
+        ] },
+        { g: { da: 'Mål og vægt', en: 'Size and weight' }, rows: [
+          [{ da: 'Vægt', en: 'Weight' }, { da: '31,7 kg', en: '31.7 kg' }],
+          [{ da: 'Bruttovægt (emballeret)', en: 'Gross weight (boxed)' }, '38 kg'],
+          [{ da: 'Farver', en: 'Colours' }, { da: 'Sort, hvid, rød', en: 'Black, white, red' }]
+        ] }
+      ],
+      inBox: null,
+      data: { motorW: 250, torque: 55, batteryWh: 624, rangeKm: 120, weightKg: 31.7, maxLoadKg: null, wheelIn: 20, tyreIn: 4.0, gears: 7, chargeH: 6.5, riderCm: null, fold: true, suspension: 'full', brakes: 'mech' },
+      compare: {
+        motor: '250W · 55 Nm', battery: '624 Wh', range: { da: 'op til 120 km', en: 'up to 120 km' },
+        weight: '31,7 kg', tyres: '20 × 4,0"', suspension: { da: 'Fuld', en: 'Full' }, fold: true,
+        brakes: { da: 'Mek. skive', en: 'Mech. disc' }, gears: 'Shimano 7', sensor: { da: '—', en: '—' }
+      },
+      source: 'https://engwe.com/da/products/engwe-engine-x-da'
+    },
+
+    /* ───────────────────────── ENGWE EP-2 3.0 Boost ───────────────────────── */
+    {
+      slug: 'engwe-ep-2-3-boost',
+      brand: 'ENGWE',
+      name: 'ENGWE EP-2 3.0 Boost',
+      model: 'EP-2 3.0 Boost',
+      category: 'folding',
+      stock: 10,
+      stage: '4 / 5',
+      cardScale: 1.12,
+      menuScale: 1.43,
+      cardImages: ['01', '03'],
+      prices: { EUR: 1399, DKK: 10499, SEK: 15699, PLN: 6199, USD: 1499 },
+      campaignPrices: { EUR: 1299, DKK: 9699, SEK: 14599, PLN: 5799, USD: 1399 },
+      tagline: {
+        da: 'Den nye EP-2: 75 Nm, momentsensor, hydrauliske bremser og app med Bluetooth.',
+        en: 'The new EP-2: 75 Nm, a torque sensor, hydraulic brakes and a Bluetooth app.'
+      },
+      cardSpecs: { da: '75 Nm · momentsensor · op til 120 km', en: '75 Nm · torque sensor · up to 120 km' },
+      keySpecs: [
+        { v: '75 Nm', l: { da: 'Moment', en: 'Torque' } },
+        { v: '120 km', l: { da: 'Maks. rækkevidde*', en: 'Max. range*' } },
+        { v: '648 Wh', l: { da: 'Batteri', en: 'Battery' } },
+        { v: '32,3 kg', l: { da: 'Vægt', en: 'Weight' } }
+      ],
+      keyNote: { da: '*I PAS 1. Ca. 100 km i PAS 3 og 80 km i PAS 5. Rækkevidden afhænger af vægt, terræn, vind og temperatur.', en: '*In PAS 1. Approx. 100 km in PAS 3 and 80 km in PAS 5. Range depends on weight, terrain, wind and temperature.' },
+      options: [
+        {
+          id: 'color', label: { da: 'Farve', en: 'Colour' },
+          values: [
+            { id: 'green', label: { da: 'Skovgrøn', en: 'Forest Green' }, swatch: '#2D5C4E' },
+            { id: 'black', label: { da: 'Sort', en: 'Black' }, swatch: '#1E1F20' }
+          ]
+        }
+      ],
+      images: imgs(['01:s:green', '02:l', '03:s:green', '04:s:green', '05:l', '06:l', '07:s:black', '08:s:black', '09:s:black', '10:l']),
+      highlights: [
+        { k: '75 Nm', t: { da: 'Kraft med følelse', en: 'Power with feel' },
+          d: { da: '48V-navmotor med 75 Nm og momentsensor. Assistancen følger dit pedaltryk og føles naturlig.', en: '48V hub motor with 75 Nm and a torque sensor. The assistance follows your pedal pressure and feels natural.' } },
+        { k: '648 Wh', t: { da: 'Op til 120 km', en: 'Up to 120 km' },
+          d: { da: '48V 13,5Ah-batteri med 21700-celler, integreret i stellet. Op til 120 km i PAS 1.', en: '48V 13.5Ah battery with 21700 cells, built into the frame. Up to 120 km in PAS 1.' } },
+        { k: '180 mm', t: { da: 'Hydrauliske bremser', en: 'Hydraulic brakes' },
+          d: { da: 'Hydrauliske skivebremser med dobbeltstempel og 180 mm skiver for og bag.', en: 'Dual-piston hydraulic disc brakes with 180 mm rotors front and rear.' } },
+        { k: '3,5"', t: { da: 'Farvedisplay og app', en: 'Colour display and app' },
+          d: { da: 'Centralt farvedisplay med Bluetooth. Styr cyklen fra ENGWE-appen på telefonen.', en: 'Centre-mounted colour display with Bluetooth. Control the bike from the ENGWE app on your phone.' } },
+        { k: 'IPX7', t: { da: 'Bygget til regn', en: 'Built for rain' },
+          d: { da: 'Vandtætte kabler (IPX7), display og lys (IPX6) og motor, controller og batteri (IPX5).', en: 'Waterproof cables (IPX7), display and lights (IPX6), and motor, controller and battery (IPX5).' } },
+        { k: { da: 'Foldbar', en: 'Folding' }, t: { da: 'Lav indstigning', en: 'Low step-through' },
+          d: { da: 'Foldbart stel i magnesiumlegering med lav indstigning og affjedret forgaffel med lockout.', en: 'Folding magnesium-alloy frame with a low step-through and a suspension fork with lockout.' } }
+      ],
+      description: {
+        da: [
+          'ENGWE EP-2 3.0 Boost er tredje generation af den populære EP-2. Stellet i magnesiumlegering har lav indstigning og kan foldes, og batteriet er bygget ind i stellet.',
+          'Navmotoren giver 75 Nm, og momentsensoren gør assistancen jævn og naturlig. Batteriet på 648 Wh giver op til 120 km i PAS 1. Hydrauliske skivebremser (180 mm), Shimano 7 gear, 20 × 4,0" dæk med punkteringsbeskyttelse og et 3,5" farvedisplay med app gør den til en komplet hverdagscykel. Den er CE-certificeret efter EN 15194 af TÜV.'
+        ],
+        en: [
+          'The ENGWE EP-2 3.0 Boost is the third generation of the popular EP-2. The magnesium-alloy frame has a low step-through and folds, and the battery is built into the frame.',
+          'The hub motor delivers 75 Nm, and the torque sensor keeps the assistance smooth and natural. The 648 Wh battery gives up to 120 km in PAS 1. Hydraulic disc brakes (180 mm), Shimano 7-speed, 20 × 4.0" puncture-protected tyres and a 3.5" colour display with an app make it a complete everyday bike. It is CE certified to EN 15194 by TÜV.'
+        ]
+      },
+      specs: [
+        { g: { da: 'Motor og batteri', en: 'Motor and battery' }, rows: [
+          [{ da: 'Motor', en: 'Motor' }, { da: '48V navmotor', en: '48V hub motor' }],
+          [{ da: 'Moment', en: 'Torque' }, '75 Nm'],
+          [{ da: 'Sensor', en: 'Sensor' }, { da: 'Momentsensor', en: 'Torque sensor' }],
+          [{ da: 'Pedalassistance', en: 'Pedal assist' }, { da: '5 niveauer', en: '5 levels' }],
+          [{ da: 'Batteri', en: 'Battery' }, { da: '48V 13,5Ah (648 Wh), 21700-celler med BMS, integreret i stellet', en: '48V 13.5Ah (648 Wh), 21700 cells with BMS, built into the frame' }],
+          [{ da: 'Rækkevidde', en: 'Range' }, { da: '120 km (PAS 1) · 100 km (PAS 3) · 80 km (PAS 5)', en: '120 km (PAS 1) · 100 km (PAS 3) · 80 km (PAS 5)' }],
+          [{ da: 'Oplader', en: 'Charger' }, { da: '54,6V 4A', en: '54.6V 4A' }],
+          [{ da: 'Display og app', en: 'Display and app' }, { da: '3,5" LCD-farvedisplay med Bluetooth · ENGWE-app', en: '3.5" colour LCD with Bluetooth · ENGWE app' }],
+          [{ da: 'Lys', en: 'Lights' }, { da: 'Forlygte 30 lux med horn · baglygte med bremselys', en: '30 lux headlight with horn · tail light with brake light' }]
+        ] },
+        { g: { da: 'Stel og komponenter', en: 'Frame and components' }, rows: [
+          [{ da: 'Stel', en: 'Frame' }, { da: 'Foldbart, lav indstigning, magnesiumlegering', en: 'Folding, step-through, magnesium alloy' }],
+          [{ da: 'Affjedring', en: 'Suspension' }, { da: 'Hydraulisk forgaffel med lockout, 50 mm vandring', en: 'Hydraulic fork with lockout, 50 mm travel' }],
+          [{ da: 'Dæk', en: 'Tyres' }, { da: '20 × 4,0" med 3 mm punkteringsbeskyttelse', en: '20 × 4.0" with 3 mm puncture protection' }],
+          [{ da: 'Gear', en: 'Gears' }, { da: 'Shimano Tourney 7 gear (14–28T)', en: 'Shimano Tourney 7-speed (14–28T)' }],
+          [{ da: 'Bremser', en: 'Brakes' }, { da: 'Hydrauliske skivebremser, dobbeltstempel, 180 mm for og bag', en: 'Hydraulic disc brakes, dual piston, 180 mm front and rear' }],
+          [{ da: 'Vandtæthed', en: 'Water resistance' }, { da: 'Kabler IPX7 · display og lys IPX6 · motor og batteri IPX5', en: 'Cables IPX7 · display and lights IPX6 · motor and battery IPX5' }],
+          [{ da: 'Certificering', en: 'Certification' }, { da: 'CE, EN 15194 (TÜV)', en: 'CE, EN 15194 (TÜV)' }]
+        ] },
+        { g: { da: 'Mål og vægt', en: 'Size and weight' }, rows: [
+          [{ da: 'Vægt', en: 'Weight' }, { da: '32,3 kg', en: '32.3 kg' }],
+          [{ da: 'Bruttovægt (emballeret)', en: 'Gross weight (boxed)' }, { da: 'Ca. 40,3 kg', en: 'Approx. 40.3 kg' }],
+          [{ da: 'Maks. belastning', en: 'Max. load' }, '150 kg'],
+          [{ da: 'Rytterhøjde', en: 'Rider height' }, '165–190 cm'],
+          [{ da: 'Farver', en: 'Colours' }, { da: 'Skovgrøn, sort', en: 'Forest green, black' }]
+        ] }
+      ],
+      inBox: null,
+      data: { motorW: 250, torque: 75, batteryWh: 648, rangeKm: 120, weightKg: 32.3, maxLoadKg: 150, wheelIn: 20, tyreIn: 4.0, gears: 7, chargeH: null, riderCm: [165, 190], fold: true, suspension: 'front', brakes: 'hydraulic' },
+      compare: {
+        motor: '250W · 75 Nm', battery: '648 Wh', range: { da: 'op til 120 km', en: 'up to 120 km' },
+        weight: '32,3 kg', tyres: '20 × 4,0"', suspension: { da: 'Forgaffel', en: 'Front fork' }, fold: true,
+        brakes: { da: 'Hydr. skive', en: 'Hydr. disc' }, gears: 'Shimano 7', sensor: { da: 'Moment', en: 'Torque' }
+      },
+      source: 'https://engwe.com/da/products/engwe-ep-2-3-0-boost'
+    },
+
+    /* ───────────────────────────── ENGWE M1 ───────────────────────────── */
+    {
+      slug: 'engwe-m1',
+      brand: 'ENGWE',
+      name: 'ENGWE M1',
+      model: 'M1',
+      category: 'moped',
+      stock: 10,
+      stage: '4 / 5',
+      cardScale: 1.12,
+      menuScale: 1.45,
+      cardImages: ['01', '03'],
+      prices: { EUR: 1199, DKK: 8999, SEK: 13499, PLN: 5299, USD: 1299 },
+      campaignPrices: { EUR: 1099, DKK: 8199, SEK: 12299, PLN: 4899, USD: 1199 },
+      tagline: {
+        da: 'Motorcykel-look med blinklys, langt sæde og op til 170 km med to batterier.',
+        en: 'Motorbike looks with indicators, a long seat and up to 170 km with two batteries.'
+      },
+      cardSpecs: { da: '65 Nm · blinklys · op til 170 km', en: '65 Nm · indicators · up to 170 km' },
+      keySpecs: [
+        { v: '65 Nm', l: { da: 'Moment', en: 'Torque' } },
+        { v: '170 km', l: { da: 'Maks. rækkevidde*', en: 'Max. range*' } },
+        { v: '20 × 4,0"', l: { da: 'Fatbike-dæk', en: 'Fat tyres' } },
+        { v: '39,5 kg', l: { da: 'Vægt', en: 'Weight' } }
+      ],
+      keyNote: {
+        da: '*Med dobbelt batteri i PAS 1, rytter på 75 kg uden anden last. Enkelt batteri: op til 90 km.',
+        en: '*With dual battery in PAS 1, 75 kg rider and no other load. Single battery: up to 90 km.'
+      },
+      options: [
+        {
+          id: 'color', label: { da: 'Farve', en: 'Colour' },
+          values: [
+            { id: 'navy', label: { da: 'Marineblå', en: 'Navy Blue' }, swatch: '#243A7A' },
+            { id: 'black', label: { da: 'Sort', en: 'Black' }, swatch: '#1B1B1B' },
+            { id: 'yellow', label: { da: 'Gul', en: 'Yellow' }, swatch: '#DCD49A' }
+          ]
+        },
+        {
+          id: 'battery', label: { da: 'Batteri', en: 'Battery' },
+          values: [
+            { id: 'single', label: { da: 'Enkelt · 48V 15,6Ah', en: 'Single · 48V 15.6Ah' }, note: { da: 'Op til 90 km', en: 'Up to 90 km' } },
+            { id: 'dual', label: { da: 'Dobbelt · 48V 15,6Ah + 13Ah', en: 'Dual · 48V 15.6Ah + 13Ah' }, note: { da: 'Op til 170 km', en: 'Up to 170 km' },
+              prices: { EUR: 1399, DKK: 10499, SEK: 15699, PLN: 6199, USD: 1499 },
+              campaignPrices: { EUR: 1299, DKK: 9699, SEK: 14599, PLN: 5799, USD: 1399 } }
+          ]
+        }
+      ],
+      images: imgs(['01:s:navy', '02:l', '03:s:navy', '04:s:navy', '05:s:navy', '06:s:navy', '07:s:navy', '08:s:navy', '09:s:navy', '10:d',
+        '11:s:black', '12:s:black', '13:s:black', '14:s:black', '15:s:black', '16:s:black',
+        '17:s:yellow', '18:s:yellow', '19:s:yellow', '20:s:yellow', '21:s:yellow', '22:s:yellow']),
+      highlights: [
+        { k: '65 Nm', t: { da: 'Stærk og EU-lovlig', en: 'Strong and EU-legal' },
+          d: { da: 'Børsteløs 48V 250W-motor med 65 Nm. Hjælper op til 25 km/t, som EU-reglerne kræver.', en: 'Brushless 48V 250W motor with 65 Nm. Assists up to 25 km/h, as EU rules require.' } },
+        { k: '170 km', t: { da: 'Vælg din rækkevidde', en: 'Choose your range' },
+          d: { da: 'Ét 48V 15,6Ah-batteri giver op til 90 km. Med det ekstra 13Ah-batteri når du op til 170 km i PAS 1.', en: 'One 48V 15.6Ah battery gives up to 90 km. Add the extra 13Ah battery and you reach up to 170 km in PAS 1.' } },
+        { k: { da: 'Blinklys', en: 'Indicators' }, t: { da: 'Lys hele vejen rundt', en: 'Lights all round' },
+          d: { da: 'For- og baglygte, bremselys og blinklys, så andre i trafikken kan se, hvad du gør.', en: 'Front and rear lights, a brake light and indicators, so others in traffic can see what you are doing.' } },
+        { k: { da: 'Hydraulisk', en: 'Hydraulic' }, t: { da: 'Skivebremser', en: 'Disc brakes' },
+          d: { da: 'Hydrauliske skivebremser (160 mm) bremser kraftigt med et let tryk.', en: 'Hydraulic disc brakes (160 mm) stop hard with a light pull.' } },
+        { k: { da: 'For + bag', en: 'Front + rear' }, t: { da: 'Fuld affjedring', en: 'Full suspension' },
+          d: { da: 'Affjedring for og bag og 20 × 4,0" fatbike-dæk tager brosten, grus og kantsten.', en: 'Suspension front and rear and 20 × 4.0" fat tyres take cobbles, gravel and kerbs.' } },
+        { k: { da: 'Farve-LCD', en: 'Colour LCD' }, t: { da: 'Langt sæde, klart display', en: 'Long seat, clear display' },
+          d: { da: 'Det lange, polstrede sæde giver plads til at sidde, som du vil, og farvedisplayet viser fart, batteri og niveau.', en: 'The long padded seat lets you sit the way you like, and the colour display shows speed, battery and level.' } }
+      ],
+      description: {
+        da: [
+          'ENGWE M1 er bygget som en lille motorcykel: rundt forlys, langt sæde, blinklys og et lavt stel i 6061-aluminium. Den er lavet efter de europæiske regler, så motoren yder 250W og hjælper op til 25 km/t.',
+          'Motoren giver 65 Nm, og med fuld affjedring, 20 × 4,0" fatbike-dæk og hydrauliske skivebremser kører den trygt på både asfalt og grus. Vælg ét 48V 15,6Ah-batteri med op til 90 km, eller to batterier med op til 170 km i PAS 1. Shimano 7 gear og et farve-LCD-display hører med.'
+        ],
+        en: [
+          'The ENGWE M1 is built like a small motorbike: a round headlight, a long seat, indicators and a low 6061 aluminium frame. It is made to European rules, so the motor is rated at 250W and assists up to 25 km/h.',
+          'The motor delivers 65 Nm, and with full suspension, 20 × 4.0" fat tyres and hydraulic disc brakes it rides confidently on tarmac and gravel. Choose one 48V 15.6Ah battery with up to 90 km, or two batteries with up to 170 km in PAS 1. Shimano 7-speed and a colour LCD come as standard.'
+        ]
+      },
+      specs: [
+        { g: { da: 'Motor og batteri', en: 'Motor and battery' }, rows: [
+          [{ da: 'Motor', en: 'Motor' }, { da: '48V 250W børsteløs', en: '48V 250W brushless' }],
+          [{ da: 'Moment', en: 'Torque' }, '65 Nm'],
+          [{ da: 'Sensor', en: 'Sensor' }, { da: 'Hastighedssensor', en: 'Speed sensor' }],
+          [{ da: 'Topfart (assistance)', en: 'Top assisted speed' }, { da: '25 km/t', en: '25 km/h' }],
+          [{ da: 'Batteri', en: 'Battery' }, { da: '48V 15,6Ah lithium-ion (dobbelt: + 48V 13Ah)', en: '48V 15.6Ah lithium-ion (dual: + 48V 13Ah)' }],
+          [{ da: 'Rækkevidde', en: 'Range' }, { da: 'Op til 90 km / 170 km med dobbelt batteri (PAS 1, rytter 75 kg)', en: 'Up to 90 km / 170 km with dual battery (PAS 1, 75 kg rider)' }],
+          [{ da: 'Opladningstid', en: 'Charging time' }, { da: 'Ca. 6–8 timer', en: 'Approx. 6–8 hours' }],
+          [{ da: 'Display', en: 'Display' }, { da: 'LCD-farvedisplay', en: 'Colour LCD' }],
+          [{ da: 'Lys', en: 'Lights' }, { da: 'For- og baglygte, bremselys og blinklys', en: 'Front and rear lights, brake light and indicators' }]
+        ] },
+        { g: { da: 'Stel og komponenter', en: 'Frame and components' }, rows: [
+          [{ da: 'Stel', en: 'Frame' }, { da: '6061 aluminium', en: '6061 aluminium' }],
+          [{ da: 'Affjedring', en: 'Suspension' }, { da: 'Fuld affjedring (for og bag)', en: 'Full suspension (front and rear)' }],
+          [{ da: 'Dæk', en: 'Tyres' }, { da: '20 × 4,0" fatbike', en: '20 × 4.0" fat tyres' }],
+          [{ da: 'Gear', en: 'Gears' }, { da: 'Shimano 7 gear', en: 'Shimano 7-speed' }],
+          [{ da: 'Bremser', en: 'Brakes' }, { da: 'Hydrauliske skivebremser 160 mm', en: 'Hydraulic disc brakes 160 mm' }],
+          [{ da: 'Sæde', en: 'Seat' }, { da: 'Langt, polstret dobbeltsæde', en: 'Long padded twin seat' }]
+        ] },
+        { g: { da: 'Mål og vægt', en: 'Size and weight' }, rows: [
+          [{ da: 'Vægt', en: 'Weight' }, { da: '39,5 kg (enkelt) / 43 kg (dobbelt)', en: '39.5 kg (single) / 43 kg (dual)' }],
+          [{ da: 'Bruttovægt (emballeret)', en: 'Gross weight (boxed)' }, { da: '49 kg (enkelt) / 53 kg (dobbelt)', en: '49 kg (single) / 53 kg (dual)' }],
+          [{ da: 'Farver', en: 'Colours' }, { da: 'Marineblå, sort, gul', en: 'Navy blue, black, yellow' }]
+        ] }
+      ],
+      inBox: null,
+      data: { motorW: 250, torque: 65, batteryWh: 748.8, batteryWhMax: 1372.8, rangeKm: 90, rangeKmMax: 170, weightKg: 39.5, maxLoadKg: null, wheelIn: 20, tyreIn: 4.0, gears: 7, chargeH: 7, riderCm: null, fold: false, suspension: 'full', brakes: 'hydraulic' },
+      compare: {
+        motor: '250W · 65 Nm', battery: { da: '749 / 1373 Wh', en: '749 / 1373 Wh' }, range: { da: '90 / 170 km', en: '90 / 170 km' },
+        weight: '39,5 kg', tyres: '20 × 4,0"', suspension: { da: 'Fuld', en: 'Full' }, fold: false,
+        brakes: { da: 'Hydr. skive', en: 'Hydr. disc' }, gears: 'Shimano 7', sensor: { da: 'Hastighed', en: 'Speed' }
+      },
+      source: 'https://engwe.com/da/products/engwe-m1'
+    },
+
     /* ─────────────────────────────── Fiido X ─────────────────────────────── */
     {
       slug: 'fiido-x',
@@ -354,6 +662,7 @@
       stock: 10,
       stage: '1 / 1',
       cardScale: 0.94,
+      menuScale: 0.96,
       cardImages: ['01', '03'],
       prices: { EUR: 1599, DKK: 11999, SEK: 17999, PLN: 7099, USD: 1699 },
       campaignPrices: { EUR: 1499, DKK: 11199, SEK: 16799, PLN: 6699, USD: 1599 },
@@ -436,6 +745,95 @@
       source: 'https://eu.fiido.com/products/fiido-x-folding-electric-bike'
     },
 
+    /* ─────────────────────────── Fiido M1 Pro ─────────────────────────── */
+    {
+      slug: 'fiido-m1-pro',
+      brand: 'Fiido',
+      name: 'Fiido M1 Pro',
+      model: 'M1 Pro',
+      category: 'folding',
+      stock: 10,
+      stage: '1 / 1',
+      cardScale: 0.94,
+      menuScale: 1.12,
+      cardImages: ['01', '03'],
+      prices: { EUR: 1199, DKK: 8999, SEK: 13499, PLN: 5299, USD: 1299 },
+      campaignPrices: { EUR: 1099, DKK: 8199, SEK: 12299, PLN: 4899, USD: 1199 },
+      tagline: {
+        da: 'Foldbar fatbike med fuld affjedring, momentsensor og kun 26,8 kg.',
+        en: 'Folding fat bike with full suspension, a torque sensor and only 26.8 kg.'
+      },
+      cardSpecs: { da: '26,8 kg · momentsensor · op til 88 km', en: '26.8 kg · torque sensor · up to 88 km' },
+      keySpecs: [
+        { v: '26,8 kg', l: { da: 'Inkl. batteri', en: 'Incl. battery' } },
+        { v: '88 km', l: { da: 'Maks. rækkevidde*', en: 'Max. range*' } },
+        { v: '50 Nm', l: { da: 'Moment', en: 'Torque' } },
+        { v: 'IP54', l: { da: 'Vandtæt', en: 'Water resistant' } }
+      ],
+      keyNote: { da: '*Ifølge Fiido. Rækkevidden afhænger af vægt, terræn, vind og temperatur.', en: '*According to Fiido. Range depends on weight, terrain, wind and temperature.' },
+      options: [],
+      images: imgs(['01:s', '02:l', '03:s', '04:s', '05:l', '06:l', '07:d', '08:d', '09:d', '10:i']),
+      highlights: [
+        { k: '26,8 kg', t: { da: 'Let til en fatbike', en: 'Light for a fat bike' },
+          d: { da: 'Kun 26,8 kg med batteri og 23,7 kg uden. Den er til at løfte op i bilen eller ned ad trappen.', en: 'Only 26.8 kg with the battery and 23.7 kg without. Easy to lift into a car or down the stairs.' } },
+        { k: { da: 'Momentsensor', en: 'Torque sensor' }, t: { da: 'Naturlig assistance', en: 'Natural assistance' },
+          d: { da: '250W-motor med 50 Nm, der følger dit pedaltryk. Den vedligeholdelsesfri nav-konstruktion har ingen eger, der kan knække.', en: '250W motor with 50 Nm that follows your pedal pressure. The maintenance-free hub design has no spokes to break.' } },
+        { k: '556,8 Wh', t: { da: 'Aftageligt batteri', en: 'Removable battery' },
+          d: { da: 'Tag batteriet med ind og lad det op. Det rækker op til 88 km ifølge Fiido.', en: 'Take the battery inside to charge. It gives up to 88 km according to Fiido.' } },
+        { k: { da: 'For + bag', en: 'Front + rear' }, t: { da: 'Fuld affjedring', en: 'Full suspension' },
+          d: { da: 'Forgaffel med 80 mm vandring og bagdæmper, plus 20 × 4,0" fatbike-dæk til grus, sand og sne.', en: 'Front fork with 80 mm of travel and a rear shock, plus 20 × 4.0" fat tyres for gravel, sand and snow.' } },
+        { k: { da: 'Hydraulisk', en: 'Hydraulic' }, t: { da: 'Skivebremser', en: 'Disc brakes' },
+          d: { da: 'Hydrauliske skivebremser stopper præcist og sikkert, også med fuld last.', en: 'Hydraulic disc brakes stop precisely and safely, even fully loaded.' } },
+        { k: 'IP54', t: { da: 'Til dansk vejr', en: 'Made for wet weather' },
+          d: { da: 'Hele cyklen er IP54-klassificeret, og den er certificeret efter EN 15194.', en: 'The whole bike is rated IP54, and it is certified to EN 15194.' } }
+      ],
+      description: {
+        da: [
+          'Fiido M1 Pro er en foldbar fatbike, der vejer langt mindre, end den ser ud til. Med batteri vejer den 26,8 kg, og stellet kan foldes, så den passer i bagagerummet.',
+          'Motoren på 250W giver 50 Nm og styres af en momentsensor, så assistancen føles naturlig. Det aftagelige batteri på 556,8 Wh giver op til 88 km. Forgaffel med 80 mm vandring, bagdæmper, 20 × 4,0" dæk, 7 gear og hydrauliske skivebremser gør den klar til både by og terræn. Hele cyklen er IP54-klassificeret og certificeret efter EN 15194.'
+        ],
+        en: [
+          'The Fiido M1 Pro is a folding fat bike that weighs far less than it looks. With the battery it weighs 26.8 kg, and the frame folds so it fits in a car boot.',
+          'The 250W motor delivers 50 Nm and is controlled by a torque sensor, so the assistance feels natural. The removable 556.8 Wh battery gives up to 88 km. A fork with 80 mm of travel, a rear shock, 20 × 4.0" tyres, 7 gears and hydraulic disc brakes make it ready for town and trail. The whole bike is rated IP54 and certified to EN 15194.'
+        ]
+      },
+      specs: [
+        { g: { da: 'Motor og batteri', en: 'Motor and battery' }, rows: [
+          [{ da: 'Motor', en: 'Motor' }, { da: '250W navmotor', en: '250W hub motor' }],
+          [{ da: 'Moment', en: 'Torque' }, '50 Nm'],
+          [{ da: 'Sensor', en: 'Sensor' }, { da: 'Momentsensor', en: 'Torque sensor' }],
+          [{ da: 'Batteri', en: 'Battery' }, { da: '556,8 Wh, aftageligt', en: '556.8 Wh, removable' }],
+          [{ da: 'Rækkevidde', en: 'Range' }, { da: 'Op til 88 km (ifølge Fiido)', en: 'Up to 88 km (according to Fiido)' }]
+        ] },
+        { g: { da: 'Stel og komponenter', en: 'Frame and components' }, rows: [
+          [{ da: 'Stel', en: 'Frame' }, { da: 'Foldbart', en: 'Folding' }],
+          [{ da: 'Affjedring', en: 'Suspension' }, { da: 'Forgaffel med 80 mm vandring og bagdæmper', en: 'Front fork with 80 mm travel and rear shock' }],
+          [{ da: 'Dæk', en: 'Tyres' }, { da: '20 × 4,0" fatbike', en: '20 × 4.0" fat tyres' }],
+          [{ da: 'Gear', en: 'Gears' }, { da: '7 gear', en: '7-speed' }],
+          [{ da: 'Bremser', en: 'Brakes' }, { da: 'Hydrauliske skivebremser', en: 'Hydraulic disc brakes' }],
+          [{ da: 'Vandtæthed', en: 'Water resistance' }, { da: 'IP54 (hele cyklen)', en: 'IP54 (whole bike)' }],
+          [{ da: 'Certificering', en: 'Certification' }, 'EN 15194 · CE · UN38.3'],
+          [{ da: 'Udgave', en: 'Version' }, { da: 'Classic eller New (med bagagebærer og baglygte). Fiido leverer én af dem.', en: 'Classic or New (with rear rack and tail light). Fiido supplies one of them.' }]
+        ] },
+        { g: { da: 'Mål og vægt', en: 'Size and weight' }, rows: [
+          [{ da: 'Vægt', en: 'Weight' }, { da: '26,8 kg med batteri · 23,7 kg uden', en: '26.8 kg with battery · 23.7 kg without' }],
+          [{ da: 'Maks. belastning', en: 'Max. load' }, '120 kg'],
+          [{ da: 'Rytterhøjde', en: 'Rider height' }, '155–200 cm']
+        ] }
+      ],
+      inBox: {
+        da: ['Fiido M1 Pro', 'Forlygte', 'Skærm', 'Støtteben', 'Oplader', 'Lynkobling til forhjulet', 'Nøgler', 'Gaffelnøgle og unbrakonøgle', 'Bagreflektor', 'Brugsmanual'],
+        en: ['Fiido M1 Pro', 'Headlight', 'Fender', 'Kickstand', 'Charger', 'Front wheel quick release', 'Keys', 'Open spanner and Allen key', 'Rear reflector', 'User manual']
+      },
+      data: { motorW: 250, torque: 50, batteryWh: 556.8, rangeKm: 88, weightKg: 26.8, maxLoadKg: 120, wheelIn: 20, tyreIn: 4.0, gears: 7, chargeH: null, riderCm: [155, 200], fold: true, suspension: 'full', brakes: 'hydraulic' },
+      compare: {
+        motor: '250W · 50 Nm', battery: '556,8 Wh', range: { da: 'op til 88 km', en: 'up to 88 km' },
+        weight: '26,8 kg', tyres: '20 × 4,0"', suspension: { da: 'Fuld', en: 'Full' }, fold: true,
+        brakes: { da: 'Hydr. skive', en: 'Hydr. disc' }, gears: '7', sensor: { da: 'Moment', en: 'Torque' }
+      },
+      source: 'https://eu.fiido.com/products/fiido-m1-pro-fat-tire-electric-bike'
+    },
+
     /* ─────────────────────────── Himiway D5 2.0 ─────────────────────────── */
     {
       slug: 'himiway-d5-2',
@@ -446,6 +844,7 @@
       stock: 10,
       stage: '4 / 3',
       cardScale: 1,
+      menuScale: 0.89,
       cardImages: ['01', '02'],
       prices: { EUR: 2599, DKK: 19399, SEK: 29199, PLN: 11599, USD: 2799 },
       campaignPrices: { EUR: 2499, DKK: 18699, SEK: 28099, PLN: 11099, USD: 2699 },
@@ -538,6 +937,95 @@
         brakes: { da: 'Hydr. skive', en: 'Hydr. disc' }, gears: 'Shimano 8', sensor: { da: 'Moment/kadence', en: 'Torque/cadence' }
       },
       source: 'https://himiwaybike.de/products/himiway-d5'
+    },
+
+    /* ─────────────────────────── Himiway D7 ─────────────────────────── */
+    {
+      slug: 'himiway-d7',
+      brand: 'Himiway',
+      name: 'Himiway D7',
+      model: 'D7 · Cobra',
+      category: 'allterrain',
+      stock: 10,
+      stage: '4 / 3',
+      cardScale: 1,
+      menuScale: 0.96,
+      cardImages: ['01', '03'],
+      prices: { EUR: 3099, DKK: 23199, SEK: 34799, PLN: 13799, USD: 3349 },
+      campaignPrices: { EUR: 2999, DKK: 22399, SEK: 33699, PLN: 13299, USD: 3249 },
+      tagline: {
+        da: 'Fuldaffjedret fatbike til skov, sne og sand. 86 Nm, 960 Wh og 26 × 4,5" dæk.',
+        en: 'Full-suspension fat bike for forest, snow and sand. 86 Nm, 960 Wh and 26 × 4.5" tyres.'
+      },
+      cardSpecs: { da: '86 Nm · 960 Wh · op til 125 km', en: '86 Nm · 960 Wh · up to 125 km' },
+      keySpecs: [
+        { v: '86 Nm', l: { da: 'Moment', en: 'Torque' } },
+        { v: '125 km', l: { da: 'Maks. rækkevidde*', en: 'Max. range*' } },
+        { v: '960 Wh', l: { da: 'Samsung/LG-batteri', en: 'Samsung/LG battery' } },
+        { v: '181 kg', l: { da: 'Maks. belastning', en: 'Max. load' } }
+      ],
+      keyNote: { da: '*Himiway oplyser 95–125 km med pedalassistance. Rækkevidden afhænger af vægt, terræn, vind og temperatur.', en: '*Himiway states 95–125 km with pedal assist. Range depends on weight, terrain, wind and temperature.' },
+      options: [],
+      images: imgs(['01:s', '02:l', '03:s', '04:s', '05:s', '06:l', '07:l']),
+      highlights: [
+        { k: '86 Nm', t: { da: 'Kraft til terræn', en: 'Power for the rough stuff' },
+          d: { da: 'Børsteløs 250W-gearnavmotor med 86 Nm og FOC-styring. Den trækker roligt op ad stejle skovstier.', en: 'Brushless 250W geared hub motor with 86 Nm and FOC control. It pulls steadily up steep forest trails.' } },
+        { k: { da: 'Firleddet', en: 'Four-bar' }, t: { da: 'Fuld affjedring', en: 'Full suspension' },
+          d: { da: 'Firleddet bagaffjedring med DNM-dæmper og en affjedret forgaffel med lockout og returdæmpning.', en: 'Four-bar linkage rear suspension with a DNM shock, and a suspension fork with lockout and rebound adjustment.' } },
+        { k: '960 Wh', t: { da: 'Op til 125 km', en: 'Up to 125 km' },
+          d: { da: '48V 20Ah-batteri med Samsung/LG-celler. Det beholder 80 % af kapaciteten efter 1000 opladninger.', en: '48V 20Ah battery with Samsung/LG cells. It keeps 80% of its capacity after 1000 charges.' } },
+        { k: '26 × 4,5"', t: { da: 'Superbrede dæk', en: 'Extra-wide tyres' },
+          d: { da: 'Kenda-dæk i 26 × 4,5" med reflekterende sider. De flyder oven på sne, sand og mudder.', en: 'Kenda 26 × 4.5" tyres with reflective sidewalls. They float over snow, sand and mud.' } },
+        { k: { da: 'Momentsensor', en: 'Torque sensor' }, t: { da: 'Naturlig assistance', en: 'Natural assistance' },
+          d: { da: 'Moment-, hastigheds- og bremsesensor giver jævn kraft, der følger dit pedaltryk.', en: 'Torque, speed and brake sensors give smooth power that follows your pedal pressure.' } },
+        { k: '181 kg', t: { da: 'Bærer meget', en: 'Carries a lot' },
+          d: { da: 'Maks. belastning på 181 kg, Shimano Acera 8 gear og hydrauliske Tektro-bremser.', en: 'Max. load of 181 kg, Shimano Acera 8-speed and Tektro hydraulic brakes.' } }
+      ],
+      description: {
+        da: [
+          'Himiway D7 (tidligere kendt som Cobra) er en fuldaffjedret fatbike til steder, hvor almindelige cykler giver op: skovstier, sne, sand og mudder. Himiway kalder den en jagtcykel, fordi den kører stille og kan bære meget udstyr.',
+          'Motoren yder 250W med 86 Nm, og momentsensoren gør kraften jævn. Batteriet på 960 Wh med Samsung/LG-celler giver 95–125 km. Firleddet bagaffjedring, affjedret forgaffel, 26 × 4,5" Kenda-dæk, Shimano Acera 8 gear og hydrauliske Tektro-bremser er bygget til hårdt terræn. Den bærer op til 181 kg.'
+        ],
+        en: [
+          'The Himiway D7 (formerly known as the Cobra) is a full-suspension fat bike for places where normal bikes give up: forest trails, snow, sand and mud. Himiway calls it a hunting bike because it rides quietly and carries a lot of gear.',
+          'The motor is rated at 250W with 86 Nm, and the torque sensor keeps the power smooth. The 960 Wh battery with Samsung/LG cells gives 95–125 km. Four-bar rear suspension, a suspension fork, 26 × 4.5" Kenda tyres, Shimano Acera 8-speed and Tektro hydraulic brakes are built for rough ground. It carries up to 181 kg.'
+        ]
+      },
+      specs: [
+        { g: { da: 'Motor og batteri', en: 'Motor and battery' }, rows: [
+          [{ da: 'Motor', en: 'Motor' }, { da: '48V 250W børsteløs gearnavmotor (FOC)', en: '48V 250W brushless geared hub motor (FOC)' }],
+          [{ da: 'Moment', en: 'Torque' }, '86 Nm'],
+          [{ da: 'Sensor', en: 'Sensor' }, { da: 'Moment-, hastigheds- og bremsesensor', en: 'Torque, speed and brake sensors' }],
+          [{ da: 'Batteri', en: 'Battery' }, { da: '48V 20Ah (960 Wh), Samsung/LG-celler', en: '48V 20Ah (960 Wh), Samsung/LG cells' }],
+          [{ da: 'Rækkevidde', en: 'Range' }, { da: '95–125 km med pedalassistance', en: '95–125 km with pedal assist' }],
+          [{ da: 'Oplader', en: 'Charger' }, '3 A'],
+          [{ da: 'Display', en: 'Display' }, { da: 'LCD med USB-opladning', en: 'LCD with USB charging' }],
+          [{ da: 'Lys', en: 'Lights' }, { da: '48V LED-forlygte og baglygte', en: '48V LED headlight and tail light' }]
+        ] },
+        { g: { da: 'Stel og komponenter', en: 'Frame and components' }, rows: [
+          [{ da: 'Stel', en: 'Frame' }, { da: '6061 aluminium med firleddet bagaffjedring', en: '6061 aluminium with four-bar linkage rear suspension' }],
+          [{ da: 'Forgaffel', en: 'Fork' }, { da: 'Omvendt affjedret gaffel med lockout og returdæmpning', en: 'Inverted suspension fork with lockout and rebound adjustment' }],
+          [{ da: 'Bagdæmper', en: 'Rear shock' }, 'DNM A0-38RC (190 × 45 mm)'],
+          [{ da: 'Dæk', en: 'Tyres' }, { da: 'Kenda 26 × 4,5"', en: 'Kenda 26 × 4.5"' }],
+          [{ da: 'Gear', en: 'Gears' }, { da: 'Shimano Acera 8 gear (11–34T)', en: 'Shimano Acera 8-speed (11–34T)' }],
+          [{ da: 'Bremser', en: 'Brakes' }, { da: 'Hydrauliske Tektro-skivebremser', en: 'Tektro hydraulic disc brakes' }],
+          [{ da: 'Sadel', en: 'Saddle' }, 'Selle Royal']
+        ] },
+        { g: { da: 'Mål og vægt', en: 'Size and weight' }, rows: [
+          [{ da: 'Vægt', en: 'Weight' }, { da: '40 kg · ca. 35 kg uden batteri', en: '40 kg · approx. 35 kg without battery' }],
+          [{ da: 'Maks. belastning', en: 'Max. load' }, '181 kg'],
+          [{ da: 'Rytterhøjde', en: 'Rider height' }, '160–195 cm'],
+          [{ da: 'Længde · akselafstand', en: 'Length · wheelbase' }, '209,8 cm · 129,7 cm']
+        ] }
+      ],
+      inBox: null,
+      data: { motorW: 250, torque: 86, batteryWh: 960, rangeKm: 125, rangeKmMin: 95, weightKg: 40, maxLoadKg: 181, wheelIn: 26, tyreIn: 4.5, gears: 8, chargeH: null, riderCm: [160, 195], fold: false, suspension: 'full', brakes: 'hydraulic' },
+      compare: {
+        motor: '250W · 86 Nm', battery: '960 Wh', range: { da: '95–125 km', en: '95–125 km' },
+        weight: '40 kg', tyres: '26 × 4,5"', suspension: { da: 'Fuld', en: 'Full' }, fold: false,
+        brakes: { da: 'Hydr. skive', en: 'Hydr. disc' }, gears: 'Shimano 8', sensor: { da: 'Moment', en: 'Torque' }
+      },
+      source: 'https://himiwaybike.de/products/himiway-elektrisches-mountain-bike'
     }
   ];
 

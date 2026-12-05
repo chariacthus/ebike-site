@@ -1,6 +1,6 @@
 # Trekon — trekonbikes.eu
 
-Web shop for Trekon, a Danish e-bike shop selling five EU models from ENGWE, Fiido and Himiway.
+Web shop for Trekon, a Danish e-bike shop selling ten EU models from ENGWE, Fiido and Himiway.
 
 Plain HTML, CSS and JavaScript, with no build step and no framework. It is hosted on **Vercel**. Three small server functions in `api/` handle payment (Stripe), order emails and the forms (Resend).
 
@@ -128,7 +128,7 @@ Until Resend is set up, the contact and newsletter forms offer the visitor an em
 
 ## Reviews
 
-The 66 reviews from the previous shop are in **`assets/js/reviews.js`**: the original English text, the Danish translation, the star rating and the model. Every review is shown, including the low ones. The site explains how reviews are collected (required by the EU Omnibus rules). Only add reviews from real, verified buyers.
+The 66 reviews from the previous shop are in **`assets/js/reviews.js`**: the original English text, the Danish translation, the star rating and the model. Every review is shown, including the low ones. The site explains how reviews are collected (required by the EU Omnibus rules). Only add reviews from real, verified buyers. The five newest bikes (Engine X, EP-2 3.0 Boost, M1, Fiido M1 Pro, Himiway D7) have no reviews yet; their pages simply leave the reviews section out, and the comparison table says "Ingen anmeldelser endnu", until real ones are added.
 
 ---
 
@@ -153,7 +153,8 @@ Product photos come from the manufacturers' official websites (ENGWE, Fiido, Him
 ```
 index.html               Front page
 elcykler.html            All bikes
-cykel.html?m=<model>     Product page (engwe-m20, engwe-engine-pro-2, engwe-ep-2-boost, fiido-x, himiway-d5-2)
+<model>.html             One page per bike (engwe-m20, engwe-engine-pro-2, engwe-ep-2-boost, engwe-engine-x,
+                         engwe-ep-2-3-boost, engwe-m1, fiido-x, fiido-m1-pro, himiway-d5-2, himiway-d7)
 anmeldelser.html         Reviews
 om-trekon.html           About
 kundeservice.html        Customer service, contact form and FAQ
@@ -168,7 +169,7 @@ assets/js/i18n*.js       Danish/English text
 assets/js/lang/*.js      Swedish/German/Polish text (not added yet: those visitors see English until it is)
 assets/js/app.js         Shared layout, cart, currency/language
 assets/js/motion.js      Moving lime lines, rolling countdown, smooth scrolling
-assets/js/pages.js       Page layouts (home hero slideshow, the five-bike scroll story, shop, product, about …)
+assets/js/pages.js       Page layouts (home hero slideshow, shop, product page with the bike display, about …)
 assets/js/checkout.js    Checkout
 assets/css/styles.css    Design
 
