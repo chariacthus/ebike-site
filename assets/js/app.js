@@ -146,14 +146,17 @@
 
   /* ───────────────────────── Bike numbers (catalog.js → data) ───────────────────────── */
   T.METRICS = {
-    rangeKm: { key: 'm.range', unit: 'km', better: 'high', get: function (p) { return p.data.rangeKmMax || p.data.rangeKm; } },
+    rangeKm: { key: 'm.range', unit: 'km', better: 'high', get: function (p) { return p.data.rangeKmMax || p.data.rangeKm; }, dual: function (p) { return !!p.data.rangeKmMax; } },
     torque: { key: 'm.torque', unit: 'Nm', better: 'high', get: function (p) { return p.data.torque; } },
-    batteryWh: { key: 'm.battery', unit: 'Wh', better: 'high', get: function (p) { return p.data.batteryWhMax || p.data.batteryWh; } },
+    batteryWh: { key: 'm.battery', unit: 'Wh', better: 'high', get: function (p) { return p.data.batteryWhMax || p.data.batteryWh; }, dual: function (p) { return !!p.data.batteryWhMax; } },
     weightKg: { key: 'm.weight', unit: 'kg', better: 'low', get: function (p) { return p.data.weightKg; } },
     maxLoadKg: { key: 'm.load', unit: 'kg', better: 'high', get: function (p) { return p.data.maxLoadKg; } },
     price: { key: 'm.price', better: 'low', get: function (p) { var pr = CAT.fromPrice(p).prices; return pr[T.state.currency] != null ? pr[T.state.currency] : pr.EUR; }, fmt: function (v) { return T.money(v); } }
   };
   T.fmtNum = function (v) { return T.num(v, v % 1 ? 1 : 0); };
+  // The M20 and M1 come with one or two batteries; where we show their top figure, we say so
+  T.isDual = function (id, p) { var m = T.METRICS[id]; return !!(m && m.dual && m.dual(p)); };
+  T.dualHTML = function (cls) { return '<small class="' + cls + '">' + T.t('m.dual') + '</small>'; };
   T.fmtMetric = function (id, v) {
     var m = T.METRICS[id];
     if (v == null) return '—';

@@ -18,7 +18,8 @@
   function sectionHead(title, text, side) {
     return '<div class="section-head reveal"><div class="section-head__title"><h2 class="h2">' + title + '</h2>' + (text ? '<p>' + text + '</p>' : '') + '</div>' + (side || '') + '</div>';
   }
-  var shipTime = function () { return T.L(CFG.shipping.deliveryTime); };
+  // "3–7 hverdage" stays on one line
+  var shipTime = function () { return T.L(CFG.shipping.deliveryTime).replace(/–/g, '–\u2060').replace(/ /g, '\u00a0'); };
   var overall = function () { return REV.stats(); };
 
   /* Filters used on home + shop */
@@ -101,7 +102,7 @@
         return '<li class="bars__row"><a class="bars__name" href="' + T.url(r.p.slug) + '"><span class="bars__img" style="--s:' + (r.p.cardScale || 1) + '"><img src="' + T.img(r.p.slug, r.p.cardImages[0], 560) + '" alt="" loading="lazy"></span>' +
           '<span><span class="bars__brand">' + T.brandLogo(r.p.brand) + '</span><span class="bars__model">' + T.esc(r.p.name) + '</span></span></a>' +
           '<span class="bars__track" title="' + T.esc(r.p.name + ': ' + val) + '"><span class="bars__fill" style="width:' + (r.v / max * 100).toFixed(1) + '%"></span></span>' +
-          '<span class="bars__val">' + val + '</span></li>';
+          '<span class="bars__val">' + val + (T.isDual(chartMetric, r.p) ? T.dualHTML('bars__dual') : '') + '</span></li>';
       }).join('') + '</ol>' +
       '<p class="chart__note">' + T.t('chart.note') + '</p>';
   }
@@ -129,8 +130,8 @@
       row(T.t('cmp.rating'), function (p) { var s = REV.productStats(p.slug); return s.count ? T.stars(s.avg) + ' <span class="small muted">' + T.num(s.avg, 1) + '</span>' : '<span class="small muted">' + T.t('rev.noneYet') + '</span>'; }) +
       row(T.t('cmp.motor'), function (p) { return c(p, 'motor'); }) +
       row(T.t('cmp.sensor'), function (p) { return c(p, 'sensor'); }) +
-      row(T.t('cmp.battery'), function (p) { return c(p, 'battery'); }) +
-      row(T.t('cmp.range'), function (p) { return c(p, 'range'); }) +
+      row(T.t('cmp.battery'), function (p) { return p.data.batteryWhMax ? T.fmtMetric('batteryWh', Math.round(p.data.batteryWh)) + '<small class="cmp__dual">' + T.fmtMetric('batteryWh', Math.round(p.data.batteryWhMax)) + ' ' + T.t('m.dual') + '</small>' : c(p, 'battery'); }) +
+      row(T.t('cmp.range'), function (p) { return p.data.rangeKmMax ? T.t('cmp.upTo', { v: T.fmtMetric('rangeKm', p.data.rangeKm) }) + '<small class="cmp__dual">' + T.t('cmp.upTo', { v: T.fmtMetric('rangeKm', p.data.rangeKmMax) }) + ' ' + T.t('m.dual') + '</small>' : c(p, 'range'); }) +
       row(T.t('cmp.weight'), function (p) { return c(p, 'weight'); }) +
       row(T.t('cmp.tyres'), function (p) { return c(p, 'tyres'); }) +
       row(T.t('cmp.suspension'), function (p) { return c(p, 'suspension'); }) +
@@ -488,7 +489,7 @@
       var dec = L.me.v % 1 && L.me.v < 1000 ? 1 : 0; // 1.372,8 Wh reads better as 1.373
       return '<div class="nums__item"><span class="nums__label">' + T.t(L.m.key) + '</span>' +
         '<span class="nums__val" aria-hidden="true"><b data-count-to="' + L.me.v + '" data-dec="' + dec + '">' + (T.reduceMotion ? T.num(L.me.v, dec) : '0') + '</b><small>' + L.m.unit + '</small></span>' +
-        '<span class="sr-only">' + T.fmtMetric(id, L.me.v) + '</span>' + numsRank(id, L) +
+        '<span class="sr-only">' + T.fmtMetric(id, L.me.v) + '</span>' + (T.isDual(id, p) ? T.dualHTML('nums__dual') : '') + numsRank(id, L) +
       '</div>';
     }).join('') + '</div>';
   }

@@ -388,7 +388,7 @@ button.dist__row[aria-pressed="true"] .dist__bar span { background: var(--ink); 
 .cmp__name { font-family: var(--f-display); font-weight: 650; font-size: 15px; letter-spacing: -.01em; }
 .cmp tbody th { font-weight: 550; color: var(--ink-3); font-size: 13px; white-space: nowrap; position: sticky; left: 0; background: var(--surface); z-index: 1; }
 .cmp td { color: var(--ink); font-variant-numeric: tabular-nums; }
-.cmp .yes { color: var(--ok); font-weight: 600; }
+.cmp .yes { color: var(--ink); font-weight: 600; }
 .cmp .no { color: var(--ink-3); }
 .cmp thead th:first-child { position: sticky; left: 0; z-index: 2; background: var(--surface); }
 .cmp thead th:first-child, .cmp tbody th { box-shadow: inset -1px 0 0 var(--line); }
@@ -822,7 +822,7 @@ html[lang="sv"] .legal-langnote, html[lang="de"] .legal-langnote, html[lang="pl"
 .brands__item { display: grid; justify-items: center; gap: 10px; padding: 20px 12px; border-left: 1px solid var(--line); transition: background-color .2s; }
 .brands__item:first-child { border-left: 0; }
 .brands__item:hover { background: var(--mist); }
-.brands__item .brandlogo { --bl: 26px; filter: brightness(0); }
+.brands__item .brandlogo { --bl: 26px; }
 .brands__item span { font-size: 12.5px; color: var(--ink-3); }
 @media (max-width: 560px) { .brands__item .brandlogo { --bl: 17px; } }
 
@@ -852,7 +852,7 @@ html[lang="sv"] .legal-langnote, html[lang="de"] .legal-langnote, html[lang="pl"
 .chart__cap { font-size: 13px; color: var(--ink-3); }
 .chart__note { font-size: 12.5px; color: var(--ink-3); margin-top: 16px; max-width: 90ch; line-height: 1.5; }
 .bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.bars__row { display: grid; grid-template-columns: minmax(180px, 260px) minmax(0, 1fr) 110px; gap: 18px; align-items: center; padding: 8px 10px; border-radius: 12px; transition: background-color .2s; }
+.bars__row { display: grid; grid-template-columns: minmax(180px, 260px) minmax(0, 1fr) 140px; gap: 18px; align-items: center; padding: 8px 10px; border-radius: 12px; transition: background-color .2s; }
 .bars__row:hover { background: var(--surface); }
 .bars__name { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; align-items: center; }
 .bars__img { aspect-ratio: 1; background: var(--stage); border-radius: 8px; position: relative; overflow: hidden; }
@@ -864,6 +864,11 @@ html[lang="sv"] .legal-langnote, html[lang="de"] .legal-langnote, html[lang="pl"
 .bars__fill { display: block; height: 100%; background: var(--ink); border-radius: 0 4px 4px 0; transition: width .6s var(--ease); }
 .bars__row:hover .bars__fill { background: #2C2C2A; }
 .bars__val { font-family: var(--f-display); font-weight: 700; font-size: 16px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* The M20 and M1's top figures are with two batteries: said right under the number */
+.bars__dual, .cmp__dual, .nums__dual { display: block; font-family: var(--f-body, inherit); font-size: 11.5px; font-weight: 500; letter-spacing: 0; color: var(--ink-3); line-height: 1.3; }
+.bars__dual { margin-top: 2px; }
+.cmp__dual { margin-top: 3px; }
+.nums__dual { margin-top: -6px; font-size: 13px; }
 @media (max-width: 700px) {
   .bars__row { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding: 10px 6px; }
   .bars__track { grid-column: 1 / -1; grid-row: 2; height: 10px; }
@@ -1225,7 +1230,14 @@ html[lang="sv"] .legal-langnote, html[lang="de"] .legal-langnote, html[lang="pl"
    two smaller tiles for popular types, then one quiet row of promises. */
 .hx { padding-top: 12px; }
 .hx__grid { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 12px;
-  --hx-h: clamp(540px, calc(100svh - var(--header-h) - var(--bar-h) - 120px), 720px); height: var(--hx-h); }
+  --hx-h: clamp(520px, calc(100svh - var(--header-h) - var(--bar-h) - 150px), 800px); height: var(--hx-h); }
+/* The tiles and the promises fill the first screen, with air between them, so what comes next
+   (the brands) only shows once you scroll */
+.hx > .wrap:last-child { padding-top: clamp(20px, 3vh, 36px); }
+@media (min-width: 1021px) {
+  .hx { display: flex; flex-direction: column; min-height: calc(100svh - var(--header-h) - var(--bar-h)); }
+  .hx > .wrap:last-child { margin-top: auto; }
+}
 .hx__main, .hxt { position: relative; overflow: hidden; border-radius: 28px; background: var(--mist); color: var(--ink); }
 
 /* The big tile: text on the left, the bike on the right */
@@ -1268,7 +1280,7 @@ html[lang="sv"] .legal-langnote, html[lang="de"] .legal-langnote, html[lang="pl"
 .hxt:focus-visible { box-shadow: inset 0 0 0 2px var(--ink); }
 
 /* Promises: one quiet row under the tiles */
-.hx .hx__promises { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 12px 24px; padding: 22px 6px; border-bottom: 1px solid var(--line); }
+.hx .hx__promises { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 12px 24px; padding: 22px 6px; }
 .hx .hx__promises li { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; color: var(--ink); white-space: nowrap; }
 .hx__promises svg { width: 19px; height: 19px; color: var(--ink); flex: none; }
 
@@ -1387,7 +1399,7 @@ html[lang="sv"] .legal-langnote, html[lang="de"] .legal-langnote, html[lang="pl"
 .nbv__inner--brands { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 3.4vw, 56px); }
 .nbb { display: flex; flex-direction: column; min-width: 0; }
 .nbb__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 34px; color: var(--ink); }
-.nbb__logo { --bl: 19px; filter: brightness(0); }
+.nbb__logo { --bl: 19px; }
 .nbb__count { font-size: 12.5px; color: var(--ink-3); }
 .nbb__line { margin: 8px 0 14px; max-width: 46ch; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
 .nbb__list { display: grid; gap: 4px 20px; align-content: start; }
@@ -1447,7 +1459,7 @@ html.nb-lock, html.nb-lock body { overflow: hidden; }
 .nbp__chip:active { background: #E8E8ED; }
 .nbp__brands { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .nbp__brand { display: grid; justify-items: center; align-content: center; gap: 8px; height: 84px; border-radius: 16px; background: var(--mist); color: var(--ink); }
-.nbp__brand .brandlogo { --bl: 16px; filter: brightness(0); }
+.nbp__brand .brandlogo { --bl: 16px; }
 .nbp__brand small { font-size: 12px; color: var(--ink-3); }
 .nbp__links { display: grid; }
 .nbp__links a { display: flex; align-items: center; justify-content: space-between; padding: 15px 0; border-top: 1px solid var(--line); font-size: 22px; font-weight: 600; letter-spacing: -.025em; color: var(--ink); }
