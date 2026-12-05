@@ -6,17 +6,22 @@
  * same file, so prices and stock can never be changed from the browser.
  *
  * HOW TO EDIT
- *  • stock:   number of bikes you have. 0 = sold out (cannot be bought).
- *  • prices:  set per currency. EUR is the base price. Other currencies
- *             are fixed, rounded prices (not converted live).
- *  • images:  files live in assets/img/bikes/<slug>/NN-1600.webp and
- *             NN-560.webp. "kind" is s = studio, l = lifestyle,
- *             d = detail, i = information.
+ *  • stock:          number of bikes you have. 0 = sold out (cannot be bought).
+ *  • prices:         the normal price, per currency.
+ *  • campaignPrices: the sale price (julesalg). Used automatically until the
+ *                    campaign ends (see "campaign" at the bottom), then the
+ *                    normal price takes over by itself. Remove a product's
+ *                    campaignPrices to take it out of the campaign.
+ *  • data:           plain numbers used for the comparison charts.
+ *  • images:         files live in assets/img/bikes/<slug>/NN-1600.webp and
+ *                    NN-560.webp. "kind" is s = studio, l = lifestyle,
+ *                    d = detail, i = information.
  *
- * Specs and prices are taken from the brands' official EU stores
- * (engwe.com, eu.fiido.com, himiwaybike.de), December 2026.
- * Regional prices: EUR price × ECB reference rate of 4 Dec 2026,
- * rounded to the nearest 100 (USD: 50) minus 1.
+ * Specs and sale prices are taken from the brands' official EU stores
+ * (engwe.com, eu.fiido.com, himiwaybike.de), December 2026. The normal price
+ * is that price + €100 per bike (Trekon's import cost).
+ * Regional prices: EUR price × rate (DKK 7.475, SEK 11.23, PLN 4.45,
+ * USD 1.078), rounded to the nearest 100 (USD: 50) minus 1.
  */
 (function (root, factory) {
   var data = factory();
@@ -41,11 +46,12 @@
       name: 'ENGWE M20',
       model: 'M20',
       category: 'moped',
-      stock: 0,
+      stock: 10,
       stage: '4 / 5',
       cardScale: 1.12,
       cardImages: ['01', '03'],
-      prices: { EUR: 1099, DKK: 8199, SEK: 12299, PLN: 4899, USD: 1199 },
+      prices: { EUR: 1199, DKK: 8999, SEK: 13499, PLN: 5299, USD: 1299 },
+      campaignPrices: { EUR: 1099, DKK: 8199, SEK: 12299, PLN: 4899, USD: 1199 },
       tagline: {
         da: 'Moped-look, fuld affjedring og op til 150 km med dobbelt batteri.',
         en: 'Moped looks, full suspension and up to 150 km with the dual battery.'
@@ -75,7 +81,8 @@
           values: [
             { id: 'single', label: { da: 'Enkelt · 48V 13Ah', en: 'Single · 48V 13Ah' }, note: { da: 'Op til 75 km', en: 'Up to 75 km' } },
             { id: 'dual', label: { da: 'Dobbelt · 2 × 48V 13Ah', en: 'Dual · 2 × 48V 13Ah' }, note: { da: 'Op til 150 km', en: 'Up to 150 km' },
-              prices: { EUR: 1299, DKK: 9699, SEK: 14599, PLN: 5799, USD: 1399 } }
+              prices: { EUR: 1399, DKK: 10499, SEK: 15699, PLN: 6199, USD: 1499 },
+              campaignPrices: { EUR: 1299, DKK: 9699, SEK: 14599, PLN: 5799, USD: 1399 } }
           ]
         }
       ],
@@ -131,6 +138,7 @@
         ] }
       ],
       inBox: null,
+      data: { motorW: 250, torque: 55, batteryWh: 624, batteryWhMax: 1248, rangeKm: 75, rangeKmMax: 150, weightKg: 34.8, maxLoadKg: null, wheelIn: 20, tyreIn: 4.0, gears: 7, chargeH: 5, riderCm: null, fold: false, suspension: 'full', brakes: 'mech' },
       compare: {
         motor: '250W · 55 Nm', battery: { da: '624 / 1248 Wh', en: '624 / 1248 Wh' }, range: { da: '75 / 150 km', en: '75 / 150 km' },
         weight: '34,8 kg', tyres: '20 × 4,0"', suspension: { da: 'Fuld', en: 'Full' }, fold: false,
@@ -146,11 +154,12 @@
       name: 'ENGWE Engine Pro 2.0',
       model: 'Engine Pro 2.0',
       category: 'folding',
-      stock: 0,
+      stock: 10,
       stage: '4 / 5',
       cardScale: 1.12,
       cardImages: ['01', '04'],
-      prices: { EUR: 1399, DKK: 10499, SEK: 15699, PLN: 6199, USD: 1499 },
+      prices: { EUR: 1499, DKK: 11199, SEK: 16799, PLN: 6699, USD: 1599 },
+      campaignPrices: { EUR: 1399, DKK: 10499, SEK: 15699, PLN: 6199, USD: 1499 },
       tagline: {
         da: 'Foldbar, fuldaffjedret fatbike med 75 Nm, momentsensor og hydrauliske bremser.',
         en: 'Folding, full-suspension fat bike with 75 Nm, a torque sensor and hydraulic brakes.'
@@ -227,6 +236,7 @@
         ] }
       ],
       inBox: null,
+      data: { motorW: 250, torque: 75, batteryWh: 768, rangeKm: 110, weightKg: 31.6, maxLoadKg: 150, wheelIn: 20, tyreIn: 4.0, gears: 8, chargeH: 5.5, riderCm: [163, 188], fold: true, suspension: 'full', brakes: 'hydraulic' },
       compare: {
         motor: '250W · 75 Nm', battery: '768 Wh', range: { da: 'op til 110 km', en: 'up to 110 km' },
         weight: '31,6 kg', tyres: '20 × 4,0"', suspension: { da: 'Fuld', en: 'Full' }, fold: true,
@@ -242,11 +252,12 @@
       name: 'ENGWE EP-2 Boost',
       model: 'EP-2 Boost',
       category: 'folding',
-      stock: 0,
+      stock: 10,
       stage: '4 / 5',
       cardScale: 1.12,
       cardImages: ['01', '04'],
-      prices: { EUR: 1049, DKK: 7799, SEK: 11799, PLN: 4699, USD: 1149 },
+      prices: { EUR: 1149, DKK: 8599, SEK: 12899, PLN: 5099, USD: 1249 },
+      campaignPrices: { EUR: 1049, DKK: 7799, SEK: 11799, PLN: 4699, USD: 1149 },
       tagline: {
         da: 'Foldbar alt-terræn-fatbike med Boost-knap, momentsensor og 624 Wh batteri.',
         en: 'Folding all-terrain fat bike with a Boost button, torque sensor and 624 Wh battery.'
@@ -324,6 +335,7 @@
         ] }
       ],
       inBox: null,
+      data: { motorW: 250, torque: 55, batteryWh: 624, rangeKm: 120, weightKg: 30, maxLoadKg: 150, wheelIn: 20, tyreIn: 4.0, gears: 7, chargeH: 6.5, riderCm: [165, 190], fold: true, suspension: 'front', brakes: 'mech' },
       compare: {
         motor: '250W · 55 Nm', battery: '624 Wh', range: { da: 'op til 120 km', en: 'up to 120 km' },
         weight: '30 kg', tyres: '20 × 4,0"', suspension: { da: 'Forgaffel', en: 'Front fork' }, fold: true,
@@ -339,11 +351,12 @@
       name: 'Fiido X',
       model: 'X',
       category: 'city',
-      stock: 0,
+      stock: 10,
       stage: '1 / 1',
       cardScale: 0.94,
       cardImages: ['01', '03'],
-      prices: { EUR: 1499, DKK: 11199, SEK: 16799, PLN: 6699, USD: 1599 },
+      prices: { EUR: 1599, DKK: 11999, SEK: 17999, PLN: 7099, USD: 1699 },
+      campaignPrices: { EUR: 1499, DKK: 11199, SEK: 16799, PLN: 6699, USD: 1599 },
       tagline: {
         da: 'Prisvindende foldecykel i magnesium. 19,8 kg, momentsensor og op til 130 km.',
         en: 'Award-winning magnesium folding bike. 19.8 kg, torque sensor and up to 130 km.'
@@ -414,6 +427,7 @@
         da: ['Fiido X', 'Skærme', 'Pedaler', 'Støtteben', 'Oplader', 'Gaffelnøgle og unbrakonøgle', 'Brugsmanual'],
         en: ['Fiido X', 'Fenders', 'Pedals', 'Kickstand', 'Charger', 'Open spanner and Allen key', 'User manual']
       },
+      data: { motorW: 250, torque: 32, batteryWh: 417.6, rangeKm: 130, weightKg: 19.8, maxLoadKg: 120, wheelIn: 20, tyreIn: 1.95, gears: 7, chargeH: null, riderCm: [155, 195], fold: true, suspension: 'front', brakes: 'disc' },
       compare: {
         motor: '250W · 32 Nm', battery: '417,6 Wh', range: { da: 'op til 130 km', en: 'up to 130 km' },
         weight: '19,8 kg', tyres: '20 × 1,95"', suspension: { da: 'Forgaffel', en: 'Front fork' }, fold: true,
@@ -429,11 +443,12 @@
       name: 'Himiway D5 2.0',
       model: 'D5 2.0 · Zebra',
       category: 'allterrain',
-      stock: 0,
+      stock: 10,
       stage: '4 / 3',
       cardScale: 1,
       cardImages: ['01', '02'],
-      prices: { EUR: 2499, DKK: 18699, SEK: 28099, PLN: 11099, USD: 2699 },
+      prices: { EUR: 2599, DKK: 19399, SEK: 29199, PLN: 11599, USD: 2799 },
+      campaignPrices: { EUR: 2499, DKK: 18699, SEK: 28099, PLN: 11099, USD: 2699 },
       tagline: {
         da: 'Fuldaffjedret 26" fatbike med 90 Nm, Maxxis-dæk og hydrauliske Tektro-bremser.',
         en: 'Full-suspension 26" fat bike with 90 Nm, Maxxis tyres and hydraulic Tektro brakes.'
@@ -516,6 +531,7 @@
         da: ['Himiway D5 2.0', 'Bagagebærer', 'Skærmsæt', '16-i-1 multiværktøj', 'Oplader', 'Brugsmanual'],
         en: ['Himiway D5 2.0', 'Rear rack', 'Fender set', '16-in-1 multi-tool', 'Charger', 'User manual']
       },
+      data: { motorW: 250, torque: 90, batteryWh: 720, rangeKm: 80, rangeKmMin: 60, weightKg: 42, maxLoadKg: 200, wheelIn: 26, tyreIn: 4.0, gears: 8, chargeH: null, riderCm: [155, 196], fold: false, suspension: 'full', brakes: 'hydraulic' },
       compare: {
         motor: '250W · 90 Nm', battery: '720 Wh', range: { da: 'ca. 60–80 km', en: 'approx. 60–80 km' },
         weight: '42 kg', tyres: '26 × 4,0"', suspension: { da: 'Fuld', en: 'Full' }, fold: false,
@@ -537,33 +553,62 @@
 
   var currencies = ['EUR', 'DKK', 'SEK', 'PLN', 'USD'];
 
+  // Christmas sale (julesalg). Until "ends", products with campaignPrices are
+  // sold at that price; afterwards the normal "prices" apply automatically. The
+  // website and the payment server both use this, so they always agree.
+  // To run a new sale later: give it a new id and end date (Danish time).
+  var campaign = {
+    id: 'jul-2026',
+    name: { da: 'Julesalg', en: 'Christmas sale' },
+    ends: '2026-12-24T23:59:59+01:00'   // Thursday 24 December 2026, 23:59 Danish time
+  };
+  function now(at) { return at ? new Date(at) : new Date(); }
+  function campaignActive(at) { return now(at).getTime() <= new Date(campaign.ends).getTime(); }
+
+  // The option values that change the price (e.g. M20 dual battery)
+  function chosenValue(product, selection) {
+    var hit = null;
+    (product.options || []).forEach(function (opt) {
+      var chosen = selection && selection[opt.id];
+      opt.values.forEach(function (v) { if (v.id === chosen && v.prices) hit = v; });
+    });
+    return hit;
+  }
+
   return {
     products: products,
     categories: categories,
     euCountries: euCountries,
     currencies: currencies,
+    campaign: campaign,
+    campaignActive: campaignActive,
     bySlug: function (slug) {
       for (var i = 0; i < products.length; i++) if (products[i].slug === slug) return products[i];
       return null;
     },
-    // Price for a product + selected options (e.g. M20 dual battery)
-    priceFor: function (product, selection) {
-      var prices = product.prices;
-      (product.options || []).forEach(function (opt) {
-        var chosen = selection && selection[opt.id];
-        opt.values.forEach(function (v) { if (v.id === chosen && v.prices) prices = v.prices; });
-      });
-      return prices;
+    // Is this product on campaign right now?
+    onCampaign: function (product, at) { return !!product.campaignPrices && campaignActive(at); },
+    // The price to pay now for a product + selected options
+    priceFor: function (product, selection, at) {
+      var v = chosenValue(product, selection), src = v || product;
+      return (src.campaignPrices && campaignActive(at)) ? src.campaignPrices : src.prices;
+    },
+    // The normal price (what it costs after the campaign)
+    regularPriceFor: function (product, selection) {
+      var v = chosenValue(product, selection);
+      return (v || product).prices;
     },
     // Lowest price across options (for "from" prices on cards)
-    fromPrice: function (product) {
-      var min = product.prices, multiple = false;
+    fromPrice: function (product, at) {
+      var active = campaignActive(at);
+      var pick = function (x) { return (x.campaignPrices && active) ? x.campaignPrices : x.prices; };
+      var min = pick(product), regular = product.prices, multiple = false;
       (product.options || []).forEach(function (opt) {
         opt.values.forEach(function (v) {
-          if (v.prices) { multiple = true; if (v.prices.EUR < min.EUR) min = v.prices; }
+          if (v.prices) { multiple = true; if (pick(v).EUR < min.EUR) { min = pick(v); regular = v.prices; } }
         });
       });
-      return { prices: min, multiple: multiple };
+      return { prices: min, regular: regular, multiple: multiple, campaign: !!product.campaignPrices && active };
     }
   };
 });

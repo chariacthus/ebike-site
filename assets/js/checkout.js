@@ -2,12 +2,13 @@
  * TREKON — checkout
  *
  * Collects contact + delivery details, then hands over to Stripe Checkout
- * (MobilePay, Visa/Dankort, Mastercard, Klarna, Apple Pay, Google Pay) through
- * the Netlify function in netlify/functions/create-checkout.js.
+ * (cards, MobilePay, Klarna, Apple Pay, Google Pay) through the Vercel
+ * function in api/checkout.mjs.
  *
- * Nothing can be paid for while:
- *   - payments.enabled is false in config.js, or
- *   - any bike in the cart has stock 0 (the server checks this again).
+ * Payment is open when the server has a LIVE Stripe key (it says so at
+ * GET /api/checkout). With a TEST key only the private link checkout.html?test=1
+ * works, with a test-mode notice. Otherwise the page explains that online
+ * payment opens soon and how to order by email.
  *
  * checkout.html?preview=1 shows the page with a sample bike so you can see
  * the design. It can never be paid for.
@@ -19,6 +20,17 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var params = new URLSearchParams(location.search);
   var PREVIEW = params.get('preview') === '1';
+  var TEST = params.get('test') === '1';
+  // What the server says about payment: null while asking, then { ready, mode }
+  var payStatus = null;
+  function payOpen() { return !!(payStatus && payStatus.ready && (payStatus.mode === 'live' || (payStatus.mode === 'test' && TEST))); }
+  function askStatus() {
+    if (!CFG.payments.enabled) { payStatus = { ready: false }; return; }
+    fetch(CFG.payments.endpoint, { headers: { Accept: 'application/json' } })
+      .then(function (r) { return r.ok ? r.json() : { ready: false }; })
+      .catch(function () { return { ready: false }; })
+      .then(function (d) { payStatus = d || { ready: false }; if (document.querySelector('[data-co-form]')) T.pages.checkout(); });
+  }
   var STATUS = params.get('status');
   var PAY_CURRENCIES = ['EUR', 'DKK', 'SEK', 'PLN']; // currencies we charge in; USD visitors pay in EUR
   var form = {}; // keeps typed values when the page is redrawn (e.g. language change)
@@ -76,7 +88,7 @@
       }).join('') + '</div>' +
       '<dl class="co__totals">' +
         '<div><dt>' + T.t('cart.subtotal') + '</dt><dd>' + T.money(sub, cur) + '</dd></div>' +
-        '<div><dt>' + T.t('cart.shipping') + '</dt><dd>' + (shipPrice ? T.money(shipPrice, cur) : T.t('cart.free')) + '</dd></div>' +
+        '<div><dt>' + T.t('cart.shipping') + '</dt><dd>' + (shipPrice ? T.money(shipPrice, cur) : T.t('cart.included')) + '</dd></div>' +
         '<div class="co__total"><dt>' + T.t('cart.total') + '</dt><dd>' + T.money(sub + shipPrice, cur) + '<small>' + T.t('co.vatIncl') + '</small></dd></div>' +
       '</dl>' +
       (cur !== T.state.currency ? '<p class="notice notice--neutral">' + T.icon('euro') + '<span>' + T.t('co.eurNote') + '</span></p>' : '') +
@@ -102,8 +114,23 @@
       '<span class="co__icon co__icon--ok">' + T.icon('check') + '</span>' +
       '<h1 class="h2">' + T.t('co.success') + '</h1>' +
       '<p class="lead">' + T.t('co.successText') + '</p>' +
+      '<div class="co__done" data-co-done hidden></div>' +
       '<p class="small muted">' + T.esc(CFG.company.email) + '</p>' +
       '<a class="btn btn--primary" href="index.html">' + T.t('nav.home') + T.icon('arrow', 'arrow') + '</a></div></section>';
+  }
+  // Order number and lines from Stripe, so the customer sees what they bought
+  function loadOrder(m) {
+    var id = params.get('session_id');
+    if (!id) return;
+    fetch(CFG.payments.endpoint + '?session_id=' + encodeURIComponent(id)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      var box = m.querySelector('[data-co-done]');
+      if (!d || !box) return;
+      var cur = String(d.currency || 'eur').toUpperCase();
+      box.innerHTML = (d.ref ? '<p class="co__done-ref">' + T.t('co.ref') + ' <b>' + T.esc(d.ref) + '</b></p>' : '') +
+        '<dl>' + (d.items || []).map(function (i) { return '<div><dt>' + i.qty + ' × ' + T.esc(i.name) + '</dt><dd>' + T.money(i.amount / 100, cur) + '</dd></div>'; }).join('') +
+        '<div class="co__done-total"><dt>' + T.t('co.paidTotal') + '</dt><dd>' + T.money(d.total / 100, cur) + '</dd></div></dl>';
+      box.hidden = false;
+    }).catch(function () {});
   }
 
   T.pages.checkout = function () {
@@ -114,6 +141,7 @@
     if (STATUS === 'success') {
       T.cart.clear();
       m.innerHTML = successHTML();
+      loadOrder(m);
       return;
     }
 
@@ -128,14 +156,17 @@
     if (!form.country) form.country = CAT.euCountries.indexOf(T.state.country) !== -1 ? T.state.country : 'DK';
 
     var soldOut = items.filter(function (i) { return CAT.bySlug(i.slug).stock <= 0; });
-    var blocked = PREVIEW || soldOut.length > 0 || !CFG.payments.enabled;
+    if (payStatus === null && !PREVIEW) askStatus();
+    var closed = !PREVIEW && payStatus !== null && !payOpen();
+    var blocked = PREVIEW || soldOut.length > 0 || !payOpen();
 
     var notices = '';
     if (STATUS === 'cancel') notices += '<p class="notice notice--neutral">' + T.icon('info') + '<span>' + T.t('co.cancel') + '</span></p>';
     if (!PREVIEW) soldOut.forEach(function (i) {
       notices += '<p class="notice notice--warn">' + T.icon('info') + '<span>' + T.t('co.soldout', { name: T.esc(CAT.bySlug(i.slug).name) }) + ' <a href="' + T.url(i.slug) + '">' + T.t('stock.cta') + '</a></span></p>';
     });
-    if (!PREVIEW && !soldOut.length && !CFG.payments.enabled) notices += '<p class="notice notice--warn">' + T.icon('info') + '<span>' + T.t('co.disabled') + '</span></p>';
+    if (closed && !soldOut.length) notices += '<p class="notice notice--warn">' + T.icon('info') + '<span>' + T.t('co.disabled', { email: '<a href="mailto:' + T.esc(CFG.company.email) + '">' + T.esc(CFG.company.email) + '</a>' }) + '</span></p>';
+    if (!PREVIEW && payOpen() && payStatus.mode === 'test') notices += '<p class="notice notice--neutral">' + T.icon('info') + '<span>' + T.t('co.test') + '</span></p>';
 
     m.innerHTML =
       (PREVIEW ? '<div class="preview-banner" role="status">' + T.t('co.preview') + '</div>' : '') +
@@ -162,7 +193,7 @@
                 var pr = o.prices[cur] || 0;
                 return '<label><input type="radio" name="method" value="' + o.id + '"' + (o.id === form.method ? ' checked' : '') + '>' +
                   '<span><span class="choice__t">' + T.esc(T.L(o.label)) + '</span><br><span class="choice__d">' + T.esc(T.L(o.detail)) + ' · ' + T.co(T.L(CFG.shipping.deliveryTime)) + '</span></span>' +
-                  '<span class="choice__r">' + (pr ? T.money(pr, cur) : T.t('cart.free')) + '</span></label>';
+                  '<span class="choice__r">' + (pr ? T.money(pr, cur) : T.t('cart.included')) + '</span></label>';
               }).join('') + '</div></div>' +
             '</fieldset>' +
 
@@ -171,7 +202,7 @@
               '<label class="check"><input type="checkbox" name="terms" id="co-terms"' + (form.terms ? ' checked' : '') + '><span>' + T.t('co.terms') + '</span></label>' +
               '<p class="field__error" role="alert" hidden data-co-error></p>' +
               '<button class="btn btn--primary btn--block btn--lg" type="submit"' + (blocked ? ' disabled aria-disabled="true"' : '') + ' data-co-pay>' + T.icon('lock') +
-                (blocked ? (PREVIEW || soldOut.length ? T.t('soldout') : T.t('co.pay')) : T.t('co.pay') + ' · ' + T.money(T.cart.subtotal(cur, items) + shipPrice, cur)) + '</button>' +
+                (blocked ? (soldOut.length ? T.t('soldout') : closed ? T.t('co.closedBtn') : T.t('co.pay')) : T.t('co.pay') + ' · ' + T.money(T.cart.subtotal(cur, items) + shipPrice, cur)) + '</button>' +
               '<p class="tiny muted center">' + T.t('co.secure') + ' · Stripe · ' + T.t('cart.vat') + '</p>' +
             '</fieldset>' +
           '</form>' +
@@ -213,6 +244,7 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          test: TEST,
           items: items.map(function (i) { return { slug: i.slug, sel: i.sel, qty: i.qty }; }),
           currency: cur,
           lang: T.state.lang,

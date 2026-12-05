@@ -15,12 +15,10 @@
     return f;
   }
 
-  function eyebrow(n, label) {
-    return '<span class="eyebrow"><span class="eyebrow__n">' + n + '</span><span class="eyebrow__line"></span><span class="label">' + label + '</span></span>';
+  function sectionHead(title, text, side) {
+    return '<div class="section-head reveal"><div class="section-head__title"><h2 class="h2">' + title + '</h2>' + (text ? '<p>' + text + '</p>' : '') + '</div>' + (side || '') + '</div>';
   }
-  function sectionHead(n, label, title, text, side) {
-    return '<div class="section-head reveal"><div class="section-head__title">' + eyebrow(n, label) + '<h2 class="h2">' + title + '</h2>' + (text ? '<p>' + text + '</p>' : '') + '</div>' + (side || '') + '</div>';
-  }
+  var shipTime = function () { return T.L(CFG.shipping.deliveryTime); };
   var overall = function () { return REV.stats(); };
 
   /* Filters used on home + shop */
@@ -30,7 +28,20 @@
     { id: 'fold', key: 'filter.fold', test: function (p) { return p.compare.fold; } },
     { id: 'full', key: 'filter.full', test: function (p) { return p.compare.suspension.en === 'Full'; } }
   ];
-  var activeFilter = 'all';
+  var activeFilter = 'all', activeSort = 'featured';
+  var SORTS = {
+    featured: null,
+    priceLow: function (a, b) { return T.METRICS.price.get(a) - T.METRICS.price.get(b); },
+    priceHigh: function (a, b) { return T.METRICS.price.get(b) - T.METRICS.price.get(a); },
+    range: function (a, b) { return T.METRICS.rangeKm.get(b) - T.METRICS.rangeKm.get(a); },
+    light: function (a, b) { return a.data.weightKg - b.data.weightKg; },
+    torque: function (a, b) { return b.data.torque - a.data.torque; }
+  };
+  function sortSelect() {
+    return '<label class="sortsel"><span>' + T.t('shop.sort') + '</span><select class="select" data-sort>' + Object.keys(SORTS).map(function (k) {
+      return '<option value="' + k + '"' + (k === activeSort ? ' selected' : '') + '>' + T.t('shop.sort.' + k) + '</option>';
+    }).join('') + '</select></label>';
+  }
   function filterBar() {
     return '<div class="filters" role="group">' + FILTERS.map(function (f) {
       var n = CAT.products.filter(f.test).length;
@@ -40,6 +51,7 @@
   function gridHTML(withTile) {
     var f = FILTERS.filter(function (x) { return x.id === activeFilter; })[0];
     var list = CAT.products.filter(f.test);
+    if (SORTS[activeSort]) list = list.slice().sort(SORTS[activeSort]);
     return list.map(function (p, i) { return T.cardHTML(p, { eager: i < 3 }); }).join('') + (withTile ? T.signupTileHTML() : '');
   }
   function bindFilters(root, withTile) {
@@ -52,6 +64,42 @@
       g.innerHTML = gridHTML(withTile && activeFilter === 'all');
       T.observeReveals();
     });
+    root.addEventListener('change', function (e) {
+      if (!e.target.matches('[data-sort]')) return;
+      activeSort = e.target.value;
+      $('[data-grid]', root).innerHTML = gridHTML(withTile && activeFilter === 'all');
+      T.observeReveals();
+    });
+  }
+
+  /* Bar chart: the five bikes on one number at a time (manufacturer figures) */
+  var CHART = ['rangeKm', 'torque', 'batteryWh', 'weightKg', 'price'];
+  var chartMetric = 'rangeKm';
+  function chartInner() {
+    var m = T.METRICS[chartMetric];
+    var rows = CAT.products.map(function (p) { return { p: p, v: m.get(p) }; }).filter(function (r) { return r.v != null; });
+    rows.sort(function (a, b) { return m.better === 'low' ? a.v - b.v : b.v - a.v; });
+    var max = Math.max.apply(null, rows.map(function (r) { return r.v; }));
+    return '<div class="chart__top"><div class="filters" role="group" aria-label="' + T.t('chart.pick') + '">' + CHART.map(function (id) {
+        return '<button class="chip" type="button" data-metric="' + id + '" aria-pressed="' + (id === chartMetric) + '">' + T.t(T.METRICS[id].key) + '</button>';
+      }).join('') + '</div><span class="chart__cap">' + T.t(m.better === 'low' ? 'chart.lowFirst' : 'chart.highFirst') + '</span></div>' +
+      '<ol class="bars" aria-label="' + T.esc(T.t(m.key)) + '">' + rows.map(function (r) {
+        var val = T.fmtMetric(chartMetric, r.v);
+        return '<li class="bars__row"><a class="bars__name" href="' + T.url(r.p.slug) + '"><span class="bars__img" style="--s:' + (r.p.cardScale || 1) + '"><img src="' + T.img(r.p.slug, r.p.cardImages[0], 560) + '" alt="" loading="lazy"></span>' +
+          '<span><span class="bars__brand">' + T.brandLogo(r.p.brand) + '</span><span class="bars__model">' + T.esc(r.p.name) + '</span></span></a>' +
+          '<span class="bars__track" title="' + T.esc(r.p.name + ': ' + val) + '"><span class="bars__fill" style="width:' + (r.v / max * 100).toFixed(1) + '%"></span></span>' +
+          '<span class="bars__val">' + val + '</span></li>';
+      }).join('') + '</ol>' +
+      '<p class="chart__note">' + T.t('chart.note') + '</p>';
+  }
+  function chartHTML() { return '<div class="chart reveal" data-chart>' + chartInner() + '</div>'; }
+  function bindChart(root) {
+    root.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-metric]');
+      if (!b) return;
+      chartMetric = b.getAttribute('data-metric');
+      var c = $('[data-chart]', root); if (c) c.innerHTML = chartInner();
+    });
   }
 
   /* Compare table */
@@ -61,9 +109,10 @@
     var c = function (p, k) { return T.esc(T.dec(T.L(p.compare[k]))); };
     return '<div class="cmp reveal"><table><thead><tr><th></th>' + ps.map(function (p) {
       return '<th scope="col"><a href="' + T.url(p.slug) + '"><span class="cmp__img" style="--s:' + (p.cardScale || 1) + '"><img src="' + T.img(p.slug, p.cardImages[0], 560) + '" alt="" loading="lazy"></span>' +
-        '<span class="label">' + T.esc(p.brand) + '</span><span class="cmp__name">' + T.esc(p.name) + '</span></a></th>';
+        '<span class="cmp__brand">' + T.brandLogo(p.brand) + '</span><span class="cmp__name">' + T.esc(p.name) + '</span></a></th>';
     }).join('') + '</tr></thead><tbody>' +
-      row(T.t('cmp.price'), function (p) { var fp = CAT.fromPrice(p); return '<b>' + (fp.multiple ? T.t('from') + ' ' : '') + T.price(fp.prices) + '</b>'; }) +
+      row(T.t('cmp.price'), function (p) { return T.priceBlock(p, null, { cls: 'price--sm' }); }) +
+      row(T.t('cmp.stock'), function (p) { return p.stock > 0 ? '<span class="stock"><i></i>' + T.t('instock') + '</span>' : '<span class="stock stock--out"><i></i>' + T.t('soldout') + '</span>'; }) +
       row(T.t('cmp.rating'), function (p) { var s = REV.productStats(p.slug); return T.stars(s.avg) + ' <span class="small muted">' + T.num(s.avg, 1) + '</span>'; }) +
       row(T.t('cmp.motor'), function (p) { return c(p, 'motor'); }) +
       row(T.t('cmp.sensor'), function (p) { return c(p, 'sensor'); }) +
@@ -75,6 +124,9 @@
       row(T.t('cmp.fold'), function (p) { return p.compare.fold ? '<span class="yes">' + T.t('yes') + '</span>' : '<span class="no">' + T.t('no') + '</span>'; }) +
       row(T.t('cmp.brakes'), function (p) { return c(p, 'brakes'); }) +
       row(T.t('cmp.gears'), function (p) { return c(p, 'gears'); }) +
+      row(T.t('m.load'), function (p) { return T.fmtMetric('maxLoadKg', p.data.maxLoadKg); }) +
+      row(T.t('cmp.rider'), function (p) { return p.data.riderCm ? p.data.riderCm[0] + '–' + p.data.riderCm[1] + ' cm' : '—'; }) +
+      row(T.t('cmp.charge'), function (p) { return p.data.chargeH ? T.L({ da: 'ca. ', en: 'approx. ' }) + T.fmtNum(p.data.chargeH) + ' ' + T.t('cmp.hours') : '—'; }) +
       '</tbody></table></div>';
   }
 
@@ -85,18 +137,18 @@
     }).join('') + '</div>';
   }
 
-  function faqHTML(n) {
-    var qs = [1, 2, 3, 4, 5, 6, 7];
-    return '<div class="faq-layout"><div class="stack reveal">' + eyebrow(n || T.t('faq.n'), T.t('faq.label')) + '<h2 class="h2">' + T.t('faq.title') + '</h2><p class="muted">' + T.t('faq.text') + '</p>' +
+  function faqHTML() {
+    var qs = T.campaign() ? [8, 1, 2, 3, 4, 5, 6, 7] : [1, 2, 3, 4, 5, 6, 7];
+    return '<div class="faq-layout"><div class="stack reveal"><h2 class="h2">' + T.t('faq.title') + '</h2><p class="muted">' + T.t('faq.text') + '</p>' +
       '<a class="link" href="kundeservice.html#kontakt">' + T.t('footer.contact') + T.icon('arrow') + '</a></div>' +
       '<div class="faq reveal">' + qs.map(function (i) {
-        return '<details><summary>' + T.t('faq.q' + i) + '</summary><div class="faq__a"><p>' + T.t('faq.a' + i) + '</p></div></details>';
+        return '<details><summary>' + T.t('faq.q' + i) + '</summary><div class="faq__a"><p>' + T.t('faq.a' + i, { time: shipTime(), date: T.endDate() }) + '</p></div></details>';
       }).join('') + '</div></div>';
   }
 
   function signupBand() {
-    return '<section class="section section--accent" style="background:var(--accent);color:#F3F2EE"><div class="wrap"><div class="signup">' +
-      '<div class="stack reveal"><span class="label" style="color:#C7CDB8">' + T.t('signup.label') + '</span><h2 class="h1">' + T.t('signup.title') + '</h2><p class="lead" style="color:#D6DACB">' + T.t('signup.text') + '</p></div>' +
+    return '<section class="section section--ink signup-band"><div class="wrap"><div class="signup">' +
+      '<div class="stack reveal"><h2 class="h1">' + T.t('signup.title') + '<span class="dot">.</span></h2><p class="lead">' + T.t('signup.text') + '</p></div>' +
       '<div class="reveal">' + T.notifyFormHTML('newsletter', '', true) + '</div></div></div></section>';
   }
 
@@ -119,28 +171,34 @@
   T.pages.home = function () {
     var st = overall();
     var m20 = CAT.bySlug('engwe-m20');
+    var bw = !!T.campaign();
+    var soldLabel = CFG.stats.bikesSoldLabel.replace('.', T.state.lang === 'en' ? ',' : (T.state.lang === 'sv' || T.state.lang === 'pl' ? ' ' : '.'));
     var html =
-      // Hero
-      '<section class="hero"><div class="wrap hero__grid">' +
+      // Hero — the sale while it runs, the normal hero afterwards
+      '<section class="hero' + (bw ? ' hero--bw' : '') + '">' + (bw ? T.wavesHTML('waves--hero', 28) : '') + '<div class="wrap hero__grid">' +
         '<div class="hero__copy"><div>' +
-          '<span class="label">' + T.t('home.eyebrow') + '</span>' +
-          '<h1 class="display">' + T.t('home.title') + '</h1>' +
-          '<p class="lead">' + T.t('home.lead') + '</p>' +
-          '<div class="hero__ctas"><a class="btn btn--primary" href="elcykler.html">' + T.t('home.cta') + T.icon('arrow', 'arrow') + '</a>' +
-          '<a class="btn btn--ghost" href="anmeldelser.html">' + T.t('home.cta2') + '</a></div>' +
+          (bw
+            ? '<h1 class="display">' + T.t('bw.name') + '<span class="dot">.</span></h1>' +
+              '<p class="lead">' + T.t('home.bw.lead', { time: shipTime() }) + '</p>' +
+              T.countdownHTML('cd--hero') +
+              '<p class="hero__ends">' + T.esc(T.t('home.bw.ends', { date: T.endDate() })) + '</p>'
+            : '<h1 class="display">' + T.t('home.title') + '</h1><p class="lead">' + T.t('home.lead') + '</p>') +
+          '<div class="hero__ctas"><a class="btn ' + (bw ? 'btn--volt' : 'btn--primary') + '" href="elcykler.html">' + T.t(bw ? 'bw.see' : 'home.cta') + T.icon('arrow', 'arrow') + '</a>' +
+          '<a class="btn ' + (bw ? 'btn--ghost-light' : 'btn--ghost') + '" href="#sammenlign">' + T.t('mega.compare') + '</a></div>' +
         '</div>' +
         '<div class="hero__proof">' +
-          '<div><strong>' + CFG.stats.bikesSoldLabel.replace('.', T.state.lang === 'en' ? ',' : (T.state.lang === 'sv' || T.state.lang === 'pl' ? ' ' : '.')) + '</strong><span>' + T.t('home.proof.sold') + '</span></div>' +
+          '<div><strong>' + soldLabel + '</strong><span>' + T.t('home.proof.sold') + '</span></div>' +
           '<div><strong>' + T.num(st.avg, 1) + '/5</strong><span>' + T.t('home.proof.rating', { n: st.count }) + '</span></div>' +
           '<div><strong>27</strong><span>' + T.t('home.proof.eu') + '</span></div>' +
         '</div></div>' +
         '<div class="hero__media" data-hero>' + SLIDES.map(function (s, i) {
-          var p = CAT.bySlug(s.slug);
+          var p = CAT.bySlug(s.slug), fp = CAT.fromPrice(p);
           return '<a class="hero__slide' + (i === slideIdx ? ' is-active' : '') + '" href="' + T.url(p.slug) + '" data-slide="' + i + '"' + (i === slideIdx ? '' : ' tabindex="-1" aria-hidden="true"') + '>' +
             '<img src="' + T.img(p.slug, s.img, 1600) + '" srcset="' + T.srcset(p.slug, s.img) + '" sizes="(max-width: 980px) 100vw, 55vw" alt="' + T.esc(p.name) + '"' + (i === 0 ? ' fetchpriority="high"' : ' loading="lazy"') + '>' +
-            '<span class="hero__tag"><span><span class="label">' + T.esc(p.brand) + ' · ' + T.t('home.slide') + '</span><span class="hero__tag-name" style="display:block">' + T.esc(p.name) + '</span>' +
-            '<span class="hero__tag-specs" style="display:block">' + T.esc(T.L(p.cardSpecs)) + '</span></span>' +
-            '<span class="btn btn--light btn--sm">' + T.price(CAT.fromPrice(p).prices) + T.icon('arrow', 'arrow') + '</span></span></a>';
+            '<span class="hero__tag"><span><span class="hero__tag-name" style="display:block">' + T.esc(p.name) + '</span>' +
+            '<span class="hero__tag-specs" style="display:block">' + T.esc(T.specVals(p).torque + ' · ' + T.specVals(p).range + ' · ' + T.specVals(p).weight) + '</span></span>' +
+            '<span class="hero__tag-price">' + (fp.campaign ? '<span class="bw-pill">' + T.t('bw.name') + '</span>' : '') + '<b>' + (fp.multiple ? '<small>' + T.t('from') + '</small> ' : '') + T.price(fp.prices) + '</b>' +
+              (fp.campaign && fp.regular.EUR !== fp.prices.EUR ? '<small>' + T.esc(T.t('bw.after', { price: T.price(fp.regular) })) + '</small>' : '') + '</span></span></a>';
         }).join('') +
         '<div class="hero__thumbs" role="tablist">' + SLIDES.map(function (s, i) {
           var p = CAT.bySlug(s.slug);
@@ -148,31 +206,39 @@
         }).join('') + '</div></div>' +
       '</div></section>' +
 
-      // Brands
-      '<div class="brands"><div class="wrap"><span class="label">' + T.t('home.brands') + '</span><div class="brands__list">' +
-        '<a class="brandmark" href="cykel.html?m=engwe-m20">ENGWE</a><a class="brandmark brandmark--fiido" href="cykel.html?m=fiido-x">fiido</a><a class="brandmark" href="cykel.html?m=himiway-d5-2">HIMIWAY</a>' +
+      // Brands (official logos)
+      '<div class="brands"><div class="wrap"><div class="brands__list">' +
+        [['ENGWE', 'engwe-m20', 3], ['Fiido', 'fiido-x', 1], ['Himiway', 'himiway-d5-2', 1]].map(function (b) {
+          return '<a class="brands__item" href="' + T.url(b[1]) + '">' + T.brandLogo(b[0]) + '<span>' + T.t(b[2] === 1 ? 'home.brand.one' : 'home.brand.n', { n: b[2] }) + '</span></a>';
+        }).join('') +
       '</div></div></div>' +
 
       // Collection
       '<section class="section" id="kollektion"><div class="wrap">' +
-        sectionHead(T.t('home.col.n'), T.t('home.col.label'), T.t('home.col.title'), T.t('home.col.text'), filterBar()) +
+        sectionHead(T.t('home.col.title'), T.t('home.col.text', { time: shipTime() }), filterBar()) +
         '<div class="grid" data-grid>' + gridHTML(activeFilter === 'all') + '</div>' +
-        '<p class="notice notice--neutral reveal" style="margin-top:20px">' + T.icon('info') + '<span>' + T.t('home.col.notice') + '</span></p>' +
+      '</div></section>' +
+
+      // Numbers
+      '<section class="section section--white" id="sammenlign"><div class="wrap">' +
+        sectionHead(T.t('home.data.title'), T.t('home.data.text')) + chartHTML() +
+        '<div class="cmp-wrap"><h3 class="h3">' + T.t('cmp.title') + '</h3>' + compareHTML() + '</div>' +
       '</div></section>' +
 
       // Spotlight
-      '<section class="section section--white"><div class="wrap spot">' +
+      '<section class="section"><div class="wrap spot">' +
         '<div class="spot__media reveal"><img src="' + T.img('engwe-m20', '02', 1600) + '" srcset="' + T.srcset('engwe-m20', '02') + '" sizes="(max-width: 900px) 100vw, 58vw" alt="ENGWE M20" loading="lazy">' +
         '<div class="spot__inset"><img src="' + T.img('engwe-m20', '01', 560) + '" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%"></div></div>' +
-        '<div class="spot__copy reveal">' + eyebrow(T.t('home.spot.n'), T.t('home.spot.label')) +
+        '<div class="spot__copy reveal">' + T.brandLogo('ENGWE', 'spot__logo') +
           '<h2 class="h1">' + T.t('home.spot.title') + '</h2><p class="lead">' + T.t('home.spot.text') + '</p>' +
           '<div class="kpis">' + m20.keySpecs.map(function (k) { return '<div class="kpi"><div class="kpi__v">' + T.esc(T.dec(k.v)) + '</div><div class="kpi__l">' + T.esc(T.L(k.l)).replace('*', '') + '</div></div>'; }).join('') + '</div>' +
+          T.priceBlock(m20) +
           '<div class="row"><a class="btn btn--primary" href="' + T.url('engwe-m20') + '">' + T.t('home.spot.cta') + T.icon('arrow', 'arrow') + '</a>' + T.ratingLine('engwe-m20') + '</div>' +
         '</div></div></section>' +
 
       // Stats
       '<section class="section--ink"><div class="wrap"><div class="stats">' +
-        '<div class="stat reveal"><div class="stat__v">' + CFG.stats.bikesSoldLabel.replace('.', T.state.lang === 'en' ? ',' : (T.state.lang === 'sv' || T.state.lang === 'pl' ? ' ' : '.')) + '</div><div class="stat__l">' + T.t('home.stats.sold') + '</div></div>' +
+        '<div class="stat reveal"><div class="stat__v">' + soldLabel + '</div><div class="stat__l">' + T.t('home.stats.sold') + '</div></div>' +
         '<div class="stat reveal"><div class="stat__v">' + T.num(st.avg, 1) + '</div><div class="stat__l">' + T.t('home.stats.avg') + '</div></div>' +
         '<div class="stat reveal"><div class="stat__v">' + st.count + '</div><div class="stat__l">' + T.t('home.stats.reviews') + '</div></div>' +
         '<div class="stat reveal"><div class="stat__v">27</div><div class="stat__l">' + T.t('home.stats.eu') + '</div></div>' +
@@ -180,7 +246,7 @@
 
       // Reviews
       '<section class="section section--alt"><div class="wrap rv-layout">' +
-        '<div class="rv-summary reveal">' + eyebrow(T.t('home.rev.n'), T.t('home.rev.label')) + '<h2 class="h2">' + T.t('home.rev.title') + '</h2><p class="muted">' + T.t('home.rev.text') + '</p>' +
+        '<div class="rv-summary reveal"><h2 class="h2">' + T.t('home.rev.title') + '</h2><p class="muted">' + T.t('home.rev.text') + '</p>' +
           '<div class="rv-score"><span class="rv-score__v">' + T.num(st.avg, 1) + '</span><span class="rv-score__of">' + T.stars(st.avg, 'stars--lg') + '<br>' + T.t('reviews.basedOn', { n: st.count }) + '</span></div>' +
           distHTML(st) +
           '<p class="rv-about">' + T.t('reviews.about') + '</p>' +
@@ -191,16 +257,16 @@
         '<div class="rail-nav"><button type="button" data-rail-go="-1" aria-label="' + T.t('pdp.prev') + '">' + T.icon('arrowL') + '</button><button type="button" data-rail-go="1" aria-label="' + T.t('pdp.next') + '">' + T.icon('arrow') + '</button></div></div></div>' +
       '</div></section>' +
 
-      // Compare
-      '<section class="section"><div class="wrap">' + sectionHead(T.t('home.cmp.n'), T.t('home.cmp.label'), T.t('home.cmp.title'), T.t('home.cmp.text')) + compareHTML() +
-        '<div style="margin-top:clamp(48px,6vw,88px)">' + propsHTML() + '</div></div></section>' +
+      // Promises
+      '<section class="section section--tight"><div class="wrap">' + propsHTML() + '</div></section>' +
 
       // FAQ
       '<section class="section section--white"><div class="wrap">' + faqHTML() + '</div></section>' +
       signupBand();
 
-    setMain( html);
+    setMain(html);
     bindFilters(main(), true);
+    bindChart(main());
     bindRail(main());
     bindHero();
   };
@@ -240,15 +306,21 @@
 
   /* ═════════════════════════════ SHOP ═════════════════════════════ */
   T.pages.shop = function () {
+    var bw = T.campaign();
     setMain(
-      '<section class="page-hero"><div class="wrap"><span class="label">' + T.t('shop.eyebrow') + '</span><h1 class="h1">' + T.t('shop.title') + '</h1><p class="lead">' + T.t('shop.lead') + '</p></div></section>' +
-      '<section class="section--tight" style="padding-top:28px"><div class="wrap"><div class="row between" style="margin-bottom:24px">' + filterBar() +
-        '<span class="small muted">' + T.t('shop.count', { n: CAT.products.length }) + ' · ' + T.t('soldout') + '</span></div>' +
+      '<section class="page-hero' + (bw ? ' page-hero--bw' : '') + '"><div class="wrap page-hero__grid"><div><h1 class="h1">' + T.t('shop.title') + '</h1><p class="lead">' + T.t('shop.lead', { time: shipTime() }) + '</p></div>' +
+        (bw ? '<div class="page-hero__bw">' + T.wavesHTML('waves--box', 12) + '<span class="bw-pill bw-pill--lg">' + T.t('bw.name') + '</span><p>' + T.esc(T.t('bw.until', { date: T.endDate() })) + '</p>' + T.countdownHTML('cd--sm') + '</div>' : '') +
+      '</div></section>' +
+      '<section class="section--tight" style="padding-top:28px"><div class="wrap"><div class="shopbar">' + filterBar() +
+        '<div class="row"><span class="small muted">' + T.t('shop.count', { n: CAT.products.length }) + ' · ' + T.t('shop.allStock') + '</span>' + sortSelect() + '</div></div>' +
         '<div class="grid" data-grid>' + gridHTML(activeFilter === 'all') + '</div></div></section>' +
-      '<section class="section section--white"><div class="wrap">' + sectionHead('01', T.t('home.cmp.label'), T.t('home.cmp.title'), T.t('home.cmp.text')) + compareHTML() + '</div></section>' +
-      '<section class="section"><div class="wrap">' + propsHTML() + '</div></section>' +
+      '<section class="section section--white" id="sammenlign"><div class="wrap">' + sectionHead(T.t('home.data.title'), T.t('home.data.text')) + chartHTML() +
+        '<div class="cmp-wrap"><h3 class="h3">' + T.t('cmp.title') + '</h3>' + compareHTML() + '</div></div></section>' +
+      '<section class="section section--tight"><div class="wrap">' + propsHTML() + '</div></section>' +
       signupBand());
     bindFilters(main(), true);
+    bindChart(main());
+    if (location.hash === '#sammenlign' && !T._shopScrolled) { T._shopScrolled = true; setTimeout(function () { var t = document.getElementById('sammenlign'); if (t) t.scrollIntoView(); }, 30); }
   };
 
   /* ═════════════════════════════ PRODUCT ═════════════════════════════ */
@@ -266,7 +338,8 @@
       pdp = { slug: slug, sel: {}, idx: 0, revFilter: 0, revSort: 'default', revShown: 6 };
       (p.options || []).forEach(function (o) { pdp.sel[o.id] = o.values[0].id; });
     }
-    document.title = p.name + ' – ' + T.L({ da: 'Køb elcykel', en: 'E-bike' }) + ' | Trekon';
+    document.title = p.name + ' – ' + T.t('pdp.titleSuffix') + ' | Trekon';
+    document.body.setAttribute('data-title-set', '');
     var stats = REV.productStats(p.slug);
     var sold = p.stock <= 0;
     var prices = CAT.priceFor(p, pdp.sel);
@@ -302,34 +375,35 @@
           }).join('') + '</div></div>';
       }
       return '<div class="opt"><div class="opt__head"><b>' + T.L(o.label) + '</b></div><div class="opt__seg" role="group" aria-label="' + T.L(o.label) + '">' + o.values.map(function (v) {
-        var pr = v.prices || p.prices;
-        return '<button class="opt__btn" type="button" data-opt="' + o.id + '" data-val="' + v.id + '" aria-pressed="' + (v.id === pdp.sel[o.id]) + '"><b>' + T.esc(T.L(v.label)) + '</b><span>' + T.esc(T.L(v.note)) + ' · ' + T.price(pr) + '</span></button>';
+        var sel = Object.assign({}, pdp.sel); sel[o.id] = v.id;
+        return '<button class="opt__btn" type="button" data-opt="' + o.id + '" data-val="' + v.id + '" aria-pressed="' + (v.id === pdp.sel[o.id]) + '"><b>' + T.esc(T.L(v.label)) + '</b><span>' + T.esc(T.L(v.note)) + ' · ' + T.price(CAT.priceFor(p, sel)) + '</span></button>';
       }).join('') + '</div></div>';
     }).join('');
 
     var buy =
       '<div class="buy">' +
         '<div class="buy__head">' +
-          '<div class="buy__meta"><span class="label">' + T.esc(p.brand) + ' · ' + T.esc(T.L(CAT.categories[p.category])) + '</span>' +
-            (sold ? '<span class="pill pill--soldout"><span class="dot"></span>' + T.t('soldout') + '</span>' : '<span class="pill pill--soft">' + T.t('instock') + '</span>') + '</div>' +
-          '<h1 class="h1" style="font-size:clamp(34px,3.6vw,52px)">' + T.esc(p.name) + '</h1>' +
+          '<div class="buy__meta">' + T.brandLogo(p.brand, 'buy__logo') +
+            (sold ? '<span class="stock stock--out"><i></i>' + T.t('soldout') + '</span>' : '<span class="stock"><i></i>' + T.t('instock') + '</span>') + '</div>' +
+          '<h1 class="h1 buy__name">' + T.esc(p.name) + '</h1>' +
           (stats.count ? '<a href="#anmeldelser" class="rating">' + T.stars(stats.avg) + '<b>' + T.num(stats.avg, 1) + '</b><span class="textlink">' + stats.count + ' ' + T.t('reviews') + '</span></a>' : '') +
-          '<div class="buy__price"><strong data-price>' + T.price(prices) + '</strong><span>' + T.t('vat') + '</span></div>' +
+          T.priceBlock(p, pdp.sel, { cls: 'price--lg' }) +
+          '<p class="buy__vat">' + T.t('vat') + '</p>' +
           '<p class="buy__tagline">' + T.esc(T.L(p.tagline)) + '</p>' +
         '</div>' +
         options +
-        '<div class="stockbox" id="besked">' +
+        '<div class="stockbox" id="kob">' +
           (sold
-            ? '<div class="stockbox__status"><span class="stockbox__dot"></span>' + T.t('stock.title') + '</div><p>' + T.t('stock.text') + '</p>' +
-              '<button class="btn btn--block" type="button" disabled>' + T.t('stock.btn') + '</button>' +
-              T.notifyFormHTML('restock', p.slug)
-            : '<div class="stockbox__status"><span class="stockbox__dot stockbox__dot--ok"></span>' + T.t('instock') + '</div>' +
-              '<button class="btn btn--primary btn--block" type="button" data-add>' + T.icon('bag') + T.t('stock.add') + '</button>') +
+            ? '<div class="stockbox__status"><span class="stockbox__dot"></span>' + T.t('stock.title') + '</div>' +
+              '<button class="btn btn--block" type="button" disabled>' + T.t('stock.btn') + '</button>'
+            : '<div class="stockbox__status"><span class="stockbox__dot stockbox__dot--ok"></span>' + T.t('stock.ship', { time: shipTime() }) + '</div>' +
+              '<button class="btn btn--primary btn--block btn--lg" type="button" data-add>' + T.icon('bag') + T.t('stock.add') + '</button>' +
+              (CAT.onCampaign(p) ? '<p class="stockbox__bw">' + T.icon('clock') + '<span data-cd-text="bw.priceEndsIn">' + T.esc(T.t('bw.priceEndsIn', { t: T.countdownText() })) + '</span></p>' : '')) +
         '</div>' +
         '<div class="keyspecs">' + p.keySpecs.map(function (k) { return '<div><b>' + T.esc(T.dec(k.v)) + '</b><span>' + T.esc(T.L(k.l)) + '</span></div>'; }).join('') + '</div>' +
         (p.keyNote ? '<p class="tiny muted" style="margin-top:-14px">' + T.esc(T.L(p.keyNote)) + '</p>' : '') +
         '<ul class="assure" role="list">' +
-          '<li>' + T.icon('truck') + '<span><b>' + T.t('assure.ship') + '</b>' + T.t('assure.shipD') + '</span></li>' +
+          '<li>' + T.icon('truck') + '<span><b>' + T.t('assure.ship') + '</b>' + T.t('assure.shipD', { time: shipTime() }) + '</span></li>' +
           '<li>' + T.icon('undo') + '<span><b>' + T.t('assure.withdraw') + '</b>' + T.t('assure.withdrawD') + '</span></li>' +
           '<li>' + T.icon('shield') + '<span><b>' + T.t('assure.guarantee') + '</b>' + T.t('assure.guaranteeD') + '</span></li>' +
           '<li>' + T.icon('lock') + '<span><b>' + T.t('assure.pay') + '</b>' + T.t('assure.payD') + '</span></li>' +
@@ -346,38 +420,64 @@
       '<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">' + T.t('nav.home') + '</a>' + T.icon('chev') + '<a href="elcykler.html">' + T.t('nav.bikes') + '</a>' + T.icon('chev') + '<span aria-current="page">' + T.esc(p.name) + '</span></nav>' +
       '<div class="pdp">' + gallery + buy + '</div></div>' +
       '<nav class="pdp-nav" aria-label="' + T.esc(p.name) + '"><div class="wrap">' +
-        '<a href="#hojdepunkter">' + T.t('pdp.highlights') + '</a><a href="#om">' + T.t('pdp.about') + '</a><a href="#specifikationer">' + T.t('pdp.specs') + '</a>' +
+        '<a href="#tal">' + T.t('pdp.data') + '</a><a href="#hojdepunkter">' + T.t('pdp.highlights') + '</a><a href="#om">' + T.t('pdp.about') + '</a><a href="#specifikationer">' + T.t('pdp.specs') + '</a>' +
         (stats.count ? '<a href="#anmeldelser">' + T.t('pdp.reviews') + ' (' + stats.count + ')</a>' : '') + '<a href="#flere">' + T.t('pdp.more') + '</a>' +
       '</div></nav>' +
-      '<section class="section" id="hojdepunkter"><div class="wrap">' + sectionHead('01', T.t('pdp.highlights'), T.t('pdp.highTitle')) +
+      '<section class="section section--white" id="tal"><div class="wrap">' + sectionHead(T.t('pdp.dataTitle', { name: T.esc(p.name) }), T.t('pdp.dataText', { name: T.esc(p.name) })) +
+        lineupHTML(p) + '<p class="chart__note">' + T.t('chart.note') + '</p></div></section>' +
+      '<section class="section" id="hojdepunkter"><div class="wrap">' + sectionHead(T.t('pdp.highTitle')) +
         '<div class="hl-grid">' + p.highlights.map(function (h) {
           return '<div class="hl reveal"><div class="hl__k">' + T.esc(T.dec(T.L(h.k))) + '</div><div class="hl__t">' + T.esc(T.L(h.t)) + '</div><p class="hl__d">' + T.esc(T.L(h.d)) + '</p></div>';
         }).join('') + '</div></div></section>' +
       '<section class="section section--white" id="om"><div class="wrap story">' +
         '<div class="story__media reveal"><img src="' + T.img(p.slug, life.src, 1600) + '" srcset="' + T.srcset(p.slug, life.src) + '" sizes="(max-width: 900px) 100vw, 45vw" alt="' + T.esc(p.name) + '" loading="lazy"></div>' +
-        '<div class="story__copy reveal">' + eyebrow('02', T.t('pdp.about')) + '<h2 class="h2">' + T.esc(T.L(p.tagline)) + '</h2>' +
+        '<div class="story__copy reveal">' + T.brandLogo(p.brand, 'story__logo') + '<h2 class="h2">' + T.esc(T.L(p.tagline)) + '</h2>' +
           T.L(p.description).map(function (para) { return '<p>' + T.esc(para) + '</p>'; }).join('') +
-          (p.inBox ? '<div class="stack-sm"><span class="label label--ink">' + T.t('pdp.inbox') + '</span><ul class="inbox" role="list">' + T.L(p.inBox).map(function (x) { return '<li>' + T.esc(x) + '</li>'; }).join('') + '</ul></div>' : '') +
+          (p.inBox ? '<div class="stack-sm"><h3 class="small-h">' + T.t('pdp.inbox') + '</h3><ul class="inbox" role="list">' + T.L(p.inBox).map(function (x) { return '<li>' + T.esc(x) + '</li>'; }).join('') + '</ul></div>' : '') +
         '</div></div></section>' +
-      '<section class="section" id="specifikationer"><div class="wrap">' + sectionHead('03', T.t('pdp.specs'), T.t('pdp.specTitle'), T.t('pdp.source')) +
+      '<section class="section" id="specifikationer"><div class="wrap">' + sectionHead(T.t('pdp.specTitle'), T.t('pdp.source')) +
         '<div class="specs">' + p.specs.map(function (g) {
           return '<div class="specs__group reveal"><h3 class="h3">' + T.esc(T.L(g.g)) + '</h3><dl>' + g.rows.map(function (r) {
             return '<div><dt>' + T.esc(T.L(r[0])) + '</dt><dd>' + T.esc(T.L(r[1])) + '</dd></div>';
           }).join('') + '</dl></div>';
         }).join('') + '</div></div></section>' +
       reviewsSection +
-      '<section class="section section--white" id="flere"><div class="wrap">' + sectionHead(stats.count ? '05' : '04', T.t('pdp.more'), T.t('pdp.moreTitle'), '', '<a class="link" href="elcykler.html">' + T.t('cart.browse') + T.icon('arrow') + '</a>') +
-        '<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">' + others.map(function (x) { return T.cardHTML(x); }).join('') + '</div></div></section>' +
-      '<div class="mbar" data-mbar><div><div class="mbar__name">' + T.esc(p.name) + '</div><div class="mbar__price">' + T.price(prices) + ' · ' + (sold ? T.t('soldout') : T.t('instock')) + '</div></div>' +
-        '<a class="btn btn--primary btn--sm" href="#besked">' + T.icon('bell') + T.t('stock.cta') + '</a></div>');
+      '<section class="section section--white" id="flere"><div class="wrap">' + sectionHead(T.t('pdp.moreTitle'), '', '<a class="link" href="elcykler.html">' + T.t('cart.browse') + T.icon('arrow') + '</a>') +
+        '<div class="grid grid--4">' + others.map(function (x) { return T.cardHTML(x); }).join('') + '</div></div></section>' +
+      '<div class="mbar" data-mbar><div><div class="mbar__name">' + T.esc(p.name) + '</div><div class="mbar__price"><span data-mbar-price>' + T.price(prices) + '</span>' + (CAT.onCampaign(p) ? ' · ' + T.t('bw.name') : '') + '</div></div>' +
+        (sold ? '<span class="btn btn--sm" aria-disabled="true">' + T.t('soldout') + '</span>' : '<button class="btn btn--primary btn--sm" type="button" data-add>' + T.icon('bag') + T.t('stock.add') + '</button>') + '</div>');
 
     injectProductSchema(p, stats, prices);
     bindProduct(p);
   };
 
+  function lineupHTML(p) {
+    return '<div class="lineup">' + ['rangeKm', 'torque', 'batteryWh', 'weightKg', 'maxLoadKg', 'price'].map(function (id) {
+      var m = T.METRICS[id];
+      var all = CAT.products.map(function (x) { return { p: x, v: m.get(x) }; }).filter(function (r) { return r.v != null; });
+      var me = all.filter(function (r) { return r.p.slug === p.slug; })[0];
+      if (!me) return '';
+      var max = Math.max.apply(null, all.map(function (r) { return r.v; }));
+      var rank = 1 + all.filter(function (r) { return m.better === 'low' ? r.v < me.v : r.v > me.v; }).length;
+      var pos = function (v) { return (v / max * 100).toFixed(1) + '%'; };
+      return '<div class="lineup__row reveal">' +
+        '<div class="lineup__head"><span class="lineup__label">' + T.t(m.key) + '</span>' +
+          (rank === 1 ? '<span class="best">' + T.t(m.better === 'low' ? (id === 'price' ? 'pdp.bestPrice' : 'pdp.bestLow') : 'pdp.best') + '</span>' : '<span class="lineup__rank">' + T.t('pdp.rank', { n: rank, total: all.length }) + '</span>') + '</div>' +
+        '<div class="lineup__val">' + T.fmtMetric(id, me.v) + '</div>' +
+        '<div class="lineup__track"><span class="lineup__fill" style="width:' + pos(me.v) + '"></span>' +
+          all.filter(function (r) { return r !== me; }).map(function (r) {
+            return '<span class="lineup__tick" style="left:' + pos(r.v) + '" title="' + T.esc(r.p.name + ': ' + T.fmtMetric(id, r.v)) + '"></span>';
+          }).join('') + '</div>' +
+        '<div class="lineup__others">' + all.filter(function (r) { return r !== me; }).sort(function (a, b) { return m.better === 'low' ? a.v - b.v : b.v - a.v; }).map(function (r) {
+          return '<span>' + T.esc(r.p.name.replace(/^(ENGWE|Fiido|Himiway) /, '')) + ' <b>' + T.fmtMetric(id, r.v) + '</b></span>';
+        }).join('') + '</div>' +
+      '</div>';
+    }).join('') + '</div>';
+  }
+
   function reviewsBlock(p, stats) {
     return '<section class="section section--alt" id="anmeldelser"><div class="wrap rv-layout">' +
-      '<div class="rv-summary">' + eyebrow('04', T.t('pdp.reviews')) + '<h2 class="h2">' + T.t('pdp.revTitle', { name: T.esc(p.name) }) + '</h2>' +
+      '<div class="rv-summary"><h2 class="h2">' + T.t('pdp.revTitle', { name: T.esc(p.name) }) + '</h2>' +
         '<div class="rv-score"><span class="rv-score__v">' + T.num(stats.avg, 1) + '</span><span class="rv-score__of">' + T.stars(stats.avg, 'stars--lg') + '<br>' + T.t('reviews.basedOn', { n: stats.count }) + '</span></div>' +
         distHTML(stats, true, pdp.revFilter) +
         '<p class="rv-about">' + T.t('reviews.about') + '</p></div>' +
@@ -478,7 +578,7 @@
     // Section nav highlight + mobile bar
     var navLinks = $$('.pdp-nav a', root);
     var sections = navLinks.map(function (a) { return document.querySelector(a.getAttribute('href')); });
-    var mbar = $('[data-mbar]', root), buyBox = $('#besked', root);
+    var mbar = $('[data-mbar]', root), buyBox = $('#kob', root);
     function onScroll() {
       var y = window.scrollY + 140, cur = -1;
       sections.forEach(function (s, i) { if (s && s.offsetTop <= y) cur = i; });
@@ -501,8 +601,10 @@
       if (head && v) head.textContent = T.L(v.label);
     }
     var prices = CAT.priceFor(p, pdp.sel);
-    $('[data-price]', root).textContent = T.price(prices);
-    var mp = $('.mbar__price', root); if (mp) mp.textContent = T.price(prices) + ' · ' + (p.stock <= 0 ? T.t('soldout') : T.t('instock'));
+    $('.buy [data-price]', root).textContent = T.price(prices);
+    var after = $('.buy [data-price-after]', root);
+    if (after) after.textContent = T.t('bw.after', { price: T.price(CAT.regularPriceFor(p, pdp.sel)) });
+    var mp = $('[data-mbar-price]', root); if (mp) mp.textContent = T.price(prices);
   }
   function refreshReviews(p) {
     var root = main();
@@ -519,6 +621,7 @@
       description: T.L(p.tagline), image: p.images.slice(0, 4).map(function (im) { return CFG.siteUrl + '/' + T.img(p.slug, im.src, 1600); }),
       offers: { '@type': 'Offer', priceCurrency: 'EUR', price: prices.EUR, availability: p.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', url: CFG.siteUrl + '/' + T.url(p.slug), areaServed: 'EU' }
     };
+    if (CAT.onCampaign(p)) data.offers.priceValidUntil = CAT.campaign.ends.slice(0, 10);
     if (stats.count) data.aggregateRating = { '@type': 'AggregateRating', ratingValue: +stats.avg.toFixed(2), reviewCount: stats.count, bestRating: 5, worstRating: 1 };
     var s = document.createElement('script'); s.type = 'application/ld+json'; s.id = 'ld-product'; s.textContent = JSON.stringify(data);
     document.head.appendChild(s);
@@ -529,7 +632,7 @@
   T.pages.reviews = function () {
     var st = REV.stats();
     setMain(
-      '<section class="page-hero"><div class="wrap"><span class="label">' + T.t('rp.eyebrow') + '</span><h1 class="h1">' + T.t('rp.title') + '</h1><p class="lead">' + T.t('rp.lead') + '</p></div></section>' +
+      '<section class="page-hero"><div class="wrap"><h1 class="h1">' + T.t('rp.title') + '</h1><p class="lead">' + T.t('rp.lead') + '</p></div></section>' +
       '<section class="section" style="padding-top:40px"><div class="wrap rv-layout">' +
         '<div class="rv-summary" style="position:sticky;top:calc(var(--header-h) + 24px)">' +
           '<div class="rv-score"><span class="rv-score__v">' + T.num(st.avg, 1) + '</span><span class="rv-score__of">' + T.stars(st.avg, 'stars--lg') + '<br>' + T.t('reviews.basedOn', { n: st.count }) + '</span></div>' +
@@ -584,7 +687,7 @@
     var sold = CFG.stats.bikesSoldLabel.replace('.', T.state.lang === 'en' ? ',' : (T.state.lang === 'sv' || T.state.lang === 'pl' ? ' ' : '.'));
     function fig(slug, src, style) { return '<figure class="reveal" style="' + style + '"><img src="' + T.img(slug, src, 1600) + '" srcset="' + T.srcset(slug, src) + '" sizes="50vw" alt="" loading="lazy"></figure>'; }
     setMain(
-      '<section class="page-hero"><div class="wrap"><span class="label">' + T.t('about.eyebrow') + '</span><h1 class="h1">' + T.t('about.title') + '</h1><p class="lead">' + T.t('about.lead') + '</p></div></section>' +
+      '<section class="page-hero"><div class="wrap"><h1 class="h1">' + T.t('about.title') + '</h1><p class="lead">' + T.t('about.lead') + '</p></div></section>' +
       '<section class="section--tight" style="padding-top:clamp(28px,4vw,56px)"><div class="wrap about-grid">' +
         fig('engwe-engine-pro-2', '02', 'grid-column:span 7;aspect-ratio:4/3.2') +
         fig('fiido-x', '02', 'grid-column:span 5;aspect-ratio:1') +
@@ -594,7 +697,7 @@
       '<section class="section"><div class="wrap"><div class="props" style="grid-template-columns:repeat(2,1fr)">' +
         ['s1', 's2', 's3', 's4'].map(function (k, i) {
           return '<div class="prop reveal" style="padding:36px 36px 36px ' + (i % 2 ? '36px' : '0') + ';' + (i % 2 ? 'border-left:1px solid var(--line);' : 'border-left:0;') + (i > 1 ? 'border-top:1px solid var(--line);' : '') + '">' +
-            '<span class="eyebrow__n">0' + (i + 1) + '</span><h3 class="h3" style="font-size:24px">' + T.t('about.' + k + '.t') + '</h3><p style="font-size:16px;max-width:46ch">' + T.t('about.' + k + '.d') + '</p></div>';
+            '<h3 class="h3" style="font-size:24px">' + T.t('about.' + k + '.t') + '</h3><p style="font-size:16px;max-width:46ch">' + T.t('about.' + k + '.d') + '</p></div>';
         }).join('') + '</div></div></section>' +
       '<section class="section--ink"><div class="wrap"><div class="stats">' +
         '<div class="stat"><div class="stat__v">' + sold + '</div><div class="stat__l">' + T.t('home.stats.sold') + '</div></div>' +
@@ -611,17 +714,17 @@
   T.pages.service = function () {
     var c = CFG.company;
     setMain(
-      '<section class="page-hero"><div class="wrap"><span class="label">' + T.t('svc.eyebrow') + '</span><h1 class="h1">' + T.t('svc.title') + '</h1><p class="lead">' + T.t('svc.lead') + '</p></div></section>' +
+      '<section class="page-hero"><div class="wrap"><h1 class="h1">' + T.t('svc.title') + '</h1><p class="lead">' + T.t('svc.lead') + '</p></div></section>' +
       '<section class="section" id="kontakt"><div class="wrap contact-grid">' +
         '<div class="stack">' +
-          '<div class="contact-card"><span class="label">' + T.t('svc.contact') + '</span><dl>' +
+          '<div class="contact-card"><h2 class="small-h">' + T.t('svc.contact') + '</h2><dl>' +
             '<div><dt>' + T.t('svc.email') + '</dt><dd><a class="textlink" href="mailto:' + T.esc(c.email) + '">' + T.esc(c.email) + '</a></dd></div>' +
             '<div><dt>' + T.t('svc.phone') + '</dt><dd>' + T.co(c.phone) + '</dd></div>' +
             '<div><dt>' + T.t('svc.hours') + '</dt><dd>' + T.esc(T.L(c.hours)) + '</dd></div>' +
             '<div><dt>' + T.t('svc.address') + '</dt><dd>' + T.esc(c.legalName) + '<br>' + T.esc(c.address) + '<br>' + T.esc(c.postcode) + ' ' + T.esc(c.city) + ', ' + T.esc(T.L(c.country)) + '</dd></div>' +
             '<div><dt>' + T.t('svc.cvr') + '</dt><dd>' + T.co(c.cvr) + '</dd></div>' +
           '</dl></div>' +
-          '<div class="contact-card"><span class="label">' + T.t('svc.links') + '</span><ul role="list" style="display:grid;gap:12px">' +
+          '<div class="contact-card"><h2 class="small-h">' + T.t('svc.links') + '</h2><ul role="list" style="display:grid;gap:12px">' +
             [['fortrydelsesret.html', 'footer.returns'], ['handelsbetingelser.html#reklamation', 'footer.complaints'], ['handelsbetingelser.html#levering', 'footer.shipping'], ['handelsbetingelser.html', 'footer.terms'], ['privatlivspolitik.html', 'footer.privacy']].map(function (l) {
               return '<li><a class="link" href="' + l[0] + '">' + T.t(l[1]) + T.icon('arrow') + '</a></li>';
             }).join('') + '</ul></div>' +
@@ -638,7 +741,7 @@
           '<div class="row between"><p class="form-note" style="max-width:40ch">' + T.t('svc.form.consent') + '</p><button class="btn btn--primary" type="submit">' + T.t('svc.form.send') + T.icon('arrow', 'arrow') + '</button></div>' +
         '</form>' +
       '</div></section>' +
-      '<section class="section section--white" id="faq"><div class="wrap">' + faqHTML('01') + '</div></section>');
+      '<section class="section section--white" id="faq"><div class="wrap">' + faqHTML() + '</div></section>');
 
     var form = $('[data-contact-form]');
     form.addEventListener('submit', function (e) {
@@ -683,9 +786,9 @@
     var toc = $('[data-legal-toc]');
     if (toc) {
       var secs = $$('h2[data-anchor]').filter(function (h) { return h.offsetParent !== null; });
-      toc.innerHTML = '<span class="label" style="margin-bottom:8px">' + T.t('footer.legal') + '</span>' +
+      toc.innerHTML =
         docs.map(function (d) { return '<a href="' + d.href + '"' + (d.id === doc ? ' aria-current="page"' : '') + '>' + T.t(d.key) + '</a>'; }).join('') +
-        '<span class="label toc-sec" style="margin:22px 0 8px">' + T.t('legal.onPage') + '</span>' +
+        '<span class="small-h toc-sec" style="margin:22px 0 8px">' + T.t('legal.onPage') + '</span>' +
         secs.map(function (h) { return '<a class="toc-sec" href="#' + h.id + '">' + T.esc(h.textContent.replace(/^\d+\.\s*/, '')) + '</a>'; }).join('');
     }
     if (location.hash && !T._legalScrolled) {
@@ -697,7 +800,7 @@
   /* ───────────────────────── 404 ───────────────────────── */
   T.pages.notfound = function () {
     setMain('<section class="nf"><div class="stack" style="justify-items:center;gap:22px">' +
-      '<p class="display" aria-hidden="true">404</p>' +
+      '<p class="display" aria-hidden="true">404<span class="dot">.</span></p>' +
       '<h1 class="h2">' + T.L({ da: 'Siden findes ikke', en: 'This page does not exist' }) + '</h1>' +
       '<p class="lead" style="max-width:44ch">' + T.L({ da: 'Linket kan være gammelt, eller siden er flyttet. Prøv forsiden eller se alle vores elcykler.', en: 'The link may be old, or the page has moved. Try the front page or see all our e-bikes.' }) + '</p>' +
       '<div class="row" style="gap:12px;justify-content:center"><a class="btn btn--primary" href="elcykler.html">' + T.t('cart.browse') + T.icon('arrow', 'arrow') + '</a>' +

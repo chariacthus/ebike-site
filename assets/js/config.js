@@ -10,7 +10,7 @@
  */
 window.TREKON_CONFIG = {
   domain: 'trekonbikes.eu',
-  siteUrl: 'https://trekonbikes.eu',
+  siteUrl: 'https://www.trekonbikes.eu',   // the address Vercel serves (trekonbikes.eu redirects here)
 
   company: {
     brand: 'Trekon',
@@ -20,7 +20,7 @@ window.TREKON_CONFIG = {
     city: '[UDFYLD: By]',
     country: { da: 'Danmark', en: 'Denmark' },
     cvr: '[UDFYLD: CVR-nr.]',
-    email: 'info@trekonbikes.eu',          // ← change if you use another address
+    email: 'support@trekonbikes.eu',          // ← change if you use another address
     phone: '[UDFYLD: Telefonnummer]',
     hours: { da: 'Hverdage 9–16', en: 'Weekdays 9–16 (CET)' }
   },
@@ -33,32 +33,34 @@ window.TREKON_CONFIG = {
 
   // Shipping — EU only (see catalog.js → euCountries).
   shipping: {
-    // [UDFYLD] Your real delivery price and time. Shown in checkout and terms.
+    // Delivery is included in the bike prices, so the price here is 0 and the
+    // site shows "Included". Shown in checkout and in the terms of sale.
     options: [
       {
         id: 'home',
-        label: { da: 'Levering til døren', en: 'Home delivery' },
-        detail: { da: 'Leveres med fragtfirma inden for EU', en: 'Delivered by courier within the EU' },
+        label: { da: 'Levering til døren', en: 'Home delivery', sv: 'Hemleverans', de: 'Lieferung bis zur Haustür', pl: 'Dostawa pod drzwi' },
+        detail: { da: 'Med fragtfirma til alle 27 EU-lande', en: 'By courier to all 27 EU countries', sv: 'Med bud till alla 27 EU-länder', de: 'Per Spedition in alle 27 EU-Länder', pl: 'Kurierem do wszystkich 27 krajów UE' },
         prices: { EUR: 0, DKK: 0, SEK: 0, PLN: 0, USD: 0 }
       }
     ],
-    deliveryTime: { da: '[UDFYLD: fx 3–7 hverdage]', en: '[FILL IN: e.g. 3–7 working days]' },
+    deliveryTime: { da: '3–7 hverdage', en: '3–7 working days', sv: '3–7 arbetsdagar', de: '3–7 Werktage', pl: '3–7 dni roboczych' },
     // Estimated cost for the customer to return an e-bike (required info, forbrugeraftaleloven § 8).
-    returnCostEstimate: { da: '[UDFYLD: fx ca. 600 kr. / 80 €]', en: '[FILL IN: e.g. approx. €80]' }
+    returnCostEstimate: { da: 'ca. 600 kr. (80 €)', en: 'approx. €80', sv: 'ca 80 € (ca 900 kr)', de: 'ca. 80 €', pl: 'ok. 80 € (ok. 360 zł)' }
   },
 
-  // Payments run through Stripe Checkout (MobilePay, Visa/Dankort, Mastercard, Klarna, Apple Pay, Google Pay).
-  // Leave enabled: false until Stripe is set up (see README). While every bike has stock 0,
-  // nothing can be bought anyway — the server checks stock too.
+  // Payments run through Stripe Checkout (cards, MobilePay, Klarna, Apple Pay, Google Pay),
+  // with Stripe Tax for EU VAT. Set up in Stripe + Vercel as described in the README.
+  // Checkout opens by itself once a LIVE Stripe key is saved in Vercel. With a TEST key
+  // only the private test link works: checkout.html?test=1. Set enabled: false to close it.
   payments: {
-    enabled: false,
-    endpoint: '/.netlify/functions/create-checkout',
+    enabled: true,
+    endpoint: '/api/checkout',
     methods: ['mobilepay', 'visa', 'mastercard', 'dankort', 'klarna', 'applepay', 'googlepay']
   },
 
-  // Forms (back-in-stock, newsletter, contact). On Netlify these work automatically
-  // ("Netlify Forms"). On other hosts the visitor gets an email link instead.
+  // Newsletter and contact forms are emailed to you by api/form.mjs (through Resend).
+  // If that isn't set up yet, the visitor is offered an email link instead.
   forms: {
-    provider: 'netlify'
+    endpoint: '/api/form'
   }
 };

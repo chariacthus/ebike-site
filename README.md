@@ -25,7 +25,7 @@ Everything you need to change lives in **`assets/js/config.js`**. Values written
 | What | Where in `config.js` | Why |
 | --- | --- | --- |
 | Company name, address, postcode, city, CVR number, phone | `company` | Required by Danish law (e-handelsloven § 7). Shown in the footer, contact page and legal pages. |
-| Contact email | `company.email` | Currently `info@trekonbikes.eu`. Make sure that inbox exists. |
+| Contact email | `company.email` | Currently `support@trekonbikes.eu`. Make sure that inbox exists. |
 | Delivery price per currency | `shipping.options[0].prices` | Shown in checkout and sent to Stripe. `0` shows as "Free". |
 | Delivery time | `shipping.deliveryTime` | Shown in checkout and the terms of sale. |
 | Estimated cost to return a bike | `shipping.returnCostEstimate` | Required information, because an e-bike can't be returned by normal post. Shown on the withdrawal page. |
