@@ -86,6 +86,19 @@
   /* ───────────────────────── Sale (julesalg) ─────────────────────────
      Prices switch by themselves when the campaign ends (catalog.js). */
   T.campaign = function () { return CAT.campaignActive() ? CAT.campaign : null; };
+  // Christmas look: on while a sale with theme 'xmas' runs, off by itself when it ends.
+  // ?xmas=1 / ?xmas=0 previews either look on that one page.
+  T.setTheme = function () {
+    var q = /[?&]xmas=([01])/.exec(location.search), c = T.campaign();
+    T.xmas = q ? q[1] === '1' : !!(c && c.theme === 'xmas');
+    document.documentElement.classList.toggle('xmas', T.xmas);
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute('content', T.xmas ? '#B0102A' : '#0F0F0F');
+    // gentle snow over the whole page (none for reduced motion)
+    var snow = document.querySelector('.snow--page');
+    if (T.xmas && !snow && !T.reduceMotion && T.snowHTML && document.body) document.body.insertAdjacentHTML('beforeend', T.snowHTML('snow--page', 1));
+    else if (!T.xmas && snow) snow.remove();
+  };
   T.campaignEnd = function () { return new Date(CAT.campaign.ends); };
   T.endDate = function () {
     try { return new Intl.DateTimeFormat(T.locale(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Copenhagen' }).format(T.campaignEnd()); }
@@ -146,8 +159,19 @@
   };
 
   /* ───────────────────────── Trekon logo ("trekon." with the lime dot) ───────────────────────── */
+  // Santa hat (flat fills only: the logo is on the page several times, so no shared gradient ids)
+  var HAT = '<g class="logo__hat"><g transform="translate(20 16.5) rotate(-15) scale(1.1)"><path d="M-15.5 -4C-15.5 -17 -6.5 -29.5 9 -31.5C20.5 -33 30.5 -27 34.5 -15.5C33 -14.5 31.5 -14.8 30.5 -16.2C27 -22 21 -23.5 17 -19.5C15 -15 15 -9 15.5 -4Z" fill="#D9192C"/><path d="M9 -31.5C20.5 -33 30.5 -27 34.5 -15.5C33 -14.5 31.5 -14.8 30.5 -16.2C27 -22 21 -23.5 17 -19.5C15 -15 15 -9 15.5 -4L5 -4C9 -12 12 -24 9 -31.5Z" fill="#9E0C1D" opacity=".5"/><path d="M17 -19.5C21 -23.5 27 -22 30.5 -16.2C26.5 -19 21.5 -19.6 17.4 -16.4Z" fill="#5A0610" opacity=".55"/><path d="M-12 -6C-11.5 -17 -5 -26.5 6 -29C-1.5 -24 -6.5 -16 -7.5 -6Z" fill="#fff" opacity=".2"/><g fill="#D8D0C8"><circle cx="-17.0" cy="-5.0" r="2.7"/><circle cx="-15.3" cy="3.9" r="2.7"/><circle cx="-13.6" cy="-4.8" r="2.7"/><circle cx="-11.9" cy="4.0" r="2.7"/><circle cx="-10.2" cy="-5.1" r="2.7"/><circle cx="-8.5" cy="4.2" r="2.7"/><circle cx="-6.8" cy="-4.3" r="2.7"/><circle cx="-5.1" cy="4.6" r="2.7"/><circle cx="-3.4" cy="-4.4" r="2.7"/><circle cx="-1.7" cy="4.0" r="2.7"/><circle cx="0.0" cy="-4.7" r="2.7"/><circle cx="1.7" cy="4.1" r="2.7"/><circle cx="3.4" cy="-5.0" r="2.7"/><circle cx="5.1" cy="3.9" r="2.7"/><circle cx="6.8" cy="-5.0" r="2.7"/><circle cx="8.5" cy="4.7" r="2.7"/><circle cx="10.2" cy="-4.4" r="2.7"/><circle cx="11.9" cy="4.6" r="2.7"/><circle cx="13.6" cy="-4.4" r="2.7"/><circle cx="15.3" cy="4.0" r="2.7"/><circle cx="17.0" cy="-4.9" r="2.7"/><circle cx="18.7" cy="4.4" r="2.7"/><circle cx="-17.5" cy="-0.2" r="4.8"/><circle cx="17.5" cy="-0.2" r="4.8"/><rect x="-18" y="-6" width="36" height="10" rx="5" transform="translate(0 1.3)"/></g><g fill="#FFFFFF"><circle cx="-17.0" cy="-6.3" r="2.7"/><circle cx="-15.3" cy="2.6" r="2.7"/><circle cx="-13.6" cy="-6.1" r="2.7"/><circle cx="-11.9" cy="2.7" r="2.7"/><circle cx="-10.2" cy="-6.4" r="2.7"/><circle cx="-8.5" cy="2.9" r="2.7"/><circle cx="-6.8" cy="-5.6" r="2.7"/><circle cx="-5.1" cy="3.3" r="2.7"/><circle cx="-3.4" cy="-5.7" r="2.7"/><circle cx="-1.7" cy="2.7" r="2.7"/><circle cx="0.0" cy="-6.0" r="2.7"/><circle cx="1.7" cy="2.8" r="2.7"/><circle cx="3.4" cy="-6.3" r="2.7"/><circle cx="5.1" cy="2.6" r="2.7"/><circle cx="6.8" cy="-6.3" r="2.7"/><circle cx="8.5" cy="3.4" r="2.7"/><circle cx="10.2" cy="-5.7" r="2.7"/><circle cx="11.9" cy="3.3" r="2.7"/><circle cx="13.6" cy="-5.7" r="2.7"/><circle cx="15.3" cy="2.7" r="2.7"/><circle cx="17.0" cy="-6.2" r="2.7"/><circle cx="18.7" cy="3.1" r="2.7"/><circle cx="-17.5" cy="-1.5" r="4.8"/><circle cx="17.5" cy="-1.5" r="4.8"/><rect x="-18" y="-6" width="36" height="10" rx="5"/></g><path d="M-20 1.5C-12 5 12 5 20 1.5L20 4C12 8 -12 8 -20 4Z" fill="#E4DDD6" opacity=".7"/><circle cx="34" cy="-11.3" r="6.6" fill="#D8D0C8"/><g fill="#FFFFFF"><circle cx="38.1" cy="-12.5" r="2.5"/><circle cx="36.8" cy="-9.2" r="2.5"/><circle cx="33.5" cy="-7.9" r="2.5"/><circle cx="30.2" cy="-9.2" r="2.5"/><circle cx="28.9" cy="-12.5" r="2.5"/><circle cx="30.2" cy="-15.8" r="2.5"/><circle cx="33.5" cy="-17.1" r="2.5"/><circle cx="36.8" cy="-15.8" r="2.5"/><circle cx="33.5" cy="-12.5" r="5.6"/></g><circle cx="31.6" cy="-14.6" r="1.8" fill="#fff"/></g></g>';
   T.logoSVG = function () {
-    return '<svg class="logo__svg" viewBox="3.1 8 332 74.2" aria-hidden="true" focusable="false"><path fill="currentColor" d="M41.80 80L28.80 80Q20.50 80 16.60 76.15Q12.70 72.30 12.70 63.90L12.70 37.60L4.10 37.60L4.10 26.40L12.70 26.40L12.70 13.80L27.70 13.80L27.70 26.40L41.80 26.40L41.80 37.60L27.70 37.60L27.70 62.10Q27.70 66 29.35 67.40Q31 68.80 34.30 68.80L41.80 68.80 M62.60 80L47.60 80L47.60 26.40L61.80 26.40L62.10 37.30Q63.50 32.50 65.80 30Q69.10 26.40 74.90 26.40L79.80 26.40L79.80 38.80L74.90 38.80Q70.70 38.80 68 39.90Q65.30 41 63.95 43.40Q62.60 45.80 62.60 49.90 M110.70 81.20Q102.50 81.20 96.45 77.75Q90.40 74.30 87.05 68Q83.70 61.70 83.70 53.20Q83.70 44.70 87.05 38.45Q90.40 32.20 96.40 28.70Q102.40 25.20 110.60 25.20Q118.60 25.20 124.50 28.70Q130.40 32.20 133.65 38.70Q136.90 45.20 136.90 54.20L136.90 57.20L99.20 57.20Q99.50 63.60 102.65 66.70Q105.80 69.80 111 69.80Q114.80 69.80 117.35 68.20Q119.90 66.60 121 63.30L136.10 64.20Q134 72.20 127.20 76.70Q120.40 81.20 110.70 81.20M99.20 48L121.50 48Q121.20 42.10 118.25 39.20Q115.30 36.30 110.60 36.30Q105.90 36.30 102.85 39.35Q99.80 42.40 99.20 48 M158.60 80L143.60 80L143.60 9L158.60 9L158.60 48.40L178.50 26.40L196.50 26.40L175.70 48.50L197.10 80L180.70 80L166 57L158.60 64.90 M229.10 81.20Q220.90 81.20 214.80 77.75Q208.70 74.30 205.30 68Q201.90 61.70 201.90 53.20Q201.90 44.70 205.30 38.45Q208.70 32.20 214.80 28.70Q220.90 25.20 229.10 25.20Q237.30 25.20 243.40 28.70Q249.50 32.20 252.90 38.45Q256.30 44.70 256.30 53.20Q256.30 61.70 252.90 68Q249.50 74.30 243.40 77.75Q237.30 81.20 229.10 81.20M229.10 69.70Q234.70 69.70 237.80 65.35Q240.90 61 240.90 53.20Q240.90 45.40 237.80 41.05Q234.70 36.70 229.10 36.70Q223.50 36.70 220.40 41.05Q217.30 45.40 217.30 53.20Q217.30 61 220.40 65.35Q223.50 69.70 229.10 69.70 M278.10 80L263.10 80L263.10 26.40L276.60 26.40L276.90 35.10Q277.60 33.40 278.60 32Q281 28.40 284.70 26.80Q288.40 25.20 292.80 25.20Q298.60 25.20 302.65 27.70Q306.70 30.20 308.85 34.75Q311 39.30 311 45.50L311 80L296 80L296 50.50Q296 46.20 295.30 43.20Q294.60 40.20 292.80 38.65Q291 37.10 287.80 37.10Q283.10 37.10 280.60 40.55Q278.10 44 278.10 50.50"/><path class="logo__dot" fill="#C8F03C" d="M334.10 80L317.80 80L317.80 64.70L334.10 64.70"/></svg>';
+    return '<svg class="logo__svg" viewBox="3.1 8 332 74.2" aria-hidden="true" focusable="false"><path fill="currentColor" d="M41.80 80L28.80 80Q20.50 80 16.60 76.15Q12.70 72.30 12.70 63.90L12.70 37.60L4.10 37.60L4.10 26.40L12.70 26.40L12.70 13.80L27.70 13.80L27.70 26.40L41.80 26.40L41.80 37.60L27.70 37.60L27.70 62.10Q27.70 66 29.35 67.40Q31 68.80 34.30 68.80L41.80 68.80 M62.60 80L47.60 80L47.60 26.40L61.80 26.40L62.10 37.30Q63.50 32.50 65.80 30Q69.10 26.40 74.90 26.40L79.80 26.40L79.80 38.80L74.90 38.80Q70.70 38.80 68 39.90Q65.30 41 63.95 43.40Q62.60 45.80 62.60 49.90 M110.70 81.20Q102.50 81.20 96.45 77.75Q90.40 74.30 87.05 68Q83.70 61.70 83.70 53.20Q83.70 44.70 87.05 38.45Q90.40 32.20 96.40 28.70Q102.40 25.20 110.60 25.20Q118.60 25.20 124.50 28.70Q130.40 32.20 133.65 38.70Q136.90 45.20 136.90 54.20L136.90 57.20L99.20 57.20Q99.50 63.60 102.65 66.70Q105.80 69.80 111 69.80Q114.80 69.80 117.35 68.20Q119.90 66.60 121 63.30L136.10 64.20Q134 72.20 127.20 76.70Q120.40 81.20 110.70 81.20M99.20 48L121.50 48Q121.20 42.10 118.25 39.20Q115.30 36.30 110.60 36.30Q105.90 36.30 102.85 39.35Q99.80 42.40 99.20 48 M158.60 80L143.60 80L143.60 9L158.60 9L158.60 48.40L178.50 26.40L196.50 26.40L175.70 48.50L197.10 80L180.70 80L166 57L158.60 64.90 M229.10 81.20Q220.90 81.20 214.80 77.75Q208.70 74.30 205.30 68Q201.90 61.70 201.90 53.20Q201.90 44.70 205.30 38.45Q208.70 32.20 214.80 28.70Q220.90 25.20 229.10 25.20Q237.30 25.20 243.40 28.70Q249.50 32.20 252.90 38.45Q256.30 44.70 256.30 53.20Q256.30 61.70 252.90 68Q249.50 74.30 243.40 77.75Q237.30 81.20 229.10 81.20M229.10 69.70Q234.70 69.70 237.80 65.35Q240.90 61 240.90 53.20Q240.90 45.40 237.80 41.05Q234.70 36.70 229.10 36.70Q223.50 36.70 220.40 41.05Q217.30 45.40 217.30 53.20Q217.30 61 220.40 65.35Q223.50 69.70 229.10 69.70 M278.10 80L263.10 80L263.10 26.40L276.60 26.40L276.90 35.10Q277.60 33.40 278.60 32Q281 28.40 284.70 26.80Q288.40 25.20 292.80 25.20Q298.60 25.20 302.65 27.70Q306.70 30.20 308.85 34.75Q311 39.30 311 45.50L311 80L296 80L296 50.50Q296 46.20 295.30 43.20Q294.60 40.20 292.80 38.65Q291 37.10 287.80 37.10Q283.10 37.10 280.60 40.55Q278.10 44 278.10 50.50"/><path class="logo__dot" fill="#C8F03C" d="M334.10 80L317.80 80L317.80 64.70L334.10 64.70"/>' +
+      // Christmas: a Santa hat on the t
+      (T.xmas ? HAT : '') + '</svg>';
+  };
+  T.bowSVG = function (cls) {
+    return '<svg class="' + (cls || '') + '" viewBox="0 0 40 26" aria-hidden="true" focusable="false">' +
+      '<path d="M18.6 13.6 12.6 25l3.6-.8 3.4-9.8Z M21.4 13.6 27.4 25l-3.6-.8-3.4-9.8Z" fill="#D9D2CC"/>' +
+      '<path d="M20 12.4C14.8 4.3 4.6 1.7 3.6 8.3c-.8 5.6 8.6 6.2 16.4 4.1Z M20 12.4c5.2-8.1 15.4-10.7 16.4-4.1.8 5.6-8.6 6.2-16.4 4.1Z" fill="#FFFFFF"/>' +
+      '<path d="M20 12.4C15.6 7.2 8.8 5.6 7.4 8.6c3 .4 7.6 2 12.6 3.8Z M20 12.4c4.4-5.2 11.2-6.8 12.6-3.8-3 .4-7.6 2-12.6 3.8Z" fill="#E2DCD6"/>' +
+      '<rect x="17.4" y="9.4" width="5.2" height="6" rx="1.8" fill="#F3EFEB"/></svg>';
   };
   T.logoHTML = function (extra) {
     return '<a class="logo' + (extra ? ' ' + extra : '') + '" href="index.html" aria-label="Trekon – ' + T.t('nav.home') + '">' + T.logoSVG() + '</a>';
@@ -193,6 +217,7 @@
   /* ───────────────────────── Icons ───────────────────────── */
   var P = {
     bag: '<path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+    gift: '<rect x="4" y="11" width="16" height="9.5" rx="1.3"/><rect x="3" y="7.5" width="18" height="3.5" rx="1"/><path d="M12 7.5v13"/><path d="M12 7.5c-1.2-2.9-4.9-3.7-4.9-1.4 0 1.3 2.4 1.4 4.9 1.4Z"/><path d="M12 7.5c1.2-2.9 4.9-3.7 4.9-1.4 0 1.3-2.4 1.4-4.9 1.4Z"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h10"/>',
     close: '<path d="M6 6l12 12M18 6 6 18"/>',
     arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
@@ -339,8 +364,10 @@
   // The 6th tile in the bike grid: sale countdown, or the newsletter after the campaign
   T.signupTileHTML = function () {
     if (T.campaign()) {
-      return '<aside class="tile tile--bw reveal">' + T.wavesHTML('waves--tile') + '<div><span class="bw-pill bw-pill--lg">' + T.t('bw.name') + '</span><h3 class="h3">' + T.t('tile.bwTitle') + '</h3>' +
-        '<p>' + T.esc(T.t('bw.until', { date: T.endDate() })) + '</p></div>' + T.countdownHTML('cd--dark') +
+      return '<aside class="tile tile--bw reveal">' + T.wavesHTML('waves--tile') +
+        (T.xmas ? '<span class="tile__wrap" aria-hidden="true"><i></i><i></i>' + T.bowSVG('tile__bow') + '</span>' : '') +
+        '<div><span class="bw-pill bw-pill--lg">' + T.t('bw.name') + '</span><h3 class="h3">' + T.t('tile.bwTitle') + '</h3>' +
+        '<p>' + T.esc(T.t('bw.until', { date: T.endDate() })) + '</p></div>' + (T.xmas ? '' : T.countdownHTML('cd--dark')) +
         '<a class="btn btn--volt" href="elcykler.html#sammenlign">' + T.t('mega.compare') + T.icon('arrow', 'arrow') + '</a></aside>';
     }
     return '<aside class="tile reveal"><div><h3 class="h3">' + T.t('signup.title') + '</h3><p>' + T.t('signup.text') + '</p></div>' +
@@ -444,6 +471,7 @@
       el.textContent = n; el.hidden = n === 0;
       if (grew) { el.classList.remove('is-pop'); void el.offsetWidth; el.classList.add('is-pop'); } // restart the pop
     });
+    if (grew) document.querySelectorAll('.tool--cart').forEach(function (b) { b.classList.remove('is-hop'); void b.offsetWidth; b.classList.add('is-hop'); });
   };
 
   /* ───────────────────────── Layout: header / footer / drawer ───────────────────────── */
@@ -557,7 +585,9 @@
       '<div data-layout="header">' +
       '<a class="skip-link" href="#main">' + T.t('skip') + '</a>' + topbarHTML() +
       '</div>' +
-      '<header class="header" data-layout="header-bar"><div class="wrap header__inner">' +
+      '<header class="header" data-layout="header-bar">' +
+        (T.xmas && T.garlandHTML ? T.garlandHTML() : '') +
+        '<div class="wrap header__inner">' +
         '<button class="tool burger" type="button" data-action="menu-open" aria-label="' + T.t('nav.menu') + '" aria-expanded="false" aria-controls="mnav">' + T.icon('menu') + '</button>' +
         T.logoHTML() +
         '<nav class="header__nav" aria-label="' + T.t('nav.menu') + '">' + NAV.map(function (n) {
@@ -566,7 +596,7 @@
           return '<div class="nav-mega"><a href="' + n.href + '"' + cur + ' aria-haspopup="true">' + T.t(n.key) + T.icon('chevD', 'nav-mega__chev') + '</a>' + megaHTML() + '</div>';
         }).join('') + '</nav>' +
         '<div class="header__tools">' + prefsHTML() +
-          '<button class="tool" type="button" data-action="cart-open" aria-label="' + T.t('cart.open') + '">' + T.icon('bag') + '<span class="tool__count" data-cart-count hidden>0</span></button>' +
+          '<button class="tool tool--cart" type="button" data-action="cart-open" aria-label="' + T.t('cart.open') + '">' + T.icon(T.xmas ? 'gift' : 'bag') + '<span class="tool__count" data-cart-count hidden>0</span></button>' +
         '</div>' +
       '</div></header>';
 
@@ -794,16 +824,32 @@
     T.toast(T.t('toast.cur', { cur: cur }));
   };
 
+  // Christmas: the full stop that ends a big headline becomes a bauble (styles.css → .dot)
+  T.baubleDots = function () {
+    if (!T.xmas) return;
+    document.querySelectorAll('main :is(h1, .h1, .display, .h2)').forEach(function (h) {
+      if (h.querySelector('.dot')) return;
+      var w = document.createTreeWalker(h, NodeFilter.SHOW_TEXT), last = null, n;
+      while ((n = w.nextNode())) if (n.nodeValue.trim()) last = n;
+      if (!last || !/\.\s*$/.test(last.nodeValue)) return;
+      var dot = document.createElement('span'); dot.className = 'dot'; dot.textContent = '.';
+      last.nodeValue = last.nodeValue.replace(/\.\s*$/, '');
+      last.parentNode.insertBefore(dot, last.nextSibling);
+    });
+  };
   T.refresh = function () {
     var menuOpen = document.querySelector('.mnav.is-open');
+    T.setTheme();
     T.renderHeader();
     T.renderFooter();
     if (document.querySelector('.drawer.is-open')) T.renderDrawer();
     var page = T.pages[currentPage()];
     if (page) page();
     applyStaticI18n();
+    T.baubleDots();
     observeReveals();
     if (menuOpen) { var m = document.getElementById('mnav'); m.classList.add('is-open'); }
+    onScroll();
   };
 
   // Elements with data-i18n="key" (attributes: data-i18n-attr="placeholder")
@@ -886,8 +932,13 @@
   /* ───────────────────────── Scroll effects ───────────────────────── */
   function onScroll() {
     var h = document.querySelector('.header');
-    if (h) h.classList.toggle('is-scrolled', window.scrollY > 4);
+    if (!h) return;
+    var y = window.scrollY, hero = document.querySelector('.fh');
+    h.classList.toggle('is-scrolled', y > 4);
+    h.classList.toggle('is-over', !!hero && y < hero.offsetHeight - h.offsetHeight - 8);
+    h.classList.toggle('is-deep', y > 360);
   }
+  T.onScroll = onScroll;
   window.addEventListener('scroll', onScroll, { passive: true });
 
   var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
@@ -902,13 +953,16 @@
 
   /* ───────────────────────── Boot ───────────────────────── */
   function init() {
+    T.setTheme();
     T.renderHeader();
     T.renderFooter();
     var page = T.pages[currentPage()];
     if (page) page();
     applyStaticI18n();
+    T.baubleDots();
     observeReveals();
     T.renderCartCount();
+    onScroll();
     // Keep tabs in sync (cart changes in another tab)
     window.addEventListener('storage', function (e) { if (e.key === CART_KEY) { T.renderCartCount(); if (document.querySelector('.drawer.is-open')) T.renderDrawer(); } });
   }

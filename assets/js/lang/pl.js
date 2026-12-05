@@ -811,5 +811,7 @@ window.TREKON_TX.pl = {
  "Battery is ok. I wish it was faster.": "Bateria jest ok. Szkoda, że nie jest szybszy.",
  "Cheap feel in some parts but good for price.": "Niektóre części sprawiają wrażenie tanich, ale jak na tę cenę jest dobry.",
  "I use it daily. No big problem. Brakes are fine.": "Używam go codziennie. Bez większych problemów. Hamulce są w porządku.",
- "Great for small storage. The tires are thin.": "Świetny, gdy masz mało miejsca do przechowywania. Opony są cienkie."
+ "Great for small storage. The tires are thin.": "Świetny, gdy masz mało miejsca do przechowywania. Opony są cienkie.",
+ "The Christmas sale ends in": "Świąteczna promocja kończy się za",
+ "—": "—"
 };

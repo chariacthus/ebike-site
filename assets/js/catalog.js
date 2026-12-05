@@ -1048,6 +1048,7 @@
   var campaign = {
     id: 'jul-2026',
     name: { da: 'Julesalg', en: 'Christmas sale' },
+    theme: 'xmas',   // the site wears its Christmas look while this sale runs (app.js → T.setTheme)
     starts: '2026-12-05T00:00:00+01:00', ends: '2026-12-24T23:59:59+01:00'   // Thursday 24 December 2026, 23:59 Danish time
   };
   function now(at) { return at ? new Date(at) : new Date(); }

@@ -811,5 +811,7 @@ window.TREKON_TX.de = {
  "Battery is ok. I wish it was faster.": "Akku ist ok. Ich wünschte, es wäre schneller.",
  "Cheap feel in some parts but good for price.": "Manche Teile fühlen sich billig an, aber gut für den Preis.",
  "I use it daily. No big problem. Brakes are fine.": "Ich nutze es täglich. Kein großes Problem. Bremsen sind gut.",
- "Great for small storage. The tires are thin.": "Super, wenn man wenig Platz zum Abstellen hat. Die Reifen sind dünn."
+ "Great for small storage. The tires are thin.": "Super, wenn man wenig Platz zum Abstellen hat. Die Reifen sind dünn.",
+ "The Christmas sale ends in": "Der Weihnachts-Sale endet in",
+ "—": "—"
 };

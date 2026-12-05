@@ -236,31 +236,6 @@ html[lang="da"] [data-l="en"], html:not([lang="da"]) [data-l="da"] { display: no
 .mnav__prefs { margin-top: auto; padding-top: 28px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .mnav__prefs .langswitch, .mnav__prefs .cur { display: inline-flex; }
 
-/* ==========================================================================
-   Hero
-   ========================================================================== */
-.hero { padding-top: clamp(28px, 4vw, 56px); padding-bottom: clamp(40px, 6vw, 88px); }
-.hero__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(28px, 4vw, 72px); align-items: stretch; }
-.hero__copy { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding-top: clamp(8px, 2vw, 32px); }
-.hero__copy .display { margin-top: 4px; }
-.hero__copy .lead { margin-top: 28px; }
-.hero__ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
-.hero__proof { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 0; border-top: 1px solid var(--line); padding-top: 22px; }
-.hero__proof > div { padding-right: clamp(18px, 2.4vw, 36px); margin-right: clamp(18px, 2.4vw, 36px); border-right: 1px solid var(--line); }
-.hero__proof > div:last-child { border-right: 0; margin-right: 0; padding-right: 0; }
-.hero__proof strong { display: block; font-family: var(--f-display); font-weight: 650; font-size: clamp(22px, 2vw, 30px); letter-spacing: -.02em; line-height: 1.1; }
-.hero__proof span { font-size: 13px; color: var(--ink-3); }
-
-
-@media (max-width: 980px) {
-  .hero__grid { grid-template-columns: 1fr; }
-  .hero__copy .display { margin-top: 18px; }
-}
-@media (max-width: 560px) {
-  .hero__proof { grid-template-columns: 1fr 1fr 1fr; }
-  .hero__proof > div { padding-right: 12px; margin-right: 12px; }
-}
-
 /* Brand strip */
 .brands { border-block: 1px solid var(--line); }
 .brands .wrap { display: flex; align-items: center; justify-content: space-between; gap: 24px 40px; min-height: 92px; flex-wrap: wrap; padding-block: 20px; }
@@ -856,7 +831,7 @@ html[lang="sv"] .legal-langnote, html[lang="de"] .legal-langnote, html[lang="pl"
 /* Lime full stop used in the logo, hero and headings */
 .dot { color: var(--volt); }
 .section--white .dot, .section:not(.section--ink) .h1 .dot { color: var(--volt-2); }
-.signup-band .dot, .hero--bw .dot { color: var(--volt); }
+.signup-band .dot { color: var(--volt); }
 
 /* Brand logos (official files) — optically balanced sizes */
 .brandlogo { --bl: 18px; display: block; width: auto; height: var(--bl); max-width: none; }
@@ -868,7 +843,7 @@ html[lang="sv"] .legal-langnote, html[lang="de"] .legal-langnote, html[lang="pl"
 /* Black Week marks */
 .bw-pill { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--ink); color: var(--volt); font-family: var(--f-display); font-weight: 700; font-size: 12px; letter-spacing: .01em; white-space: nowrap; }
 .bw-pill--lg { height: 30px; padding: 0 14px; font-size: 14px; }
-.hero--bw .bw-pill, .tile--bw .bw-pill, .topbar .bw-pill, .page-hero--bw .bw-pill { background: var(--volt); color: var(--ink); }
+.tile--bw .bw-pill, .topbar .bw-pill, .page-hero--bw .bw-pill { background: var(--volt); color: var(--ink); }
 .bw-tag { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; background: var(--volt); color: var(--ink); font-size: 12px; font-weight: 650; white-space: nowrap; }
 .bw-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--volt-2); margin-left: 8px; vertical-align: middle; }
 
@@ -948,16 +923,6 @@ html[lang="sv"] .legal-langnote, html[lang="de"] .legal-langnote, html[lang="pl"
 @media (prefers-reduced-motion: reduce) { .mnav__bike, .mnav.is-open .mnav__bike { opacity: 1; translate: none; transition-delay: 0s; } }
 .mnav__links a { font-size: 19px; padding: 15px 0; }
 
-/* Hero — Black Week */
-.hero--bw { background: var(--ink); color: #F4F4F1; padding-top: clamp(28px, 4vw, 56px); }
-.hero--bw .lead { color: #BDBDB6; }
-.hero--bw .display { font-size: clamp(56px, 8.6vw, 136px); }
-.hero--bw .cd { margin-top: 30px; }
-.hero__ends { margin-top: 14px; font-size: 14px; color: #9A9A93; }
-.hero--bw .hero__proof { border-top-color: rgba(255,255,255,.14); }
-.hero--bw .hero__proof > div { border-right-color: rgba(255,255,255,.14); }
-.hero--bw .hero__proof span { color: #9A9A93; }
-
 /* Brand strip */
 .brands { background: var(--surface); }
 .brands .wrap { min-height: 104px; justify-content: center; }
@@ -1036,82 +1001,20 @@ html[lang="sv"] .legal-langnote, html[lang="de"] .legal-langnote, html[lang="pl"
 .cmp__brand { display: block; height: 22px; }
 .cmp__brand .brandlogo { --bl: 14px; }
 
-/* Product page: lineup bars ("in numbers") */
-/* Bike display (product page "i tal"): a dark handlebar-style panel */
-.bd { position: relative; overflow: hidden; isolation: isolate; border-radius: 28px; padding: clamp(20px, 3vw, 34px) clamp(18px, 3vw, 36px) clamp(22px, 3vw, 34px);
-  background: radial-gradient(120% 90% at 50% 0%, #1E1F1B 0%, #121211 55%, #0D0D0C 100%); color: #EDEDE8;
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), inset 0 1px 0 rgba(255,255,255,.07), 0 30px 60px -30px rgba(0,0,0,.45); }
-.bd::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .5;
-  background-image: radial-gradient(rgba(255,255,255,.045) 1px, transparent 1.2px); background-size: 14px 14px;
-  -webkit-mask-image: linear-gradient(180deg, #000, transparent 70%); mask-image: linear-gradient(180deg, #000, transparent 70%); }
-.bd__top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 24px; padding-bottom: 18px; border-bottom: 1px solid rgba(255,255,255,.08); }
-.bd__model { display: inline-flex; align-items: center; gap: 10px; font-size: 12.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #F4F4F1; }
-.bd__live { width: 7px; height: 7px; border-radius: 50%; background: var(--volt); box-shadow: 0 0 0 4px rgba(200,240,60,.14), 0 0 12px rgba(200,240,60,.6); animation: bd-live 2.4s ease-in-out infinite; }
-@keyframes bd-live { 50% { box-shadow: 0 0 0 7px rgba(200,240,60,0), 0 0 6px rgba(200,240,60,.3); } }
-.bd__legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; font-size: 12.5px; color: rgba(237,237,232,.6); }
-.bd__legend > span { display: inline-flex; align-items: center; gap: 8px; }
-.bd__key { flex: none; display: inline-block; }
-.bd__key--me { width: 16px; height: 4px; border-radius: 2px; background: var(--volt); }
-.bd__key--other { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.62); box-shadow: 0 0 0 2px #151514; }
-.bd__scale { color: rgba(237,237,232,.4); }
-
-.bd__gauges { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(8px, 2vw, 28px); padding-top: clamp(18px, 2.4vw, 30px); }
-.bd__gauge { position: relative; margin: 0; aspect-ratio: 1; max-width: 260px; width: 100%; justify-self: center; }
-.bd__gauge > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.bd__ticks { fill: none; stroke: rgba(255,255,255,.16); stroke-width: 1.3; stroke-linecap: round; }
-.bd__track { fill: none; stroke: rgba(255,255,255,.08); stroke-width: 10; stroke-linecap: round; }
-.bd__arc { fill: none; stroke: var(--volt); stroke-width: 10; stroke-linecap: round; stroke-dasharray: 100 100; stroke-dashoffset: 100; opacity: 0;
-  filter: drop-shadow(0 0 6px rgba(200,240,60,.35));
-  transition: stroke-dashoffset 1.25s var(--ease) calc(var(--i, 0) * 90ms), opacity .2s calc(var(--i, 0) * 90ms); }
-.bd__dot { fill: rgba(255,255,255,.62); stroke: #141413; stroke-width: 2; opacity: 0; transition: opacity .45s var(--ease) calc(.55s + var(--i, 0) * 90ms + var(--j, 0) * 45ms), fill .2s; }
-.bd__dot:hover { fill: #fff; }
-.bd__knob { transform-origin: 100px 100px; transform: rotate(0deg); opacity: 0; transition: transform 1.25s var(--ease) calc(var(--i, 0) * 90ms), opacity .2s calc(var(--i, 0) * 90ms); }
-.bd__knob circle { fill: #F4F4F1; stroke: var(--volt); stroke-width: 3.5; filter: drop-shadow(0 0 8px rgba(200,240,60,.7)); }
-.bd.is-on .bd__arc { stroke-dashoffset: var(--off); opacity: 1; }
-.bd.is-on .bd__dot { opacity: 1; }
-.bd.is-on .bd__knob { transform: rotate(var(--a)); opacity: 1; }
-
-.bd__read { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 4px; text-align: center; padding: 0 17% 4%; pointer-events: none; }
-/* Long labels (Polish "Moment obrotowy") stay inside the ring: tighter tracking, and they may break onto two lines */
-.bd__read .bd__label { text-wrap: balance; line-height: 1.25; }
-.bd__label--long { letter-spacing: .05em; }
-.bd__label { font-size: 11.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: rgba(237,237,232,.55); }
-.bd__num { display: inline-flex; align-items: baseline; gap: 5px; font-variant-numeric: tabular-nums; }
-.bd__num b { font-weight: 650; font-size: clamp(28px, 3.4vw, 46px); letter-spacing: -.045em; line-height: 1; color: #F7F7F3; }
-.bd__num--long b { font-size: clamp(24px, 2.7vw, 38px); }
-.bd__num small { font-size: clamp(12px, 1.1vw, 15px); font-weight: 500; color: rgba(237,237,232,.55); letter-spacing: 0; }
-.bd__rank { position: absolute; left: 50%; bottom: 2%; transform: translateX(-50%); white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
-  font-size: 12px; font-weight: 550; color: rgba(237,237,232,.5); font-variant-numeric: tabular-nums; }
-.bd__rank--top { color: var(--volt); }
-.bd__rank svg { width: 12px; height: 12px; flex: none; }
-
-.bd__bars { display: grid; grid-template-columns: 1fr 1fr; gap: 14px clamp(20px, 4vw, 56px); margin-top: clamp(18px, 2.4vw, 28px); padding-top: clamp(18px, 2.4vw, 26px); border-top: 1px solid rgba(255,255,255,.08); }
-.bd__bar { display: grid; gap: 12px; min-width: 0; }
-.bd__barhead { display: flex; align-items: baseline; gap: 12px; }
-.bd__barval { font-weight: 650; font-size: 19px; letter-spacing: -.02em; color: #F7F7F3; font-variant-numeric: tabular-nums; }
-.bd__bar .bd__rank { position: static; transform: none; margin-left: auto; }
-.bd__segs { position: relative; display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 3px; height: 12px; margin-bottom: 8px; }
-.bd__segs i { border-radius: 2px; background: rgba(255,255,255,.08); transition: background-color .3s var(--ease), box-shadow .3s var(--ease); }
-.bd.is-on .bd__segs i.on { background: var(--volt); box-shadow: 0 0 8px rgba(200,240,60,.3); transition-delay: calc(.35s + var(--k) * 28ms); }
-.bd__mark { position: absolute; top: calc(100% + 5px); width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: rgba(255,255,255,.55);
-  opacity: 0; transition: opacity .4s var(--ease) calc(.9s + var(--j, 0) * 40ms); }
-.bd.is-on .bd__mark { opacity: 1; }
-
+/* Product page "i tal": four big numbers, one short line under each */
+.nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line); }
+.nums__item { display: grid; gap: 12px; align-content: start; padding: clamp(24px, 3vw, 40px) clamp(16px, 2.4vw, 32px); border-left: 1px solid var(--line); min-width: 0; }
+.nums__item:first-child { border-left: 0; padding-left: 0; }
+.nums__label { font-size: 12.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.nums__val { display: flex; align-items: baseline; gap: 6px; font-weight: 750; font-size: clamp(46px, 5.6vw, 84px); letter-spacing: -.045em; line-height: .95; font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+.nums__val small { font-size: .3em; font-weight: 600; letter-spacing: -.01em; color: var(--ink-2); }
+.nums__rank { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ink-2); }
+.nums__rank--top { color: var(--ink); font-weight: 600; }
+.nums__rank svg { width: 14px; height: 14px; flex: none; color: var(--volt-2); }
 @media (max-width: 900px) {
-  .bd__gauges { grid-template-columns: 1fr 1fr; gap: 18px 14px; }
-  .bd__scale { display: none; }
-}
-@media (max-width: 560px) {
-  .bd { border-radius: 22px; }
-  .bd__bars { grid-template-columns: 1fr; gap: 22px; }
-  .bd__legend { gap: 6px 14px; font-size: 12px; }
-  .bd__label { font-size: 10.5px; letter-spacing: .1em; }
-  .bd__label--long { letter-spacing: .04em; }
-  .bd__rank { font-size: 11px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .bd__live { animation: none; }
-  .bd__arc, .bd__dot, .bd__knob, .bd__segs i, .bd__mark { transition: none !important; }
+  .nums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nums__item:nth-child(odd) { border-left: 0; padding-left: 0; }
+  .nums__item:nth-child(n+3) { border-top: 1px solid var(--line); }
 }
 
 /* Product page: buy box (v2) */
@@ -1144,16 +1047,6 @@ html[lang="sv"] .legal-langnote, html[lang="de"] .legal-langnote, html[lang="pl"
    pointer. Drawn by assets/js/motion.js. */
 .waves { position: absolute; left: 0; width: 100%; display: block; pointer-events: none; }
 
-/* Home hero: the ribbon runs under the copy and slips behind the photo */
-.hero--bw { position: relative; overflow: hidden; isolation: isolate; }
-.hero--bw > .wrap { position: relative; z-index: 1; }
-.waves--hero { top: 26%; height: 66%; opacity: 1;
-  -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.35) 0%, #000 30%, #000 100%), linear-gradient(180deg, #000 0%, #000 52%, rgba(0,0,0,.18) 78%, rgba(0,0,0,.18) 100%);
-  -webkit-mask-composite: source-in;
-          mask-image: linear-gradient(90deg, rgba(0,0,0,.35) 0%, #000 30%, #000 100%), linear-gradient(180deg, #000 0%, #000 52%, rgba(0,0,0,.18) 78%, rgba(0,0,0,.18) 100%);
-          mask-composite: intersect; }
-@media (max-width: 980px) { .waves--hero { top: 22%; height: 34%; } }
-
 /* Top bar: a faint texture, fading out behind the middle text */
 .topbar--bw { position: relative; overflow: hidden; }
 .topbar--bw .wrap { position: relative; z-index: 1; }
@@ -1166,7 +1059,6 @@ html[lang="sv"] .legal-langnote, html[lang="de"] .legal-langnote, html[lang="pl"
 .page-hero__bw > :not(.waves), .tile--bw > :not(.waves), .mega__bw > :not(.waves), .mnav__bw > :not(.waves) { position: relative; z-index: 1; }
 .waves--box { top: 34%; height: 84%; opacity: .8; }
 .waves--tile { top: 30%; height: 66%; opacity: .8; }
-.hero--bw .btn--ghost-light { background: rgba(15,15,15,.6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 
 /* ---------- Order summary on the thank-you page ---------- */
 .co__done { width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 22px 24px; }
@@ -1178,8 +1070,6 @@ html[lang="sv"] .legal-langnote, html[lang="de"] .legal-langnote, html[lang="pl"
 .co__done dd { margin: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .co__done .co__done-total { margin-top: 4px; padding-top: 14px; border-top: 1px solid var(--line); font-weight: 600; }
 .co__done .co__done-total dt { color: var(--ink); }
-/* Keep the end date readable where the waves cross it */
-.hero--bw .hero__ends { position: relative; color: #C9C9C2; text-shadow: 0 0 2px var(--ink), 0 0 6px var(--ink), 0 0 12px var(--ink), 0 0 18px var(--ink); }
 
 /* ==========================================================================
    v3 — motion, hero slideshow, cards, menus (December 2026)
@@ -1233,89 +1123,6 @@ html[lang="sv"] .legal-langnote, html[lang="de"] .legal-langnote, html[lang="pl"
 .price--lg .price__was { font-size: 14.5px; margin-top: 2px; }
 .price--card .price__now { font-size: 22px; }
 .price--card .price__was { font-size: 12px; }
-
-/* ==========================================================================
-   Hero: cinematic slideshow. The photo stays clean; the bike's name, specs
-   and price sit in a caption under it, with one tab per bike between them.
-   ========================================================================== */
-.hero__media { position: relative; display: flex; flex-direction: column; min-width: 0; }
-.hero__frame { position: relative; flex: 1 1 auto; min-height: 520px; border-radius: 22px; overflow: hidden; isolation: isolate; background: #1D1D1C; box-shadow: 0 30px 80px rgba(0,0,0,.45); }
-.hero__slide { position: absolute; inset: 0; display: block; opacity: 0; visibility: hidden; transition: opacity 1.1s var(--ease), visibility 0s linear 1.1s; }
-.hero__slide.is-active { opacity: 1; visibility: visible; z-index: 1; transition: opacity 1.1s var(--ease); }
-.hero__slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.001); transition: transform 0s linear 1.2s; }
-.hero__slide.is-active img { transform: scale(1.09); transition: transform calc(var(--slide-ms, 6500ms) + 1600ms) linear; }
-.hero__frame::after { content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
-
-/* Tabs: a thin line per bike (the active one fills over the slide's time) with its name */
-.hero__bars { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; margin-top: 10px; }
-.hero__bar { display: grid; grid-template-rows: 2px auto; row-gap: 10px; padding: 10px 0 4px; min-width: 0; text-align: left; cursor: pointer;
-  color: rgba(255,255,255,.42); font-size: 12.5px; font-weight: 500; line-height: 1.2; transition: color .3s var(--ease); }
-.hero__bar::before, .hero__bar i { content: ''; grid-row: 1; grid-column: 1; height: 2px; border-radius: 2px; }
-.hero__bar::before { background: rgba(255,255,255,.16); transition: background-color .3s var(--ease); }
-.hero__bar i { background: var(--volt); transform-origin: left center; transform: scaleX(0); }
-.hero__bar span { grid-row: 2; grid-column: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.hero__bar:hover { color: rgba(255,255,255,.78); }
-.hero__bar:hover::before { background: rgba(255,255,255,.3); }
-.hero__bar.is-active { color: #fff; }
-.hero__bar.is-done i { transform: none; background: rgba(255,255,255,.5); }
-.hero__bar.is-active i { animation: hero-bar var(--slide-ms, 6500ms) linear forwards; }
-.hero__media:hover .hero__bar.is-active i, .hero__media:focus-within .hero__bar.is-active i { animation-play-state: paused; }
-.hero__media.is-still .hero__bar.is-active i { animation: none; transform: none; }
-.hero__media.is-still .hero__slide img { transform: none !important; transition: none !important; }
-@keyframes hero-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.hero__bar:focus-visible { outline: 2px solid var(--volt); outline-offset: 3px; border-radius: 4px; }
-
-/* Caption: all five are stacked in one cell; the active one rises in */
-.hero__caps { display: grid; margin-top: 14px; }
-.hero__cap { grid-area: 1 / 1; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; color: #F4F4F1; visibility: hidden; transition: visibility 0s linear .45s; }
-.hero__cap.is-active { visibility: visible; transition: none; }
-.hero__cap > * { opacity: 0; transform: translateY(10px); transition: opacity .35s var(--ease), transform .35s var(--ease); }
-.hero__cap.is-active > * { opacity: 1; transform: none; transition: opacity .7s var(--ease) .2s, transform .7s var(--ease) .2s; }
-.hero__cap.is-active > :last-child { transition-delay: .32s; }
-.hero__cap-l { display: grid; gap: 5px; min-width: 0; }
-.hero__cap-brand { font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: rgba(255,255,255,.45); }
-.hero__cap-name { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: clamp(22px, 2vw, 28px); letter-spacing: -.035em; line-height: 1.1; }
-.hero__cap-go { width: 20px; height: 20px; flex: none; opacity: .4; transition: transform .35s var(--ease), opacity .35s var(--ease), color .35s var(--ease); }
-.hero__cap:hover .hero__cap-go, .hero__cap:focus-visible .hero__cap-go { opacity: 1; color: var(--volt); transform: translateX(4px); }
-.hero__cap-specs { font-size: 13.5px; color: rgba(255,255,255,.58); font-variant-numeric: tabular-nums; }
-.hero__cap-price { display: grid; justify-items: end; gap: 7px; flex: none; text-align: right; }
-.hero__cap-now { display: flex; align-items: center; gap: 10px; }
-.hero__cap-now b { font-weight: 700; font-size: clamp(22px, 2vw, 28px); letter-spacing: -.035em; line-height: 1; font-variant-numeric: tabular-nums; }
-.hero__cap-now b small { font-weight: 500; font-size: 13px; letter-spacing: 0; color: rgba(255,255,255,.6); }
-.hero__cap-price .price__was { color: rgba(255,255,255,.5); }
-.hero__cap-price .price__was s { color: rgba(255,255,255,.88); text-decoration-color: rgba(255,255,255,.88); }
-.hero__cap:focus-visible { outline: 2px solid var(--volt); outline-offset: 6px; border-radius: 8px; }
-
-/* Three facts under the copy (always true; no counters to go stale) */
-.hero__proof { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.hero__proof > div { min-width: 0; }
-.hero__proof strong { font-size: clamp(15px, 1.15vw, 17px); letter-spacing: -.01em; line-height: 1.2; }
-.hero__proof strong::before { content: ''; display: block; width: 18px; height: 2px; border-radius: 2px; background: var(--volt); margin-bottom: 12px; }
-.hero__proof span { display: block; margin-top: 4px; font-size: 12.5px; line-height: 1.4; }
-.hero--bw .hero__ctas { margin-top: 32px; }
-
-@media (max-width: 980px) {
-  .hero__frame { flex: none; min-height: 0; aspect-ratio: 4 / 3.4; }
-}
-@media (max-width: 560px) {
-  .hero__frame { aspect-ratio: 4 / 4.1; border-radius: 18px; }
-  .hero__bars { gap: 6px; }
-  .hero__bar { font-size: 11px; row-gap: 8px; }
-  /* six names do not fit a phone; the caption below names the bike */
-  .hero__bar { grid-template-rows: 2px; padding: 12px 0 8px; }
-  .hero__bar span { display: none; }
-  .hero__cap { flex-direction: column; align-items: flex-start; gap: 14px; }
-  .hero__cap-price { justify-items: start; text-align: left; }
-  .hero__proof { gap: 0; }
-  .hero__proof > div { padding-right: 10px; margin-right: 10px; }
-  .hero__proof strong { font-size: 14px; }
-  .hero__proof span { font-size: 11.5px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero__bar i { animation: none !important; }
-  .hero__bar.is-active i { transform: none; }
-  .hero__slide img { transform: none !important; }
-}
 
 /* ==========================================================================
    Product cards
@@ -1593,3 +1400,299 @@ html[lang="sv"] .legal-langnote, html[lang="de"] .legal-langnote, html[lang="pl"
   .logo:hover .logo__dot, .tool__count.is-pop, .faq details[open] .faq__a, .price.is-swap .price__now, .price.is-swap .price__save { animation: none; }
   .drawer .line-item { opacity: 1; translate: none; }
 }
+
+/* ==========================================================================
+   Front page hero: the riding photo fills the screen
+   The header sits on top of it until you scroll past (app.js → .is-over).
+   ========================================================================== */
+:root { --wave: #C8F03C; --shade: 12, 13, 12; }
+body[data-page="home"] .topbar { display: none; }
+.fh { position: relative; isolation: isolate; overflow: hidden; display: flex; margin-top: calc(-1 * var(--header-h)); min-height: max(640px, 100svh); color: #fff; background: #121312; }
+.fh__media { position: absolute; inset: 0; z-index: -3; }
+.fh__slide { position: absolute; inset: 0; display: block; opacity: 0; visibility: hidden; transition: opacity 1.4s var(--ease), visibility 0s linear 1.4s; }
+.fh__slide.is-active { opacity: 1; visibility: visible; z-index: 1; transition: opacity 1.4s var(--ease); }
+.fh__slide img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.02); transition: transform 0s linear 1.5s; }
+.fh__slide.is-active img { transform: scale(1.11); transition: transform calc(var(--slide-ms, 6500ms) + 2200ms) linear; }
+.fh__shade { position: absolute; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(var(--shade), .6) 0%, rgba(var(--shade), 0) 22%),
+    linear-gradient(0deg, rgba(var(--shade), .95) 0%, rgba(var(--shade), .78) 24%, rgba(var(--shade), .28) 52%, rgba(var(--shade), 0) 68%),
+    linear-gradient(90deg, rgba(var(--shade), .5) 0%, rgba(var(--shade), .12) 48%, rgba(var(--shade), 0) 70%); }
+.snow { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.snow--hero { z-index: -1; }
+
+.fh__inner { position: relative; display: flex; flex-direction: column; justify-content: flex-end; width: 100%; padding-top: calc(var(--header-h) + 40px); padding-bottom: 24px; }
+/* The headline fills the width: sized from its own length so every language fits on one line */
+.fh__title { font-size: min(208px, calc((100vw - 2 * var(--gutter)) / (var(--len) * .6))); font-weight: 700; line-height: .84; letter-spacing: -.055em; margin: 0 0 0 -.045em; color: #fff; text-wrap: balance; }
+.fh__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 28px 48px; margin-top: clamp(22px, 3.2vh, 36px); }
+.fh__lead { max-width: 46ch; font-size: clamp(16px, 1.25vw, 19px); line-height: 1.5; color: rgba(255,255,255,.84); text-wrap: pretty; }
+.fh__ctas { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 26px; margin-top: 26px; }
+.fh__cta { --h: 56px; padding: 0 30px; font-size: 16px; }
+.fh__link { font-weight: 550; font-size: 15px; color: #fff; border-bottom: 1px solid rgba(255,255,255,.4); padding-bottom: 2px; transition: border-color .2s; }
+.fh__link:hover { border-bottom-color: #fff; }
+
+/* Countdown on frosted glass */
+.fh__cd { padding: 20px 24px 18px; border-radius: 22px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); box-shadow: 0 30px 60px -30px rgba(0,0,0,.55); }
+.fh__cd-title { font-size: 11.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.7); margin-bottom: 14px; }
+.fh__cd .cd--hero { margin-top: 0; }
+.fh__cd .cd--hero .cd__n { font-size: clamp(38px, 3.4vw, 54px); }
+.fh__cd-end { margin-top: 12px; font-size: 12.5px; color: rgba(255,255,255,.62); }
+
+/* Bottom: one tab per bike (fills over the slide's time), and the bike in the photo */
+.fh__foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 20px 56px; margin-top: clamp(26px, 4.4vh, 52px); }
+.fh__tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; }
+.fh__tab { display: grid; grid-template-rows: 2px auto; row-gap: 10px; padding: 12px 0 2px; min-width: 0; text-align: left; cursor: pointer;
+  color: rgba(255,255,255,.5); font-size: 12.5px; font-weight: 550; line-height: 1.2; transition: color .3s var(--ease); }
+.fh__tab::before, .fh__tab i { content: ''; grid-row: 1; grid-column: 1; height: 2px; border-radius: 2px; }
+.fh__tab::before { background: rgba(255,255,255,.22); transition: background-color .3s var(--ease); }
+.fh__tab i { background: var(--volt); transform-origin: left center; transform: scaleX(0); }
+.fh__tab span { grid-row: 2; grid-column: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.fh__tab:hover { color: rgba(255,255,255,.85); }
+.fh__tab.is-active { color: #fff; }
+.fh__tab.is-done i { transform: none; background: rgba(255,255,255,.55); }
+.fh__tab.is-active i { animation: hero-bar var(--slide-ms, 6500ms) linear forwards; }
+.fh__foot:hover .fh__tab.is-active i, .fh__foot:focus-within .fh__tab.is-active i { animation-play-state: paused; }
+.fh.is-still .fh__tab.is-active i { animation: none; transform: none; }
+.fh.is-still .fh__slide img { transform: none !important; transition: none !important; }
+@keyframes hero-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.fh__tab:focus-visible, .fh__cap:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 6px; }
+
+.fh__caps { display: grid; min-width: 0; }
+.fh__cap { grid-area: 1 / 1; display: flex; align-items: center; justify-content: flex-end; gap: 22px; visibility: hidden; transition: visibility 0s linear .45s; }
+.fh__cap.is-active { visibility: visible; transition: none; }
+.fh__cap > * { opacity: 0; transform: translateY(8px); transition: opacity .35s var(--ease), transform .35s var(--ease); }
+.fh__cap.is-active > * { opacity: 1; transform: none; transition: opacity .7s var(--ease) .2s, transform .7s var(--ease) .2s; }
+.fh__cap.is-active > :last-child { transition-delay: .3s; }
+.fh__cap-l { display: grid; gap: 3px; text-align: right; }
+.fh__cap-name { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; font-weight: 650; font-size: 17px; letter-spacing: -.02em; }
+.fh__cap-go { width: 16px; height: 16px; opacity: .55; transition: transform .3s var(--ease), opacity .3s; }
+.fh__cap:hover .fh__cap-go { opacity: 1; transform: translateX(3px); }
+.fh__cap-specs { font-size: 12.5px; color: rgba(255,255,255,.62); font-variant-numeric: tabular-nums; }
+.fh__cap-r { display: grid; justify-items: end; gap: 4px; padding-left: 22px; border-left: 1px solid rgba(255,255,255,.2); }
+.fh__cap-now { display: flex; align-items: center; gap: 10px; }
+.fh__cap-now b { font-weight: 700; font-size: 22px; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fh__cap-now b small { font-weight: 500; font-size: 12.5px; letter-spacing: 0; color: rgba(255,255,255,.65); }
+.fh__cap-r .price__was { color: rgba(255,255,255,.55); font-size: 11.5px; }
+.fh__cap-r .price__was s { color: rgba(255,255,255,.85); text-decoration-color: rgba(255,255,255,.85); }
+
+@media (max-width: 1080px) {
+  .fh__foot { grid-template-columns: 1fr; }
+  .fh__caps { order: -1; }
+  .fh__cap { justify-content: space-between; }
+  .fh__cap-l { text-align: left; }
+  .fh__cap-name { justify-content: flex-start; }
+}
+@media (max-width: 760px) {
+  .fh { min-height: 100svh; }
+  .fh__inner { padding-bottom: 18px; }
+  .fh__title { font-size: min(96px, calc((100vw - 2 * var(--gutter)) / (var(--wlen) * .6))); line-height: .9; }
+  .fh__row { grid-template-columns: 1fr; gap: 22px; margin-top: 16px; }
+  .fh__lead { font-size: 15.5px; }
+  .fh__ctas { margin-top: 20px; gap: 12px 20px; }
+  .fh__cta { --h: 52px; }
+  .fh__cd { padding: 14px 16px 14px; border-radius: 18px; }
+  .fh__cd-title { margin-bottom: 10px; font-size: 10.5px; }
+  .fh__cd .cd--hero .cd__n { font-size: clamp(30px, 9vw, 40px); }
+  .fh__cd-end { display: none; }
+  .fh__foot { margin-top: 22px; gap: 14px; }
+  .fh__tabs { gap: 6px; }
+  .fh__tab { grid-template-rows: 2px; padding: 10px 0 4px; }
+  .fh__tab span { display: none; }
+  .fh__cap-name { font-size: 15.5px; }
+  .fh__cap-r { padding-left: 14px; }
+  .fh__cap-now b { font-size: 18px; }
+  .fh__cap-r .price__was { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fh__tab i { animation: none !important; }
+  .fh__tab.is-active i { transform: none; }
+  .fh__slide img { transform: none !important; }
+}
+
+/* Header on the photo: no bar, light text, until you scroll past the hero */
+.header.is-over { background: transparent; border-bottom-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.header.is-over .logo, .header.is-over .tool, .header.is-over .header__nav > a, .header.is-over .nav-mega > a { color: #fff; }
+.header.is-over .header__nav > a:not(:hover):not([aria-current]), .header.is-over .nav-mega > a:not(:hover):not([aria-current]) { color: rgba(255,255,255,.8); }
+.header.is-over .header__nav > a::after, .header.is-over .nav-mega > a::after { background: #fff; }
+.header.is-over .tool:hover { background: rgba(255,255,255,.12); }
+.header.is-over .pref__btn { border-color: rgba(255,255,255,.3); color: #fff; }
+.header.is-over .pref__btn > svg { color: rgba(255,255,255,.75); }
+/* …but a solid bar again while the bike menu is open */
+html:not(.xmas) .header.is-over:has(.nav-mega:hover, .nav-mega:focus-within) { background: rgba(246, 245, 241, .97); border-bottom-color: var(--line); }
+html:not(.xmas) .header.is-over:has(.nav-mega:hover, .nav-mega:focus-within) :is(.logo, .tool, .header__nav > a, .nav-mega > a) { color: var(--ink); }
+html:not(.xmas) .header.is-over:has(.nav-mega:hover, .nav-mega:focus-within) .pref__btn { border-color: var(--line-2); color: var(--ink); }
+
+/* ==========================================================================
+   Christmas look (html.xmas): snow-white pages, Christmas red, black text.
+   Candy-cane stripes, a fir garland on the menu bar, a Santa hat on the logo
+   and gentle snow over the page. On while the Christmas sale runs; app.js
+   switches it off by itself when the sale ends.
+   ========================================================================== */
+html.xmas {
+  --paper: #FFFFFF;
+  --paper-2: #F8F4F3;
+  --line: #EEE7E5;
+  --line-2: #DDD3D0;
+  --volt: #FFFFFF;          /* accent on red: lines, progress, pills */
+  --volt-2: #C8102E;        /* accent on white */
+  --accent-tint: #FDECEE;
+  --red: #C8102E;           /* Christmas red: buttons, badges, marks */
+  --red-2: #A50D26;
+  --bar: #B0102A;           /* sale strip and menu bar */
+  --deep: #9C0E23;          /* big red blocks: footer, sale band, tiles */
+  --wave: #FFFFFF;
+  --shade: 24, 6, 9;
+  --cane: repeating-linear-gradient(-45deg, #fff 0 6px, #C8102E 6px 12px);
+}
+html.xmas ::selection { background: var(--red); color: #fff; }
+
+/* ---------- Red blocks (were black): white text on deep red ---------- */
+html.xmas :is(.section--ink, .tile, .footer, .ab-hero, .ab-cta, .mega__bw, .mnav__bw, .page-hero__bw) { background-color: var(--deep); color: #fff; }
+html.xmas :is(.tile .label, .ab-hero .label, .footer__brand p, .footer address, .footer__bottom, .signup .form-note, .tile .form-note) { color: rgba(255,255,255,.72); }
+html.xmas :is(.tile p, .signup-band .lead, .ab-hero__lead, .ab-cta .lead, .footer address a, .signup .form-note a) { color: rgba(255,255,255,.88); }
+html.xmas .footer { color: rgba(255,255,255,.86); }
+html.xmas :is(.footer__pay, .footer__bottom) { border-top-color: rgba(255,255,255,.2); }
+html.xmas :is(.footer .langswitch, .footer .cur select, .footer .pref__btn) { border-color: rgba(255,255,255,.35); color: #fff; }
+html.xmas :is(.footer .langswitch button, .footer .pref__btn > svg, .footer .cur--lang svg) { color: rgba(255,255,255,.75); }
+html.xmas .footer .cur::after { border-color: rgba(255,255,255,.75); }
+html.xmas :is(.footer .pref__btn:hover, .footer .pref.is-open .pref__btn) { border-color: #fff; }
+html.xmas .footer__wordmark { color: rgba(255,255,255,.075); }
+html.xmas .footer__wordmark span { color: #fff; opacity: .18; }
+
+/* ---------- Actions are red; on red blocks they turn white ---------- */
+html.xmas :is(.btn--volt, .btn--primary) { background-color: var(--red); color: #fff; }
+html.xmas :is(.btn--volt, .btn--primary):hover { background-color: var(--red-2); background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,0) 0 9px, rgba(255,255,255,.13) 9px 18px); background-size: 25.46px 25.46px; animation: cane-run .9s linear infinite; }
+html.xmas :is(.section--ink, .tile, .footer, .ab-hero, .ab-cta, .mbar) :is(.btn--volt, .btn--primary) { background-color: #fff; color: var(--red); }
+html.xmas :is(.section--ink, .tile, .footer, .ab-hero, .ab-cta, .mbar) :is(.btn--volt, .btn--primary):hover { background-color: #fff; background-image: repeating-linear-gradient(-45deg, rgba(200,16,46,0) 0 9px, rgba(200,16,46,.09) 9px 18px); background-size: 25.46px 25.46px; }
+@keyframes cane-run { to { background-position: 25.46px 0; } }
+@media (prefers-reduced-motion: reduce) { html.xmas :is(.btn--volt, .btn--primary):hover { animation: none; } }
+html.xmas .card:hover .card__go, html.xmas .co__icon--ok { background: var(--red); color: #fff; }
+html.xmas :is(.chip[aria-pressed="true"], .langswitch button[aria-pressed="true"]) { background: var(--red); border-color: var(--red); color: #fff; }
+html.xmas .check input:checked { background: var(--red); border-color: var(--red); }
+html.xmas .choice input:checked::after, html.xmas :is(.meter__bar i, .card:hover .meter__bar i, .bars__fill, .dist__bar span) { background: var(--red); }
+html.xmas .pref__opt[aria-pressed="true"] b { background: var(--red); color: #fff; }
+html.xmas .toast { background: var(--red); }
+html.xmas .footer .langswitch button[aria-pressed="true"] { background: #fff; color: var(--red); }
+
+/* ---------- 'Spar' badges: candy-cane red ---------- */
+html.xmas :is(.price__save, .mcard__save, .bw-tag) { background: var(--red) repeating-linear-gradient(-45deg, rgba(255,255,255,0) 0 5px, rgba(255,255,255,.2) 5px 10px); color: #fff; text-shadow: 0 1px 0 rgba(120,0,16,.35); }
+html.xmas .mbar .price__save { background: #fff; color: var(--red); text-shadow: none; }
+html.xmas .bw-pill { background: var(--red); color: #fff; }
+html.xmas :is(.tile--bw, .topbar, .page-hero--bw, .mega__bw, .mnav__bw, .page-hero__bw) .bw-pill { background: #fff; color: var(--red); }
+html.xmas .page-hero--bw .bw-pill { background: var(--red); color: #fff; }
+
+/* ---------- Sale strip: red, with a candy-cane edge ---------- */
+html.xmas :is(.topbar, .topbar--bw) { position: relative; background-color: var(--bar); color: #fff; }
+html.xmas .topbar::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: var(--cane); z-index: 2; }
+html.xmas .topbar__bw b { background: #fff; color: var(--red); }
+html.xmas .topbar__cd { color: #fff; }
+html.xmas .topbar__sep { background: rgba(255,255,255,.5); }
+html.xmas .waves--bar { opacity: .22; }
+
+/* ---------- Menu bar: Christmas red with a fir garland along its edge ---------- */
+html.xmas .header { background: var(--bar); border-bottom-color: transparent; color: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.xmas .header.is-scrolled { background: var(--bar); border-bottom-color: transparent; }
+html.xmas .header.is-over { background: transparent; }
+html.xmas .header.is-over:has(.nav-mega:hover, .nav-mega:focus-within) { background: var(--bar); }
+html.xmas .header .logo, html.xmas .header .tool { color: #fff; }
+html.xmas :is(.header__nav > a, .nav-mega > a) { color: rgba(255,255,255,.84); }
+html.xmas :is(.header__nav > a:hover, .header__nav > a[aria-current], .nav-mega > a:hover, .nav-mega > a[aria-current]) { color: #fff; }
+html.xmas :is(.header__nav > a, .nav-mega > a)::after { background: #fff; }
+html.xmas .header .tool:hover { background: rgba(255,255,255,.14); }
+html.xmas .header .pref__btn { border-color: rgba(255,255,255,.36); color: #fff; }
+html.xmas .header .pref__btn > svg { color: rgba(255,255,255,.8); }
+html.xmas :is(.header .pref__btn:hover, .header .pref.is-open .pref__btn) { border-color: #fff; }
+html.xmas .header .tool__count { background: #fff; color: var(--red); box-shadow: 0 0 0 2px var(--bar); }
+html.xmas .header > .wrap { position: relative; z-index: 3; }
+html.xmas .pdp-nav { background: rgba(255,255,255,.95); top: calc(var(--header-h) + 26px); }
+
+.xgarland { position: absolute; left: 0; right: 0; top: 100%; height: 56px; margin-top: -16px; pointer-events: none; z-index: 2; }
+.xgarland canvas { display: block; width: 100%; height: 100%; filter: drop-shadow(0 3px 3px rgba(70,0,12,.25)); }
+.xg__b { position: absolute; width: 8px; height: 12px; margin: -1px 0 0 -4px; transform: rotate(var(--a, 0deg)); transform-origin: 50% 0; border-radius: 50% 50% 50% 50% / 42% 42% 58% 58%;
+  animation: xg-twinkle var(--t, 3s) ease-in-out var(--d, 0s) infinite; }
+.xg__b::before { content: ''; position: absolute; left: 2px; top: -2.5px; width: 4px; height: 4px; border-radius: 1px; background: #24331F; }
+.xg__b--r { background: radial-gradient(circle at 35% 32%, #FFC2C7 0 12%, #F2273E 46%, #B50F22); box-shadow: 0 0 10px 2px rgba(255,44,64,.5); }
+.xg__b--w { background: radial-gradient(circle at 35% 32%, #fff 0 22%, #FFF4D2 56%, #F2D287); box-shadow: 0 0 12px 3px rgba(255,238,184,.65); }
+@keyframes xg-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .xg__b { animation: none; } }
+@media (max-width: 760px) {
+  .xgarland { height: 46px; margin-top: -13px; }
+  .xg__b { width: 7px; height: 10px; margin-left: -3.5px; }
+  .xg__b::before { left: 1.5px; }
+}
+
+/* ---------- Logo: a Santa hat on the t (it tips when you point at it), white dot ---------- */
+html.xmas .logo__svg { overflow: visible; }
+html.xmas .logo__dot { fill: #fff; }
+.logo__hat { filter: drop-shadow(0 1px 1.2px rgba(70,0,12,.45)); transform-box: view-box; transform-origin: 20px 18px; }
+html.xmas .logo:hover .logo__hat { animation: hat-tip .9s var(--ease); }
+@keyframes hat-tip { 0%, 100% { transform: none; } 35% { transform: rotate(-9deg) translateY(-2px); } 70% { transform: rotate(3deg); } }
+@media (prefers-reduced-motion: reduce) { html.xmas .logo:hover .logo__hat { animation: none; } }
+
+/* ---------- Full stops in headlines turn into baubles (red on white, white on red) ---------- */
+html.xmas :is(h1, h2, h3, .h1, .h2, .display) .dot { position: relative; color: transparent !important; }
+html.xmas :is(h1, h2, h3, .h1, .h2, .display) .dot::after { content: ''; position: absolute; left: .015em; bottom: .29em; width: .17em; height: .17em; border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #FFB3BB 0 7%, #E3263F 30%, #B0102A 74%, #7C0B1E 100%); box-shadow: 0 .02em .04em rgba(0,0,0,.18); }
+html.xmas :is(h1, h2, h3, .h1, .h2, .display) .dot::before { content: ''; position: absolute; left: .072em; bottom: .452em; width: .056em; height: .036em; border-radius: .01em; background: linear-gradient(90deg, #9FA6AF, #F1F3F5 50%, #9FA6AF); }
+html.xmas :is(.section--ink, .tile, .ab-hero, .ab-cta, .footer) .dot::after { background: radial-gradient(circle at 34% 30%, #fff 0 12%, #F2F4F7 42%, #C7CFD9 100%); }
+
+/* ---------- Front page hero ---------- */
+html.xmas .fh { background: #1B0B0E; }
+html.xmas .fh__cd { position: relative; overflow: hidden; padding-top: 26px; }
+html.xmas .fh__cd::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: var(--cane); }
+html.xmas .brands-strip, html.xmas main > .fh + * { position: relative; }
+html.xmas main > .fh + *::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: var(--cane); z-index: 1; }
+
+/* ---------- Bike cards: a red satin ribbon runs down the photo on hover ---------- */
+html.xmas .card__save { position: relative; }
+html.xmas .card__save::after { content: ''; position: absolute; z-index: -1; left: 50%; top: -40px; width: 12px; height: 900px; margin-left: -6px;
+  background: linear-gradient(90deg, #8E0C20 0 1px, #C8102E 1px 2.5px, #fff 2.5px 3.5px, #C8102E 3.5px 8.5px, #fff 8.5px 9.5px, #C8102E 9.5px 11px, #8E0C20 11px);
+  transform: scaleY(0); transform-origin: top center; transition: transform .45s var(--ease); }
+html.xmas .card:hover .card__save::after { transform: none; transition: transform .9s cubic-bezier(.6, .05, .2, 1); }
+
+/* ---------- The sale tile in the grid is a wrapped present ---------- */
+html.xmas .tile--bw { background-color: var(--red); }
+.tile__wrap { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.tile__wrap i { position: absolute; background: linear-gradient(90deg, #5E0612 0 1px, #8A0A1D 1px 3px, rgba(255,255,255,.75) 3px 4px, #8A0A1D 4px calc(100% - 4px), rgba(255,255,255,.75) calc(100% - 4px) calc(100% - 3px), #8A0A1D calc(100% - 3px) calc(100% - 1px), #5E0612 calc(100% - 1px)); }
+.tile__wrap i:first-child { top: 0; bottom: 0; right: 18%; width: 18px; }
+.tile__wrap i:nth-child(2) { left: 0; right: 0; top: 56%; height: 18px; background: linear-gradient(180deg, #5E0612 0 1px, #8A0A1D 1px 3px, rgba(255,255,255,.75) 3px 4px, #8A0A1D 4px calc(100% - 4px), rgba(255,255,255,.75) calc(100% - 4px) calc(100% - 3px), #8A0A1D calc(100% - 3px) calc(100% - 1px), #5E0612 calc(100% - 1px)); }
+.tile__bow { position: absolute; right: calc(18% + 9px); top: calc(56% + 9px); width: 92px; transform: translate(50%, -62%); filter: drop-shadow(0 4px 8px rgba(60,0,10,.4)); }
+
+/* ---------- Cart: a gift box that hops (with two white sparks) when a bike goes in ---------- */
+.tool--cart.is-hop svg { animation: gift-hop .7s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes gift-hop { 0% { transform: none; } 35% { transform: translateY(-5px) rotate(-8deg) scale(1.08); } 65% { transform: translateY(0) rotate(5deg); } 100% { transform: none; } }
+html.xmas .tool--cart.is-hop::before, html.xmas .tool--cart.is-hop::after { content: ''; position: absolute; top: 4px; width: 7px; height: 7px; background: #fff;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: spark .8s ease-out forwards; pointer-events: none; }
+html.xmas .tool--cart.is-hop::before { left: 2px; --sx: -9px; }
+html.xmas .tool--cart.is-hop::after { right: 2px; --sx: 9px; animation-delay: .08s; }
+@keyframes spark { 0% { opacity: 0; transform: translate(0, 4px) scale(.4); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--sx), -12px) scale(1.1) rotate(45deg); } }
+@media (prefers-reduced-motion: reduce) { .tool--cart.is-hop svg, html.xmas .tool--cart.is-hop::before, html.xmas .tool--cart.is-hop::after { animation: none; } }
+
+/* ---------- Sticky buy bar ---------- */
+html.xmas .mbar { background: rgba(156, 14, 35, .96); box-shadow: 0 24px 50px -20px rgba(110,0,18,.6); }
+
+/* ---------- Snow: over the whole page, and lying on the red blocks at the bottom ---------- */
+.snow--page { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 40; }
+html.xmas .signup-band, html.xmas .footer { position: relative; }
+html.xmas .signup-band::before, html.xmas .footer::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 34px; pointer-events: none; z-index: 1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 34' preserveAspectRatio='none'%3E%3Cpath d='M0 0H240 V11.0 C237.9 14.1 228.1 14.1 226.0 11.1 C222.7 17.9 207.3 17.9 204.0 10.1 C201.0 17.9 187.0 17.9 184.0 9.6 C180.7 19.9 165.3 19.9 162.0 10.8 C158.1 17.8 139.9 17.8 136.0 11.1 C133.6 14.5 122.4 14.5 120.0 11.0 C117.9 16.7 108.1 16.7 106.0 10.9 C102.7 18.8 87.3 18.8 84.0 12.5 C80.7 16.9 65.3 16.9 62.0 12.0 C58.7 15.1 43.3 15.1 40.0 10.4 C38.0 14.4 34.0 13.3 32.4 23.7 C31.6 27.2 28.4 27.2 27.6 23.7 C26.0 13.3 22.0 14.4 20.0 10.4 C17.0 19.2 3.0 19.2 0.0 11.0Z' fill='%23B9C6D6' fill-opacity='.55' transform='translate%280 2.2%29'/%3E%3Cpath d='M0 0H240 V11.0 C237.9 14.1 228.1 14.1 226.0 11.1 C222.7 17.9 207.3 17.9 204.0 10.1 C201.0 17.9 187.0 17.9 184.0 9.6 C180.7 19.9 165.3 19.9 162.0 10.8 C158.1 17.8 139.9 17.8 136.0 11.1 C133.6 14.5 122.4 14.5 120.0 11.0 C117.9 16.7 108.1 16.7 106.0 10.9 C102.7 18.8 87.3 18.8 84.0 12.5 C80.7 16.9 65.3 16.9 62.0 12.0 C58.7 15.1 43.3 15.1 40.0 10.4 C38.0 14.4 34.0 13.3 32.4 23.7 C31.6 27.2 28.4 27.2 27.6 23.7 C26.0 13.3 22.0 14.4 20.0 10.4 C17.0 19.2 3.0 19.2 0.0 11.0Z' fill='%23FFFFFF'/%3E%3C/svg%3E") repeat-x 0 0 / 240px 34px; }
+html.xmas body:has(main > .signup-band:last-child) .footer::before { display: none; }
+html.xmas .signup-band { padding-top: calc(clamp(64px, 8vw, 120px) + 12px); }
+html.xmas .footer { padding-top: calc(clamp(56px, 7vw, 96px) + 12px); }
+
+/* ---------- Room under the garland on pages that start with breadcrumbs ---------- */
+html.xmas .crumbs { padding-top: 46px; }
+@media (max-width: 760px) { html.xmas .crumbs { padding-top: 36px; } }
+
+/* ---------- Front page caption on phones: name + price, then specs + saving ---------- */
+@media (max-width: 760px) {
+  .fh__cap { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; row-gap: 5px; align-items: center; justify-content: stretch; }
+  .fh__cap-l, .fh__cap-r, .fh__cap-now { display: contents; }
+  .fh__cap-name { grid-column: 1; grid-row: 1; display: block; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fh__cap-go { display: none; }
+  .fh__cap-specs { grid-column: 1; grid-row: 2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fh__cap-now b { grid-column: 2; grid-row: 1; justify-self: end; }
+  .fh__cap-now .price__save { grid-column: 2; grid-row: 2; justify-self: end; }
+}
+html.xmas :is(.mnav, .checkout-head) .logo__dot { fill: var(--red); }

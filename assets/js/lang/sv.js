@@ -811,5 +811,7 @@ window.TREKON_TX.sv = {
  "Battery is ok. I wish it was faster.": "Batteriet är okej. Önskar att den var snabbare.",
  "Cheap feel in some parts but good for price.": "Vissa delar känns billiga, men bra för priset.",
  "I use it daily. No big problem. Brakes are fine.": "Jag använder den dagligen. Inga stora problem. Bromsarna är okej.",
- "Great for small storage. The tires are thin.": "Perfekt om man har ont om förvaringsplats. Däcken är tunna."
+ "Great for small storage. The tires are thin.": "Perfekt om man har ont om förvaringsplats. Däcken är tunna.",
+ "The Christmas sale ends in": "Julrean slutar om",
+ "—": "—"
 };

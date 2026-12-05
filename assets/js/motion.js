@@ -15,7 +15,8 @@
   var mq = function (q) { return window.matchMedia ? window.matchMedia(q).matches : false; };
   var REDUCE = mq('(prefers-reduced-motion: reduce)');
   T.reduceMotion = REDUCE;
-  var VOLT = '#C8F03C';
+  // Line colour comes from the CSS variable --wave (lime, or gold in the Christmas look)
+  function waveColor() { return (getComputedStyle(document.documentElement).getPropertyValue('--wave') || '').trim() || '#C8F03C'; }
 
   /* ═════════════════════════════ Living waves ═════════════════════════════ */
   // Markup only; the engine below finds new canvases by itself.
@@ -42,7 +43,7 @@
   }
   function addWave(cv) {
     cv.setAttribute('data-live', '');
-    var w = { cv: cv, ctx: cv.getContext('2d'), n: +cv.getAttribute('data-waves') || 16, w: 0, h: 0, dpr: 1, ix: 0, iy: 0, force: 0, visible: !io, seed: Math.random() * 100 };
+    var w = { cv: cv, ctx: cv.getContext('2d'), n: +cv.getAttribute('data-waves') || 16, w: 0, h: 0, dpr: 1, ix: 0, iy: 0, force: 0, visible: !io, seed: Math.random() * 100, color: waveColor() };
     if (!w.ctx) return;
     LIVE.push(w);
     size(w);
@@ -65,7 +66,7 @@
     var breathe = Math.sin(tt * 0.21) * 0.6;
     var f = w.force, ix = w.ix, iy = w.iy;
     ctx.lineWidth = 1.15;
-    ctx.strokeStyle = VOLT;
+    ctx.strokeStyle = w.color;
     ctx.lineJoin = 'round';
     for (var i = 0; i < n; i++) {
       var t = n > 1 ? i / (n - 1) - 0.5 : 0;
@@ -228,9 +229,213 @@
     window.addEventListener('scroll', function () { if (!smooth.on) smooth.target = smooth.current = window.scrollY; }, { passive: true });
   }
 
+  /* ═════════════════════════════ Snow ═════════════════════════════ */
+  // Soft flakes with a little depth: near ones are bigger, softer and faster.
+  // Only falls while the canvas is on screen; still for reduced motion.
+  T.snowHTML = function (cls, density) {
+    return '<canvas class="snow' + (cls ? ' ' + cls : '') + '" data-snow="' + (density || 1) + '" aria-hidden="true"></canvas>';
+  };
+  var SNOW = [], SOFT = null, snowRun = false, snowLast = 0;
+  var snowIO = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) { SNOW.forEach(function (s) { if (s.cv === en.target) { s.visible = en.isIntersecting; if (s.visible) snowKick(); } }); });
+  }) : null;
+  var snowRO = 'ResizeObserver' in window ? new ResizeObserver(function (entries) {
+    entries.forEach(function (en) { SNOW.forEach(function (s) { if (s.cv === en.target) { snowSize(s); drawSnow(s, 0); } }); });
+  }) : null;
+  function softFlake() {
+    if (SOFT) return SOFT;
+    var c = document.createElement('canvas'); c.width = c.height = 64;
+    var g = c.getContext('2d'), grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grd.addColorStop(0, 'rgba(255,255,255,.95)'); grd.addColorStop(.38, 'rgba(255,255,255,.7)'); grd.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = grd; g.fillRect(0, 0, 64, 64);
+    return (SOFT = c);
+  }
+  // Page-wide snow falls over white too, so its flakes carry a faint cool shadow
+  var SHADOWED = null;
+  function shadowFlake() {
+    if (SHADOWED) return SHADOWED;
+    var c = document.createElement('canvas'); c.width = c.height = 32;
+    var g = c.getContext('2d');
+    g.shadowColor = 'rgba(64, 84, 112, .55)'; g.shadowBlur = 3; g.shadowOffsetY = .6;
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(16, 16, 8, 0, 6.2832); g.fill();
+    return (SHADOWED = c);
+  }
+  function newFlake(s, anywhere) {
+    var z = Math.pow(Math.random(), 1.7);
+    if (s.page) return { x: Math.random() * s.w, y: anywhere ? Math.random() * s.h : -12, z: z, r: .9 + z * 2, v: 14 + z * 30, sw: .4 + Math.random() * .8, ph: Math.random() * 6.3, a: .6 + z * .4 };
+    return { x: Math.random() * s.w, y: anywhere ? Math.random() * s.h : -12, z: z, r: .7 + z * 2.5, v: 16 + z * 44, sw: .5 + Math.random(), ph: Math.random() * 6.3, a: .3 + z * .55 };
+  }
+  function snowSize(s) {
+    var r = s.cv.getBoundingClientRect();
+    s.dpr = Math.min(s.page ? 1.5 : 2, window.devicePixelRatio || 1); s.w = r.width; s.h = r.height;
+    s.cv.width = Math.max(1, Math.round(s.w * s.dpr)); s.cv.height = Math.max(1, Math.round(s.h * s.dpr));
+    var want = s.page ? Math.round(Math.min(s.w < 700 ? 26 : 56, s.w * s.h / 17000 * s.density))
+      : Math.round(Math.min(s.w < 700 ? 70 : 170, s.w * s.h / 8500 * s.density));
+    while (s.flakes.length < want) s.flakes.push(newFlake(s, true));
+    s.flakes.length = want;
+  }
+  function drawSnow(s, dt) {
+    var g = s.ctx, w = s.w, h = s.h, t = performance.now() / 1000, wind = 8 + Math.sin(t * .11) * 9;
+    if (!w || !h) return;
+    g.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
+    g.clearRect(0, 0, w, h);
+    g.fillStyle = '#fff';
+    for (var i = 0; i < s.flakes.length; i++) {
+      var f = s.flakes[i];
+      if (dt) {
+        f.y += f.v * dt;
+        f.x += (wind * (.35 + f.z) + Math.sin(t * f.sw + f.ph) * 14 * (.3 + f.z)) * dt;
+        if (f.y > h + 12) f = s.flakes[i] = newFlake(s, false);
+        if (f.x > w + 12) f.x -= w + 24; else if (f.x < -12) f.x += w + 24;
+      }
+      g.globalAlpha = f.a;
+      if (s.page) { var e = f.r * 4; g.drawImage(shadowFlake(), f.x - e / 2, f.y - e / 2, e, e); }
+      else if (f.z > .78) { var d = f.r * 4.4; g.drawImage(softFlake(), f.x - d / 2, f.y - d / 2, d, d); }
+      else { g.beginPath(); g.arc(f.x, f.y, f.r, 0, 6.2832); g.fill(); }
+    }
+    g.globalAlpha = 1;
+  }
+  function addSnow(cv) {
+    cv.setAttribute('data-live', '');
+    var s = { cv: cv, ctx: cv.getContext('2d'), density: +cv.getAttribute('data-snow') || 1, page: cv.classList.contains('snow--page'), flakes: [], visible: !snowIO, w: 0, h: 0, dpr: 1 };
+    if (!s.ctx) return;
+    SNOW.push(s); snowSize(s); drawSnow(s, 0);
+    if (snowIO) snowIO.observe(cv);
+    if (snowRO) snowRO.observe(cv);
+    snowKick();
+  }
+  function snowFrame(now) {
+    snowRun = false;
+    var dt = Math.min(.05, (now - snowLast) / 1000), any = false;
+    snowLast = now;
+    for (var k = SNOW.length - 1; k >= 0; k--) {
+      var s = SNOW[k];
+      if (!s.cv.isConnected) { if (snowIO) snowIO.unobserve(s.cv); if (snowRO) snowRO.unobserve(s.cv); SNOW.splice(k, 1); continue; }
+      if (!s.visible) continue;
+      any = true; drawSnow(s, dt);
+    }
+    if (any && !document.hidden) { snowRun = true; requestAnimationFrame(snowFrame); }
+  }
+  function snowKick() { if (!snowRun && !REDUCE && SNOW.length) { snowRun = true; snowLast = performance.now(); requestAnimationFrame(snowFrame); } }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) snowKick(); });
+
+  /* ═════════════════════════════ Garland ═════════════════════════════ */
+  // A fir garland along the bottom of the header (Christmas look): sprigs of needles
+  // drawn once to the header's width, holly and berries where the swags meet, a crust
+  // of snow on top, and string-light bulbs (red and warm white) that twinkle.
+  T.garlandHTML = function () { return '<div class="xgarland" data-garland aria-hidden="true"><canvas></canvas></div>'; };
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  var BACK = ['#0A2A17', '#0D321C', '#103A21'];
+  var MID = ['#164A2A', '#1B5631', '#205F37', '#1A5230'];
+  var FRONT = ['#2A7143', '#33804D', '#3E8E57', '#4B9B62'];
+
+  // Holly leaf: base at 0, tip at len; scalloped edges between four spikes a side
+  var LEAF = [[.06,-.2,.2,-.33],[.3,-.19,.45,-.38],[.56,-.21,.7,-.33],[.8,-.17,.9,-.22],[.94,-.1,1,0],
+              [.94,.1,.9,.22],[.8,.17,.7,.33],[.56,.21,.45,.38],[.3,.19,.2,.33],[.06,.2,0,0]];
+  function hollyLeaf(g, x, y, ang, len, tone) {
+    g.save(); g.translate(x, y); g.rotate(ang); g.scale(len, len);
+    g.beginPath(); g.moveTo(0, 0);
+    LEAF.forEach(function (q) { g.quadraticCurveTo(q[0], q[1], q[2], q[3]); });
+    g.closePath();
+    var grd = g.createLinearGradient(0, -.38, 0, .38);
+    grd.addColorStop(0, tone ? '#34914F' : '#2A8046'); grd.addColorStop(.5, tone ? '#1E7038' : '#186132'); grd.addColorStop(1, '#0C3F20');
+    g.fillStyle = grd; g.fill();
+    g.save(); g.clip(); g.fillStyle = 'rgba(0,20,8,.22)'; g.fillRect(0, .005, 1.1, .5); g.restore();
+    g.lineWidth = .9 / len; g.strokeStyle = 'rgba(4,28,12,.6)'; g.stroke();
+    g.beginPath(); g.moveTo(.03, 0); g.quadraticCurveTo(.5, -.03, .96, 0);
+    g.strokeStyle = 'rgba(200,235,180,.6)'; g.lineWidth = .8 / len; g.stroke();
+    g.beginPath(); g.ellipse(.42, -.13, .2, .05, -.1, 0, 6.2832); g.fillStyle = 'rgba(255,255,255,.2)'; g.fill();
+    g.restore();
+  }
+  function berry(g, x, y, r) {
+    g.save();
+    g.beginPath(); g.arc(x + r * .18, y + r * .3, r, 0, 6.2832); g.fillStyle = 'rgba(40,0,6,.35)'; g.fill();
+    var grd = g.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r);
+    grd.addColorStop(0, '#FF6B6B'); grd.addColorStop(.35, '#E01A2C'); grd.addColorStop(1, '#8A0815');
+    g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fillStyle = grd; g.fill();
+    g.beginPath(); g.arc(x - r * .38, y - r * .38, r * .26, 0, 6.2832); g.fillStyle = 'rgba(255,255,255,.85)'; g.fill();
+    g.beginPath(); g.arc(x + r * .3, y + r * .35, r * .12, 0, 6.2832); g.fillStyle = 'rgba(30,0,4,.6)'; g.fill();
+    g.restore();
+  }
+
+  function buildGarland(el) {
+    var cv = el.querySelector('canvas'), w = Math.round(el.getBoundingClientRect().width), h = el.getBoundingClientRect().height;
+    if (!w || !cv || el._w === w) return;
+    el._w = w;
+    var dpr = Math.min(2, window.devicePixelRatio || 1), phone = w < 700, sc = phone ? .82 : 1;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    var g = cv.getContext('2d'); if (!g) return;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    var base = phone ? 13 : 16, dip = phone ? 9 : 13, n = Math.max(2, Math.round(w / (phone ? 190 : 280))), span = w / n;
+    var rand = rng(7);
+    function ropeY(x) { var t = ((x % span) + span) % span / span; return base + dip * 4 * t * (1 - t); }
+    g.lineCap = 'round';
+    // dark core so the garland has body
+    g.save(); g.filter = 'blur(' + (3 * sc).toFixed(1) + 'px)'; g.strokeStyle = '#0A2414'; g.lineWidth = 12 * sc;
+    g.beginPath(); for (var cx = -10; cx <= w + 10; cx += 4) { if (cx === -10) g.moveTo(cx, ropeY(cx)); else g.lineTo(cx, ropeY(cx)); } g.stroke(); g.restore();
+    // fir sprigs: a twig with needles down both sides, overlapping like scales
+    function sprigs(cols, step, lmin, lmax, nlen, wdt, spread, off) {
+      for (var x = -20 + off; x < w + 20; x += step * (.7 + rand() * .6)) {
+        var y = ropeY(x) + (rand() - .5) * spread * sc;
+        var tan = Math.atan((ropeY(x + 1) - ropeY(x - 1)) / 2);
+        var side = rand() < .5 ? -1 : 1, fwd = rand() < .62 ? 1 : -1;
+        var dir = tan + (fwd < 0 ? Math.PI : 0) + side * (.35 + rand() * .75);
+        var L = (lmin + rand() * (lmax - lmin)) * sc, cs = Math.cos(dir), sn = Math.sin(dir);
+        g.strokeStyle = 'rgba(40,52,30,.8)'; g.lineWidth = .7;
+        g.beginPath(); g.moveTo(x, y); g.lineTo(x + cs * L, y + sn * L); g.stroke();
+        g.lineWidth = wdt;
+        for (var t = .08; t <= 1; t += .085) {
+          var px = x + cs * L * t, py = y + sn * L * t, nl = nlen * sc * (1 - .45 * t) * (.8 + rand() * .4);
+          for (var e = -1; e <= 1; e += 2) {
+            var na = dir + e * (.62 + rand() * .3);
+            g.strokeStyle = cols[(rand() * cols.length) | 0];
+            g.beginPath(); g.moveTo(px, py); g.lineTo(px + Math.cos(na) * nl, py + Math.sin(na) * nl); g.stroke();
+          }
+        }
+        g.strokeStyle = cols[(rand() * cols.length) | 0];
+        g.beginPath(); g.moveTo(x + cs * L, y + sn * L); g.lineTo(x + cs * (L + 3 * sc), y + sn * (L + 3 * sc)); g.stroke();
+      }
+    }
+    sprigs(BACK, 4.2, 11, 17, 6.5, 1.25, 7, 0);
+    sprigs(MID, 4.6, 9, 15, 5.8, 1.1, 8, 2);
+    sprigs(FRONT, 7.5, 7, 12, 5, 1, 9, 1);
+    // snow resting on top: a light crust in small irregular clumps
+    for (var x = 2 + rand() * 6; x < w; x += 7 + rand() * 13) {
+      var y = ropeY(x) - (7.5 + rand() * 2.5) * sc, k = 2 + (rand() * 3 | 0);
+      for (var q = 0; q < k; q++) {
+        var r = (.8 + rand() * .9) * sc, qx = x + (rand() - .5) * 5 * sc, qy = y + (rand() - .2) * 1.8 * sc;
+        g.fillStyle = 'rgba(186,198,214,.7)'; g.beginPath(); g.arc(qx + .25, qy + .55, r, 0, 6.2832); g.fill();
+        g.fillStyle = 'rgba(255,255,255,' + (.82 + rand() * .18).toFixed(2) + ')'; g.beginPath(); g.arc(qx, qy, r, 0, 6.2832); g.fill();
+      }
+    }
+    // holly at each anchor
+    for (var i = 0; i <= n; i++) {
+      var ax = i * span, ay = base + 1;
+      var L = 28 * sc;
+      hollyLeaf(g, ax - 1, ay + 1, Math.PI - .42, L, 0);
+      hollyLeaf(g, ax + 1, ay + 1, .42, L, 0);
+      hollyLeaf(g, ax, ay + 2, Math.PI / 2 - .25, L * .78, 1);
+      berry(g, ax - 4.2 * sc, ay - 1.5 * sc, 4.1 * sc);
+      berry(g, ax + 4.2 * sc, ay - 1 * sc, 4.1 * sc);
+      berry(g, ax, ay + 3.6 * sc, 4.3 * sc);
+    }
+    // bulbs: three to a swag, hanging just under the rope
+    var html = '', k = 0;
+    for (var s2 = 0; s2 < n; s2++) for (var j = 1; j <= 3; j++, k++) {
+      var bx = s2 * span + span * j / 4, slope = (ropeY(bx + 1) - ropeY(bx - 1)) / 2;
+      html += '<i class="xg__b xg__b--' + (k % 2 ? 'w' : 'r') + '" style="left:' + bx.toFixed(1) + 'px;top:' + (ropeY(bx) + 3 * sc).toFixed(1) + 'px;--a:' + (Math.atan(slope) * 34).toFixed(1) + 'deg;--d:' + (-(k * .73) % 4).toFixed(2) + 's;--t:' + (2.6 + (k * 37 % 17) / 10).toFixed(1) + 's"></i>';
+    }
+    el.querySelectorAll('.xg__b').forEach(function (b) { b.remove(); });
+    el.insertAdjacentHTML('beforeend', html);
+  }
+  var garlandRO = 'ResizeObserver' in window ? new ResizeObserver(function (entries) { entries.forEach(function (en) { buildGarland(en.target); }); }) : null;
+  function addGarland(el) { el.setAttribute('data-live', ''); buildGarland(el); if (garlandRO) garlandRO.observe(el); }
+
   /* ═════════════════════════════ Find new pieces ═════════════════════════════ */
   function scan() {
     document.querySelectorAll('canvas[data-waves]:not([data-live])').forEach(addWave);
+    document.querySelectorAll('canvas[data-snow]:not([data-live])').forEach(addSnow);
+    document.querySelectorAll('[data-garland]:not([data-live])').forEach(addGarland);
   }
   var pending = false;
   function schedule() { if (!pending) { pending = true; requestAnimationFrame(function () { pending = false; scan(); }); } }
