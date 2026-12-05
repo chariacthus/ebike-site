@@ -1,8 +1,8 @@
 # Trekon — trekonbikes.eu
 
-Web shop for Trekon, a Danish e-bike shop selling selected EU models from ENGWE, Fiido and Himiway.
+Web shop for Trekon, a Danish e-bike shop selling five EU models from ENGWE, Fiido and Himiway.
 
-Plain HTML, CSS and JavaScript. No build step and no frameworks, so it is fast and easy to host. It is made for **Netlify** (forms and the payment function work there out of the box), but the pages run on any static host.
+Plain HTML, CSS and JavaScript, with no build step and no framework. It is hosted on **Vercel**. Three small server functions in `api/` handle payment (Stripe), order emails and the forms (Resend).
 
 ---
 
@@ -12,43 +12,41 @@ Plain HTML, CSS and JavaScript. No build step and no frameworks, so it is fast a
 python3 -m http.server 8080
 ```
 
-Then open http://localhost:8080. (Forms and payment only work once the site is on Netlify.)
-
-To see the checkout page with a sample bike in it, open `checkout.html?preview=1`. It can never be paid for.
+Then open http://localhost:8080. The pages work, but checkout and the forms need the functions in `api/`. To run those too, use `vercel dev` (needs the Vercel CLI and the environment variables below).
 
 ---
 
-## Before launch — fill these in
+## Before launch: fill these in
 
 Everything you need to change lives in **`assets/js/config.js`**. Values written as `[UDFYLD: …]` show up on the site as small dashed boxes until you replace them, so nothing missing can slip through.
 
 | What | Where in `config.js` | Why |
 | --- | --- | --- |
-| Company name, address, postcode, city, CVR number, phone | `company` | Required by Danish law (e-handelsloven § 7). Shown in the footer, contact page and legal pages. |
-| Contact email | `company.email` | Currently `support@trekonbikes.eu`. Make sure that inbox exists. |
-| Delivery price per currency | `shipping.options[0].prices` | Shown in checkout and sent to Stripe. `0` shows as "Free". |
-| Delivery time | `shipping.deliveryTime` | Shown in checkout and the terms of sale. |
+| Company name, address, postcode, city, CVR number, phone | `company` | Required by Danish law (e-handelsloven § 7). Shown in the footer, contact page, legal pages and order emails. |
+| Contact email | `company.email` | `support@trekonbikes.eu`. Order emails are sent from it and replies come back to it, so make sure the inbox exists. |
+| Delivery time | `shipping.deliveryTime` | Shown in checkout, on Stripe's payment page and in the terms of sale. |
 | Estimated cost to return a bike | `shipping.returnCostEstimate` | Required information, because an e-bike can't be returned by normal post. Shown on the withdrawal page. |
 
-Text fields take one value per language: `{ da: '…', en: '…' }`. You can add `sv`, `de` and `pl` too, for example `{ da: '3–7 hverdage', en: '3–7 working days', sv: '3–7 vardagar', de: '3–7 Werktage', pl: '3–7 dni roboczych' }`. Without them, Swedish, German and Polish visitors see the English text.
+Delivery is included in every price, so checkout shows it as "Inkluderet".
+
+Text fields take one value per language: `{ da: '…', en: '…', sv: '…', de: '…', pl: '…' }`. If a language is missing, visitors see the English text.
 
 ---
 
-## Stock and prices
+## Stock, prices and the Christmas sale
 
-All bikes are in **`assets/js/catalog.js`**.
+All bikes are in **`assets/js/catalog.js`**. The website and the payment function both read this one file, so they always agree, and nobody can change a price by editing the page.
 
-- **Stock:** every model has `stock: 0`, so it shows as sold out, can't be added to the cart, and the payment server refuses it. Set `stock: 5` (for example) to sell it. Stock is per model, not per colour.
-- **Prices:** `prices: { EUR, DKK, SEK, PLN, USD }`. Every price is set by hand, so no live exchange rates are used. The ENGWE M20 dual battery has its own prices under `options → battery → dual`.
-- Specs, highlights and descriptions sit next to each model in Danish and English.
-
-When you change stock or prices, the website and the payment server both use the same file, so they always agree.
+- **Stock:** `stock: 10` per model. At `0` a model shows as sold out and can't be bought. Stock is per model, not per colour.
+- **Prices:** `prices` is the normal price per currency (EUR, DKK, SEK, PLN, USD). `campaignPrices` is the Christmas price. Every price is set by hand; no live exchange rates are used.
+- **Christmas sale:** `campaign` at the bottom of the file. It ends on **24 December 2026 at 23:59** (Danish time). After that the site switches to the normal prices by itself, the banners disappear, and Stripe charges the normal price. To run a new sale, change `campaign.id`, `campaign.name` and `campaign.ends`.
+- During the sale the site shows the Christmas price and, below it, *"Pris efter julesalget: …"*. That is the real price the bike goes back to. Don't show a "before" price that the bike was never sold at; Danish price rules (and the EU Omnibus rules) don't allow it.
 
 ---
 
 ## Languages and currency
 
-Picked automatically from the visitor's region (time zone), and the visitor can always change them in the header:
+Picked automatically from the visitor's region (time zone). The visitor can always change them in the header.
 
 | Region | Language | Currency |
 | --- | --- | --- |
@@ -57,43 +55,80 @@ Picked automatically from the visitor's region (time zone), and the visitor can 
 | Germany, Austria | German | EUR |
 | Poland | Polish | PLN |
 | Other EU countries | English | EUR |
-| Outside the EU | English | USD (shown for reference; a notice says we only ship within the EU) |
+| Outside the EU | English | USD (shown for reference; checkout only accepts EU delivery addresses) |
 
 - Danish and English are in `assets/js/i18n.js`, `assets/js/i18n-pages.js` and `catalog.js`.
-- Swedish, German and Polish are in `assets/js/lang/sv.js`, `de.js` and `pl.js`. Each one is a list of *English text → translation*. If you change an English text, add the new translation there too; anything missing falls back to English.
+- Swedish, German and Polish are in `assets/js/lang/sv.js`, `de.js` and `pl.js`: a list of *English text → translation*. Anything missing falls back to English.
+- Order emails are written in all five languages (`api/_lib/emails.mjs`).
 - The legal pages are in Danish and English. Swedish, German and Polish visitors see the English version with a note that the Danish version applies.
 
 ---
 
-## Reviews
+## Hosting (Vercel)
 
-The 66 reviews from your previous shop are in **`assets/js/reviews.js`**: the original English text, the Danish translation, the star rating and the model. Every review is shown, including the low ones. The site explains how reviews are collected (required by the EU Omnibus rules). Only add reviews from real, verified buyers.
+The site deploys automatically on every push to the production branch. Settings that matter are in **`vercel.json`**: security headers (including the Content-Security-Policy that allows Cookiebot), redirects and cache rules.
 
----
+`trekonbikes.eu` redirects to `https://www.trekonbikes.eu`.
 
-## Putting the site online (Netlify)
+### Environment variables
 
-1. Create a site on [netlify.com](https://www.netlify.com) from this GitHub repository. No build command is needed; `netlify.toml` sets everything.
-2. **Domain:** Site configuration → Domain management → add `trekonbikes.eu` and follow the DNS steps. HTTPS is set up automatically.
-3. **Forms** (back-in-stock, newsletter, contact): they appear under *Forms* after the first deploy. Turn on email notifications under Forms → Form notifications so you get each sign-up and message by email. On hosts without Netlify Forms, visitors are offered an email link instead.
+Add these in **Vercel → your project → Settings → Environment Variables** (Production). Never put keys in the code or in a chat. After adding or changing one, redeploy (Deployments → ⋯ → Redeploy) so the functions pick it up.
+
+| Name | Needed for | Value |
+| --- | --- | --- |
+| `STRIPE_SECRET_KEY` | Checkout | Stripe → Developers → API keys. `sk_test_…` while testing, `sk_live_…` to sell. |
+| `STRIPE_WEBHOOK_SECRET` | Order emails | `whsec_…` from the webhook endpoint (see below). Test and live endpoints have different secrets. |
+| `RESEND_API_KEY` | Order emails and forms | Resend → API Keys, with "Sending access". |
+| `RESEND_AUDIENCE_ID` | Optional | A Resend audience to collect newsletter sign-ups in. |
+| `SHOP_EMAIL` | Optional | Where order notices and form messages go. Default: `company.email`. |
+| `RESEND_FROM` | Optional | Sender. Default: `Trekon <support@trekonbikes.eu>`. |
 
 ---
 
 ## Payments (Stripe)
 
-Payments are **switched off** (`payments.enabled: false` in `config.js`) and all bikes are sold out, so nothing can be bought yet. To switch on:
-
-1. Create a Stripe account for the company and finish the verification.
-2. Under **Settings → Payment methods**, turn on Cards, MobilePay, Klarna, Apple Pay and Google Pay.
-3. In Netlify → Site configuration → Environment variables, add `STRIPE_SECRET_KEY` (start with the `sk_test_…` key to test).
-4. Set `payments.enabled: true` in `config.js` and give at least one bike `stock` above 0.
-5. Test a full order with Stripe's test cards, then switch to the live key.
-
 How it works:
-- The checkout page collects contact and delivery details, then sends the customer to Stripe's secure payment page.
-- `netlify/functions/create-checkout.js` looks up prices and stock in `catalog.js` itself. A visitor can't change a price or buy a sold-out bike by editing the page.
-- The money is **only reserved** at checkout (manual capture). Capture it in the Stripe Dashboard when the bike ships. Danish rules say the customer may not be charged before the item is sent. Card reservations expire after 7 days, so capture within that window.
-- Turn on email receipts in Stripe (Settings → Customer emails). Send your own order confirmation with the terms of sale attached or linked, because the customer must receive the terms in a form they can keep.
+
+- The checkout page collects contact and delivery details (EU addresses only) and sends the customer to Stripe's payment page. Cards, MobilePay, Klarna, Apple Pay and Google Pay are shown there when they are switched on in Stripe and fit the customer's country.
+- `api/checkout.mjs` reads prices and stock from `catalog.js`. Prices include VAT, and **Stripe Tax** works out the VAT for the delivery country, so the customer pays exactly the price on the site in every EU country.
+- The money is **only reserved** at checkout. Capture it in the Stripe Dashboard (Payments → the payment → Capture) **when the bike ships**. Danish rules say the customer may not be charged before the item is sent. Card reservations expire after **7 days**, so capture within that window.
+- After payment, `api/stripe-webhook.mjs` emails the customer an order confirmation (in their language, with the key terms and a link to the terms of sale) and emails you an order notice with the capture deadline.
+
+**Checkout stays closed until a live key is set.** With a test key, the normal checkout says that online payment opens soon and offers an email link. Only the private link `https://www.trekonbikes.eu/checkout.html?test=1` takes test payments (card `4242 4242 4242 4242`, any future date, any CVC).
+
+### Set up
+
+1. **Webhook:** Stripe → Developers → Webhooks → Add endpoint.
+   - URL: `https://www.trekonbikes.eu/api/stripe-webhook`
+   - Events: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`
+   - Copy the **Signing secret** (`whsec_…`) into `STRIPE_WEBHOOK_SECRET` in Vercel.
+2. **Payment methods:** Settings → Payment methods. Turn on Cards, MobilePay, Klarna, Apple Pay and Google Pay.
+3. **Tax:** Settings → Tax. Set the origin address (your business address), and add the registrations **Denmark** and **EU OSS (Union scheme)**. Without registrations Stripe charges no VAT.
+4. **Branding** (optional): Settings → Branding. Upload the logo, use `#0F0F0F` and `#C8F03C`.
+5. **Customer emails:** Settings → Customer emails → turn on receipts for successful payments.
+
+### Going live
+
+1. Finish Stripe's account verification (CVR, bank account, ID).
+2. Switch the Dashboard to **live mode** and repeat steps 1–5 there. Live mode has its own webhook, signing secret and tax registrations.
+3. In Vercel, replace `STRIPE_SECRET_KEY` with `sk_live_…` and `STRIPE_WEBHOOK_SECRET` with the live signing secret, then redeploy.
+4. Checkout opens for everyone by itself. To close it again, set `payments.enabled: false` in `config.js`.
+
+---
+
+## Emails (Resend)
+
+1. Create an account at resend.com and add the domain **trekonbikes.eu** (Domains → Add domain). Add the DNS records it shows at your domain provider and wait until it says *Verified*. Without this, emails can't be sent from `support@trekonbikes.eu`.
+2. Create an API key and save it as `RESEND_API_KEY` in Vercel, then redeploy.
+3. Test: send a message through the contact form on the site. It should arrive at `support@trekonbikes.eu` with the customer as reply-to.
+
+Until Resend is set up, the contact and newsletter forms offer the visitor an email link instead, so nothing is lost.
+
+---
+
+## Reviews
+
+The 66 reviews from the previous shop are in **`assets/js/reviews.js`**: the original English text, the Danish translation, the star rating and the model. Every review is shown, including the low ones. The site explains how reviews are collected (required by the EU Omnibus rules). Only add reviews from real, verified buyers.
 
 ---
 
@@ -101,9 +136,9 @@ How it works:
 
 - `handelsbetingelser.html`: terms of sale (prices, payment, delivery, 2-year legal guarantee, complaints and Nævnenes Hus)
 - `fortrydelsesret.html`: 14-day right of withdrawal, return cost and the standard withdrawal form
-- `privatlivspolitik.html`: privacy policy (GDPR) and cookies
+- `privatlivspolitik.html`: privacy policy (GDPR), the suppliers we use (Vercel, Stripe, Resend, Cookiebot) and the cookie declaration
 
-They are written for a Danish company selling to consumers in the EU and fill in your company details from `config.js`. The site uses no tracking cookies, only the browser storage the shop needs (cart, language, currency), so no cookie banner is required. If you add analytics or marketing tools later, you will need a consent banner and an updated privacy policy. Have a lawyer or your trade association look over the texts before launch.
+They are written for a Danish company selling to consumers in the EU and fill in your company details from `config.js`. Cookie consent is handled by **Cookiebot**; its banner and declaration are already on every page. If you add analytics or marketing tools, add them through Cookiebot so they only run after consent. Have a lawyer or your trade association look over the texts before launch.
 
 ---
 
@@ -122,12 +157,12 @@ cykel.html?m=<model>     Product page (engwe-m20, engwe-engine-pro-2, engwe-ep-2
 anmeldelser.html         Reviews
 om-trekon.html           About
 kundeservice.html        Customer service, contact form and FAQ
-checkout.html            Checkout
+checkout.html            Checkout and thank-you page
 handelsbetingelser.html, fortrydelsesret.html, privatlivspolitik.html   Legal
 404.html                 Page not found
 
 assets/js/config.js      ← your settings
-assets/js/catalog.js     ← bikes, prices, stock
+assets/js/catalog.js     ← bikes, prices, stock, Christmas sale
 assets/js/reviews.js     ← reviews
 assets/js/i18n*.js       Danish/English text
 assets/js/lang/*.js      Swedish/German/Polish text
@@ -135,5 +170,10 @@ assets/js/app.js         Shared layout, cart, currency/language
 assets/js/pages.js       Page layouts
 assets/js/checkout.js    Checkout
 assets/css/styles.css    Design
-netlify/functions/       Payment server
+
+api/checkout.mjs         Creates the Stripe payment (POST), order summary for the thank-you page (GET)
+api/stripe-webhook.mjs   Confirms orders and sends the order emails
+api/form.mjs             Newsletter and contact form
+api/_lib/                Shared code and the email templates
+vercel.json              Headers, redirects, caching
 ```

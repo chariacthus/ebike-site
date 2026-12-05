@@ -1162,3 +1162,5 @@ html[lang="sv"] .legal-langnote, html[lang="de"] .legal-langnote, html[lang="pl"
 .co__done dd { margin: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .co__done .co__done-total { margin-top: 4px; padding-top: 14px; border-top: 1px solid var(--line); font-weight: 600; }
 .co__done .co__done-total dt { color: var(--ink); }
+/* Keep the end date readable where the waves cross it */
+.hero--bw .hero__ends { position: relative; color: #C9C9C2; text-shadow: 0 0 2px var(--ink), 0 0 6px var(--ink), 0 0 12px var(--ink), 0 0 18px var(--ink); }

@@ -2,7 +2,7 @@
  * TREKON — product catalogue
  * ------------------------------------------------------------------
  * One file for every bike in the shop. The browser reads it, and the
- * checkout function (netlify/functions/create-checkout.js) reads the
+ * checkout function (api/checkout.mjs) reads the
  * same file, so prices and stock can never be changed from the browser.
  *
  * HOW TO EDIT
